@@ -1,0 +1,116 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { supabase } from '../supabase.js'
+import { INTEREST, SOURCES, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
+
+export default function Leads() {
+  const [rows, setRows] = useState(null)
+  const [error, setError] = useState('')
+  const [status, setStatus] = useState('')
+  const [source, setSource] = useState('')
+  const [country, setCountry] = useState('')
+  const [q, setQ] = useState('')
+
+  useEffect(() => {
+    supabase
+      .from('owners')
+      .select('id, name, email, phone, status, interest, source, country, region, updated_at, houses(name, existing_site_url), assigned:profiles!owners_assigned_to_fkey(full_name)')
+      .order('updated_at', { ascending: false })
+      .limit(1000)
+      .then(({ data, error }) => {
+        if (error) setError(error.message)
+        setRows(data || [])
+      })
+  }, [])
+
+  const countries = useMemo(() => [...new Set((rows || []).map((r) => r.country).filter(Boolean))].sort(), [rows])
+
+  const counts = useMemo(() => {
+    const c = {}
+    for (const r of rows || []) c[r.status] = (c[r.status] || 0) + 1
+    return c
+  }, [rows])
+
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return (rows || []).filter((r) => {
+      if (status && r.status !== status) return false
+      if (source && r.source !== source) return false
+      if (country && r.country !== country) return false
+      if (!needle) return true
+      const hay = [r.name, r.email, r.phone, r.region, ...(r.houses || []).map((h) => h.name)].join(' ').toLowerCase()
+      return hay.includes(needle)
+    })
+  }, [rows, status, source, country, q])
+
+  if (rows === null) return <p>Laden…</p>
+
+  return (
+    <>
+      <div className="row between">
+        <h1>Leads</h1>
+        <Link to="/nieuw" className="button">Lead toevoegen</Link>
+      </div>
+      {error && <p className="error">{error}</p>}
+
+      <div className="chips">
+        <button className={status === '' ? 'chip on' : 'chip'} onClick={() => setStatus('')}>
+          Alle <b>{rows.length}</b>
+        </button>
+        {STATUSES.filter(([k]) => counts[k]).map(([k, label]) => (
+          <button key={k} className={status === k ? 'chip on' : 'chip'} onClick={() => setStatus(k)}>
+            {label} <b>{counts[k]}</b>
+          </button>
+        ))}
+      </div>
+
+      <div className="filters">
+        <input placeholder="Zoek op naam, huis, e-mail, telefoon of regio" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select value={source} onChange={(e) => setSource(e.target.value)}>
+          <option value="">Alle bronnen</option>
+          {SOURCES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+        <select value={country} onChange={(e) => setCountry(e.target.value)}>
+          <option value="">Alle landen</option>
+          {countries.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+      </div>
+
+      {shown.length === 0 ? (
+        <p className="muted">Geen leads gevonden.</p>
+      ) : (
+        <div className="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Huis / eigenaar</th>
+                <th>Status</th>
+                <th>Interesse</th>
+                <th>Bron</th>
+                <th>Gebied</th>
+                <th>Verkoper</th>
+                <th>Bijgewerkt</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((r) => (
+                <tr key={r.id}>
+                  <td>
+                    <Link to={`/lead/${r.id}`}>{r.houses?.[0]?.name || r.name || r.email || 'Naamloos'}</Link>
+                    {r.houses?.[0]?.name && r.name && <div className="muted small">{r.name}</div>}
+                  </td>
+                  <td><span className={`badge s-${r.status}`}>{statusLabel(r.status)}</span></td>
+                  <td>{INTEREST[r.interest]}</td>
+                  <td>{sourceLabel(r.source)}</td>
+                  <td>{[r.region, r.country].filter(Boolean).join(', ')}</td>
+                  <td>{r.assigned?.full_name || <span className="muted">–</span>}</td>
+                  <td className="small">{fmtDate(r.updated_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  )
+}
