@@ -62,7 +62,10 @@ Deno.serve(async (req) => {
     headers: { "X-API-KEY": key, "Content-Type": "application/json" },
     body: JSON.stringify({ q: query, gl: "nl", hl: "nl", num: 20, page }),
   });
-  if (!res.ok) return json({ error: `Serper gaf fout ${res.status}` }, 502);
+  if (!res.ok) {
+    const detail = (await res.text()).slice(0, 200);
+    return json({ error: `Serper gaf fout ${res.status}: ${detail}` }, 502);
+  }
   const serp = await res.json();
 
   const seen = new Set<string>();
