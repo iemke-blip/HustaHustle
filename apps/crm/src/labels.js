@@ -1,0 +1,42 @@
+export const STATUSES = [
+  ['gevonden', 'Gevonden'],
+  ['benaderd', 'Benaderd'],
+  ['preview_bekeken', 'Preview bekeken'],
+  ['gesprek', 'Gesprek'],
+  ['aanbod', 'Aanbod'],
+  ['gekocht', 'Gekocht'],
+  ['intake', 'Intake'],
+  ['live', 'Live'],
+  ['achterstand', 'Achterstand'],
+  ['offline', 'Offline'],
+  ['opgezegd', 'Opgezegd'],
+  ['afgemeld', 'Afgemeld of nee'],
+  ['geen_reactie', 'Geen reactie'],
+]
+export const statusLabel = (s) => (STATUSES.find(([k]) => k === s) || [s, s])[1]
+
+export const SOURCES = [
+  ['google', 'Google / eigen site'],
+  ['marktplaats', 'Marktplaats'],
+  ['verhuursite', 'Verhuursite'],
+  ['facebook', 'Facebook'],
+  ['partner', 'Partner'],
+  ['aanvraagpagina', 'Aanvraagpagina'],
+  ['anders', 'Anders'],
+]
+export const sourceLabel = (s) => (SOURCES.find(([k]) => k === s) || [s, s])[1]
+
+export const INTEREST = { geen: 'Geen', lauw: 'Lauw', warm: 'Warm', heet: 'Heet' }
+
+export const EVENT_LABELS = {
+  status: 'Status gewijzigd',
+  aangemaakt: 'Lead aangemaakt',
+  notitie: 'Notitie',
+  taak: 'Taak aangemaakt',
+  taak_af: 'Taak afgerond',
+  blokkade: 'Op blokkadelijst gezet',
+  gewijzigd: 'Gegevens gewijzigd',
+}
+
+export const fmtDate = (d) =>
+  d ? new Date(d).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' }) : ''
