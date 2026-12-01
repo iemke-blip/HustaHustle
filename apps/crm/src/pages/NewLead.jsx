@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import { SOURCES } from '../labels.js'
 
@@ -47,7 +47,8 @@ async function checkLead(f) {
 }
 
 export default function NewLead({ profile }) {
-  const [f, setF] = useState(empty)
+  const location = useLocation()
+  const [f, setF] = useState({ ...empty, ...(location.state || {}) })
   const [check, setCheck] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
