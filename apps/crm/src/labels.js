@@ -39,6 +39,7 @@ export const EVENT_LABELS = {
   taak_af: 'Taak afgerond',
   blokkade: 'Op blokkadelijst gezet',
   gewijzigd: 'Gegevens gewijzigd',
+  preview_bekeken: 'Voorbeeldsite bekeken',
 }
 
 export const fmtDate = (d) =>
