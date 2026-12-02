@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import HouseSite from './HouseSite.jsx'
-import { EVENT_LABELS, INTEREST, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
+import { EVENT_LABELS, INTEREST, platformLabel, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
 
 function eventText(ev) {
   const d = ev.data || {}
@@ -102,6 +102,11 @@ export default function LeadDetail({ profile }) {
     })
   }
 
+  const toggleNew = () =>
+    run(async () => {
+      must(await supabase.from('owners').update({ listing_new: !owner.listing_new }).eq('id', id))
+    })
+
   const addHouse = () =>
     run(async () => {
       must(await supabase.from('houses').insert({ owner_id: id, name: owner.name ? `Huis van ${owner.name}` : 'Nieuw huis', country: owner.country, region: owner.region }))
@@ -139,6 +144,12 @@ export default function LeadDetail({ profile }) {
               <dt>Eigen site</dt><dd>{house.existing_site_url ? <a href={house.existing_site_url} target="_blank" rel="noreferrer">{house.existing_site_url}</a> : '–'}</dd>
               <dt>Gebied</dt><dd>{[owner.region, owner.country].filter(Boolean).join(', ') || '–'}</dd>
               <dt>Bron</dt><dd>{sourceLabel(owner.source)}{owner.source_url && <> · <a href={owner.source_url} target="_blank" rel="noreferrer">link</a></>}</dd>
+              {owner.listing_platform && <><dt>Advertentie</dt><dd>
+                {owner.listing_new && <span className="badge s-nieuw" style={{ marginRight: 6 }}>Nieuw</span>}
+                {owner.listing_url ? <a href={owner.listing_url} target="_blank" rel="noreferrer">{platformLabel(owner.listing_platform)}</a> : platformLabel(owner.listing_platform)}
+                <span className="muted small">{owner.listing_first_seen && ` · eerst gezien ${new Date(owner.listing_first_seen).toLocaleDateString('nl-NL')}`}{owner.listing_reviews != null && ` · ${owner.listing_reviews} reviews`}</span>
+                {' '}<button className="link small" onClick={toggleNew} disabled={busy}>{owner.listing_new ? 'Niet meer als nieuw markeren' : 'Markeer als nieuw'}</button>
+              </dd></>}
               {owner.utm_campaign && <><dt>Campagne</dt><dd>{owner.utm_campaign}{[owner.utm_source, owner.utm_medium, owner.utm_content].filter(Boolean).length > 0 && <span className="muted small"> · {[owner.utm_source, owner.utm_medium, owner.utm_content].filter(Boolean).join(' / ')}</span>}</dd></>}
               {owner.quiz_answers && <><dt>Quiz</dt><dd className="small">{Object.entries(owner.quiz_answers).map(([k, v]) => <div key={k}><b>{k}:</b> {String(v)}</div>)}</dd></>}
               <dt>Toestemming</dt><dd>{owner.consent_at ? fmtDate(owner.consent_at) : 'Niet vastgelegd'}</dd>

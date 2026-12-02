@@ -106,3 +106,4 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .photoslot img, .photoempty { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; background: var(--hh-sand-2, #f3ece1); }
 .photoempty { display: flex; align-items: center; justify-content: center; }
 .photoslot input[type=file] { font-size: 13px; }
+.badge.s-nieuw { background: var(--hh-sun); color: var(--hh-lagoon); }
