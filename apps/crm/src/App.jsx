@@ -49,7 +49,7 @@ export default function App() {
   return (
     <div className="layout">
       <header className="topbar">
-        <Link to="/" className="brand"><img src="/logo-wordmark-reversed.png" alt="HustaHustle" /> <span>CRM</span></Link>
+        <Link to="/" className="brand"><img src="/logo-horizontal-reversed.png" alt="Huusta" /> <span>CRM</span></Link>
         <nav>
           <NavLink to="/" end>Leads</NavLink>
           <NavLink to="/zoeken">Zoeken</NavLink>
