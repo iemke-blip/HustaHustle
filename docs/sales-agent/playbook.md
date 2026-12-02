@@ -61,7 +61,8 @@ buiten gaat staat klaar als concept en wacht op Iemke.
 ## Dagritme (volgorde van de run)
 
 1. **Inbox (reacties eerst).** Zoek in Gmail naar mails van de afgelopen 24 uur van
-   adressen die in owners staan, of over Huusta/voorbeeldsite/quiz. Per reactie:
+   adressen die in owners staan, mails aan iemke@huusta.com of hallo@huusta.com (komen via
+   Cloudflare Email Routing binnen in deze Gmail), of over Huusta/voorbeeldsite/quiz. Per reactie:
    - log in `contacts.replied_at` en een event `reactie_ontvangen`;
    - status bijwerken (`gesprek`, `afgemeld`, ...) en interest (`warm`/`heet`);
    - afmelding of nee: suppression_list + status `afgemeld`;
@@ -130,10 +131,11 @@ buiten gaat staat klaar als concept en wacht op Iemke.
 
 ## Open punten (noem kort onderaan het rapport tot ze rond zijn)
 
-- Verzendadres: Iemke wil later vanaf een huusta.com-adres mailen (2 dec). Tot dat
-  mailadres is ingesteld komen concepten in de gekoppelde Gmail; dat is voor nu akkoord.
+- Verzendadres: iemke@huusta.com (of hello@) wordt ingericht in de CRM-thread en komt
+  als "Verzenden als"-adres in de gekoppelde Gmail (2 dec). Tot dat werkt: concepten in
+  de gekoppelde Gmail, voor nu akkoord. Daarna: controleer dat concepten van dat adres komen.
 - Advertentieaccounts zijn nog niet gekoppeld.
-- Previewlinks staan nog niet online (loopt in de CRM-thread); tot dan geen klikken.
+- Previewlinks gaan live op https://huusta.com/p/#<token> zodra Iemke PR #8 merget; tot dan geen klikken. Link in mails en rapport: https://huusta.com/p/#<token>.
 - Marktplaats: Iemke moet bewaarde zoekopdrachten met e-mailmelding instellen.
 
 ## Als iets niet lukt
