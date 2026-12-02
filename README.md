@@ -43,3 +43,7 @@ npm run build   # statische bestanden in dist/, te hosten op Cloudflare Pages
 ```
 
 Nieuwe medewerker toevoegen: gebruiker aanmaken in Supabase (Authentication, Add user) en daarna een rij in `profiles` met `full_name` en `role` (`beheerder`, `verkoper` of `support`). Zonder profiel ziet een ingelogde gebruiker niets.
+
+## Hosting
+
+Het CRM draait op Cloudflare (Workers met statische bestanden, zie `wrangler.jsonc`). Cloudflare bouwt automatisch bij elke push naar de productiebranch.
