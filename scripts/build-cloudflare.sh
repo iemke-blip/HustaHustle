@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Bouwt alles wat de Cloudflare-worker serveert in ./dist:
+#   dist/crm/   het CRM (crm.huusta.com)
+#   dist/site/  de publieke site (huusta.com): landingspagina, voorbeeldhuizen en previewlinks (/p/)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+rm -rf dist && mkdir -p dist
+(cd apps/crm && npm ci && npm run build)
+cp -a apps/crm/dist dist/crm
+cp -a apps/site dist/site
+# Previewlinks: bron is apps/voorbeeld (README blijft buiten de site).
+mkdir -p dist/site/p && cp apps/voorbeeld/index.html apps/voorbeeld/preview.js apps/voorbeeld/base.js dist/site/p/
+# De landingspagina direct op / (de ../../-paden vallen daar terug op de root).
+cp apps/site/ui_kits/hustahustle-landing/index.html dist/site/index.html

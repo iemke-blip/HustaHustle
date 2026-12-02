@@ -1,0 +1,11 @@
+/* Element defaults — pick up the active template's tokens. */
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface-page);color:var(--text-1);font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);-webkit-font-smoothing:antialiased}
+[data-template]{background:var(--surface-page);color:var(--text-1);font-family:var(--font-body)}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:var(--display-tracking);line-height:var(--lh-heading);margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:var(--accent-text);text-underline-offset:3px}
+a:hover{color:var(--text-1)}
+img{max-width:100%;display:block}
+:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+button{font:inherit}

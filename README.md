@@ -46,4 +46,13 @@ Nieuwe medewerker toevoegen: gebruiker aanmaken in Supabase (Authentication, Add
 
 ## Hosting
 
-Het CRM draait op Cloudflare (Workers met statische bestanden, zie `wrangler.jsonc`). Cloudflare bouwt automatisch bij elke push naar de productiebranch.
+Alles draait op één Cloudflare-worker (`hustahustle`, zie `wrangler.jsonc` en `worker/index.js`). Cloudflare bouwt automatisch bij elke push naar main (`scripts/build-cloudflare.sh`).
+
+| Adres | Wat | Bron |
+|---|---|---|
+| crm.huusta.com | CRM | `apps/crm` |
+| huusta.com | landingspagina, voorbeeldhuizen (`/voorbeeld/<id>/`) | `apps/site` |
+| huusta.com/p/#token | voorbeeldsite per eigenaar | `apps/voorbeeld` |
+| www.huusta.com | stuurt door naar huusta.com | |
+
+De site wordt gemaakt in de projectmap `/mnt/project-files/hustahustle-site/`. Haal wijzigingen op met `scripts/sync-site.sh`, commit en push.

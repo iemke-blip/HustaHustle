@@ -1,0 +1,14 @@
+/* Huusta — platform brand (owner-facing site, sales, social). Colours sampled from assets/logo-full.png. */
+:root{
+--hh-lagoon:#01292f;--hh-lagoon-2:#0b3d44;--hh-lagoon-3:#164f57;
+--hh-sun:#f5a017;--hh-sunset:#ec811d;--hh-dot:#dc6b1b;
+--hh-sea:#049ba8;--hh-sea-deep:#00707b;--hh-sea-soft:#dcf0f1;
+--hh-sand:#fdf9f3;--hh-sand-2:#f5ede0;--hh-white:#ffffff;
+--hh-ink:#01292f;--hh-ink-2:#3c5559;--hh-line:#e6dccd;--hh-on-lagoon:#fdf9f3;--hh-on-lagoon-2:#c9d8d9;
+--hh-gradient-sun:linear-gradient(160deg,#f5a017 0%,#ec811d 100%); /* @kind other */
+--hh-font-display:'Bricolage Grotesque',ui-sans-serif,system-ui,sans-serif;
+--hh-font-body:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
+--hh-tagline-tracking:0.32em; /* @kind font */
+--hh-radius-sm:8px;--hh-radius-md:14px;--hh-radius-lg:22px;--hh-radius-btn:999px;
+--hh-shadow-card:0 1px 2px rgba(1,41,47,.06),0 10px 30px rgba(1,41,47,.08);--hh-shadow-pop:0 30px 70px rgba(1,41,47,.28);
+}

@@ -1,0 +1,236 @@
+// Extra blokken: sfeerverhalen, alles-wat-je-nodig-hebt, eten/drinken/winkels.
+// Status van voorzieningen: 'ja' = bevestigd, '?' = eigenaar vult in via de intake.
+(() => {
+const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+const { Button, Icon, Photo, ErrorMessage } = NS;
+const { VHSection: Section, VHSectionHead: SectionHead, vhLabel, vhS } = window;
+const u = k => window.VH_I18N.ui(k);
+
+/* ---------- Sfeer ---------- */
+const STORIES = [
+  ['sfeer-ski.jpg', 'Ski’s tegen de gevel', 'Een dag in de sneeuw', 'Ontbijt bij het raam, ski’s uit het rek bij de voordeur en in een kwartier sta je bij de lift in Königsleiten. Wie wil, sleet ’s middags de 14 kilometer lange rodelbaan van de Wildkogel af.'],
+  ['sfeer-vacht.jpg', 'Wijn en een vacht op het balkon', 'Na de laatste afdaling', 'Eerst de sauna, dan een glas op het balkon terwijl de zon achter de bergen zakt. Binnen knapt de houtkachel en staat de lange tafel klaar voor iedereen.'],
+  ['sfeer-terras.jpg', 'Houten bank op het terras', 'Zomer in het dal', 'Buiten ontbijten op het terras, de Krimmler Watervallen op tien minuten, en ’s avonds is het zo stil dat je alleen de beek hoort.']
+];
+function Sfeer({ m }) {
+  return <Section m={m} id="sfeer">
+    <SectionHead m={m} kicker={u('Sfeer')} title={vhS('sfeerTitle', 'Zo voelt een week in Trattenbach')}>{vhS('sfeerIntro', 'Oud hout, bergzicht en ruimte om samen te zijn. Een paar momenten uit een week hier.')}</SectionHead>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: m ? 32 : 56 }}>
+      {vhS('stories', STORIES).map(([img, alt, h, p], i) => <div key={h} style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '1.2fr 1fr', gap: m ? 16 : 48, alignItems: 'center' }}>
+        <div style={{ order: m || i % 2 === 0 ? 0 : 1 }}><Photo src={'img/' + img} alt={alt} ratio="3/2" /></div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}><h3 style={{ fontSize: m ? 24 : 30 }}>{h}</h3><p style={{ fontSize: m ? 17 : 19, lineHeight: 1.6, color: 'var(--text-2)' }}>{p}</p></div>
+      </div>)}
+      <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(4,1fr)', gap: 8 }}>
+        {vhS('sfeerGrid', [['sfeer-wijn.jpg', 'Wijn op het balkon met bergzicht'], ['sfeer-hartje.jpg', 'Luik met hartje'], ['balkon.jpg', 'Balkon met uitzicht op het dal'], ['buiten-2.jpg', 'Het huis van buiten']]).map(([f, a]) => <Photo key={f} src={'img/' + f} alt={a} ratio="1/1" />)}
+      </div>
+    </div>
+  </Section>;
+}
+
+/* ---------- Alles wat je nodig hebt ---------- */
+// [icoon, naam, status, detail, doelgroepen]
+const AMEN = [
+  ['Slapen', ['u/groot-slaap1', 'u/ben-stapel'], [['bed-double', 'Bedden', 'ja', '22 vaste bedden + 1 slaapbank', ''], ['bed', 'Beddengoed en handdoeken', '?', 'Inbegrepen of meenemen', ''], ['baby', 'Babybedje en kinderstoel', '?', '', 'kids'], ['shirt', 'Kastruimte per kamer', '?', '', '']]],
+  ['Badkamers', ['u/groot-bad', 'u/klein-douche'], [['bath', 'Badkamers', 'ja', '6 in totaal, waarvan 1 met inloopdouche', 'ouderen'], ['droplets', 'Aparte wc’s', 'ja', '2 extra in de Heuboden', ''], ['wind', 'Föhn', '?', '', '']]],
+  ['Keuken', ['u/groot-keuken', 'u/ben-keuken', 'u/klein-keuken'], [['utensils', 'Borden, bestek en pannen', '?', 'Voor hoeveel personen', ''], ['refrigerator', 'Vaatwasser', '?', '', ''], ['coffee', 'Koffiezetapparaat', '?', 'Filter, pads of bonen', ''], ['microwave', 'Oven en magnetron', '?', '', ''], ['users', 'Eettafel', 'ja', 'Voor 10 tot 12 personen in de Heuboden', '']]],
+  ['Wassen', [], [['washing-machine', 'Wasmachine', '?', '', ''], ['wind', 'Droger', '?', '', ''], ['shirt', 'Strijkijzer en -plank', '?', '', '']]],
+  ['Warmte en comfort', ['u/groot-sauna', 'u/klein-woon'], [['flame', 'Houtkachels', 'ja', 'In de Heuboden en het Kammerl', ''], ['heater', 'Eigen sauna', 'ja', 'In de Heuboden', 'sport'], ['thermometer', 'Vloerverwarming', '?', '', 'ouderen'], ['snowflake', 'Airco', '?', '', '']]],
+  ['Wifi en media', ['u/groot-lounge'], [['wifi', 'Wifi-snelheid', '?', 'Gemeten in Mbit/s, per verdieping', 'tieners,werk'], ['tv', 'TV en zenders', '?', 'NL-zenders, Netflix?', 'tieners'], ['speaker', 'Muziekinstallatie', '?', '', 'tieners'], ['laptop', 'Werkplek', '?', '', 'werk']]],
+  ['Buiten en vervoer', ['sfeer-terras', 'sfeer-ski'], [['car', 'Parkeren', 'ja', 'Eigen parkeerplaats', ''], ['plug-zap', 'Laadpunt elektrische auto', '?', '', ''], ['snowflake', 'Ski- en schoenenruimte', 'ja', 'In de Stube', 'sport'], ['sun', 'Terras en balkons', 'ja', 'Rondom het huis', ''], ['footprints', 'Trappen', '?', 'Welke appartementen zijn zonder trap bereikbaar', 'ouderen']]],
+  ['Veiligheid', [], [['bell-ring', 'Rookmelders', '?', 'In elke slaapkamer en op de gang', 'kids'], ['fire-extinguisher', 'Brandblusser', '?', 'Waar hij hangt staat in de gastenmap', ''], ['alarm-smoke', 'CO-melder', '?', 'Bij houtkachels en sauna', ''], ['cross', 'EHBO-doos', '?', '', 'kids'], ['door-open', 'Vluchtroute en noodnummers', '?', 'Ook in de digitale gastenmap', ''], ['shield-check', 'Traphekje en stopcontactbeveiliging', '?', '', 'kids']]]
+];
+const WHO = [['kids', 'Kleine kinderen', 'baby'], ['tieners', 'Tieners', 'headphones'], ['ouderen', 'Opa en oma', 'armchair'], ['sport', 'Sporters', 'mountain-snow'], ['werk', 'Thuiswerkers', 'laptop']];
+const ROOMS = {
+  'Boven groot': [['Slaapkamer 1', '2-persoonsbed + stapelbed'], ['Slaapkamer 2', '2-persoonsbed + stapelbed'], ['Slaapkamer 3', '2-persoonsbed'], ['Badkamers', '2, plus 2 aparte wc’s'], ['Extra', 'Sauna, vide met open dak, houtkachel']],
+  'Beneden': [['Slaapkamer 1', '2-persoonsbed'], ['Slaapkamer 2', '2-persoonsbed'], ['Slaapkamer 3', '2 stapelbedden'], ['Badkamers', '3'], ['Extra', 'Terras, ski- en schoenenruimte']],
+  'Boven klein': [['Slaapkamer', '2-persoonsbed + stapelbed'], ['Woonkamer', '2-persoons slaapbank'], ['Badkamer', '1, met inloopdouche'], ['Extra', 'Houtkachel, tussendeur naar de Heuboden']]
+};
+function Practical({ m }) {
+  const [who, setWho] = React.useState(null);
+  const RM = vhS('rooms', ROOMS), AM = vhS('amen', AMEN);
+  const [unit, setUnit] = React.useState(Object.keys(RM)[0]);
+  const [open, setOpen] = React.useState(m ? 'Slapen' : null);
+  const facts = vhS('facts', [['users', 'Max. 10 gasten'], ['bed-double', '22 bedden'], ['bath', '6 badkamers'], ['heater', 'Sauna'], ['mountain-snow', '15 min naar de piste'], ['wifi', 'Wifi: snelheid volgt']]);
+  const st = s => s === 'ja' ? { c: 'var(--accent-text)', i: 'check', t: u('Aanwezig') } : { c: 'var(--text-2)', i: 'circle-help', t: u('Volgt') };
+  return <Section m={m} alt id="praktisch">
+    <SectionHead m={m} kicker={u('Praktisch')} title={u('Alles wat je wilt weten')}>{u('Van bedden en badkamers tot wifi en wasmachine. Zo weet je vooraf precies wat je meeneemt.')}</SectionHead>
+    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(6,1fr)', gap: 8, marginBottom: 24 }}>
+      {facts.map(([ic, t]) => <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-md)', fontSize: 16, fontWeight: 600 }}><Icon name={ic} size={20} />{t}</div>)}
+    </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
+      <span style={{ fontSize: 17, fontWeight: 600 }}>{u('Wie komt er mee?')}</span>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{WHO.map(([k, n, ic]) => <button key={k} onClick={() => setWho(who === k ? null : k)} aria-pressed={who === k} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 14px', borderRadius: 'var(--radius-pill)', border: who === k ? '2px solid var(--accent)' : '1.5px solid var(--border)', background: who === k ? 'var(--accent-soft)' : 'var(--surface-card)', color: 'var(--text-1)', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}><Icon name={ic} size={18} />{u(n)}</button>)}</div>
+      {who && <span style={{ fontSize: 16, color: 'var(--text-2)' }}>{u('Wat voor jullie belangrijk is, staat gemarkeerd.')}</span>}
+    </div>
+    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,minmax(0,1fr))', gap: 16, alignItems: 'start' }}>
+      {AM.map(([cat, pics, items]) => { const isOpen = !m || open === cat; return <div key={cat} style={{ background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', padding: m ? '4px 16px' : 20 }}>
+        {m ? <button onClick={() => setOpen(isOpen ? null : cat)} aria-expanded={isOpen} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: 52, background: 'none', border: 0, padding: 0, color: 'var(--text-1)', fontSize: 18, fontWeight: 700, cursor: 'pointer' }}>{cat}<Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={20} /></button>
+          : <h3 style={{ fontSize: 20, marginBottom: 8 }}>{cat}</h3>}
+        {isOpen && pics.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(' + pics.length + ',1fr)', gap: 6, margin: m ? '0 0 8px' : '0 0 10px' }}>{pics.map(f => <img key={f} src={'img/' + f + '.jpg'} alt="" loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: pics.length === 1 ? '16/9' : '4/3', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />)}</div>}
+        {isOpen && pics.length === 0 && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, aspectRatio: '16/6', margin: '0 0 10px', borderRadius: 'var(--radius-sm)', border: '1px dashed var(--border)', color: 'var(--text-2)', fontSize: 15 }}><Icon name="camera" size={18} />{u('Foto volgt')}</div>}
+        {isOpen && <div style={{ paddingBottom: m ? 12 : 0 }}>{items.map(([ic, n, s, d, tags]) => { const S = st(s); const hi = who && tags.split(',').includes(who);
+          return <div key={n} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '10px 8px', margin: '0 -8px', borderRadius: 'var(--radius-sm)', background: hi ? 'var(--accent-soft)' : 'transparent', borderTop: '1px solid var(--border)' }}>
+            <Icon name={ic} size={20} style={{ marginTop: 2, flex: 'none' }} />
+            <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 16, fontWeight: 600 }}>{n}</div>{d && <div style={{ fontSize: 15, color: 'var(--text-2)' }}>{d}</div>}</div>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 14, color: S.c, flex: 'none' }}><Icon name={S.i} size={16} />{S.t}</span>
+          </div>; })}</div>}
+      </div>; })}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', padding: 20, gridColumn: m ? 'auto' : 'span 1' }}>
+        <h3 style={{ fontSize: 20 }}>{vhS('roomsTitle', 'Indeling per appartement')}</h3>
+        {Object.keys(RM).length > 1 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{Object.keys(RM).map(u => <button key={u} onClick={() => setUnit(u)} aria-pressed={unit === u} style={{ minHeight: 40, padding: '0 14px', borderRadius: 'var(--radius-btn)', border: '1.5px solid ' + (u === unit ? 'var(--accent)' : 'var(--border)'), background: u === unit ? 'var(--accent)' : 'var(--surface-card)', color: u === unit ? 'var(--on-accent)' : 'var(--text-1)', fontWeight: 600, cursor: 'pointer' }}>{window.vhName(u)}</button>)}</div>}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
+          <div>{RM[unit].map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--border)', fontSize: 16 }}><span style={{ color: 'var(--text-2)' }}>{k}</span><span style={{ fontWeight: 600, textAlign: 'right' }}>{v}</span></div>)}
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', fontSize: 16 }}><span style={{ color: 'var(--text-2)' }}>{u('Oppervlakte')}</span><span style={{ color: 'var(--text-2)' }}>{vhS('size', u('volgt'))}</span></div></div>
+          {(() => { const FP = vhS('floorplan', null); const fp = FP && (typeof FP === 'string' ? FP : FP[unit]); return fp ? <FloorPlan src={fp} unit={unit} m={m} /> : <Photo ratio="4/3" label={u('Plattegrond volgt')} />; })()}
+        </div>
+      </div>
+    </div>
+    {AM.some(c => c[2].some(x => x[2] !== 'ja')) && <p style={{ fontSize: 15, color: 'var(--text-2)', marginTop: 16 }}>{u('“Volgt” betekent: de eigenaar vult dit nog in. Vraag gerust na als iets voor jullie belangrijk is.')}</p>}
+  </Section>;
+}
+
+/* ---------- Eten, drinken en winkels ---------- */
+// Namen uit het overzicht van de Zillertal Arena (zillertalarena.com, 1 dec 2026). Supermarkt en bakker vult de eigenaar aan.
+const FOOD0 = [
+  ['Restaurants', 'utensils', [['Kirchstub’n', 'Restaurant in het dorp', 'Wald'], ['Weinzeit', 'Restaurant en vinotheek', 'Wald-Königsleiten'], ['Berghotel Ronach', 'Hotel met restaurant', 'Hinterwaldberg']]],
+  ['Op de berg', 'mountain-snow', [['Gipfeltreffen', 'Bergrestaurant met wine lounge en groot terras', 'Bergstation Dorfbahn'], ['Panoramaalm', 'Zelfbediening met panoramazicht', 'Op de piste'], ['Larmachalm', 'Zelfbediening met groot zonneterras', 'Op de piste']]],
+  ['Après-ski en bars', 'beer', [['Hannes’ Alm & Bergliebe Club', 'Après-ski met DJ, direct vanaf de piste', 'Königsleiten'], ['Kings – the bar', 'Après-ski en feest tot laat', 'Königsleiten'], ['Castello Schirmbar', 'Muziekcafé bij het dalstation', 'Sonnwendkopf'], ['SKY-Sports Bar', 'Sportbar in het Alpenwelt Resort', 'Königsleiten']]],
+  ['Winkels en verhuur', 'shopping-bag', [['Rent a Ski 1600', 'Ski- en fietsverhuur', 'Königsleiten'], ['Biohof Lahngut', 'Biologische boerderij', 'Wald'], ['Supermarkt en bakker', 'Eigenaar vult aan met favoriete adressen', 'Wald / Neukirchen']]]
+];
+function FoodDrink({ m, compact }) {
+  const [cat, setCat] = React.useState('Alles');
+  const FOOD = vhS('food', FOOD0);
+  const groups = cat === 'Alles' || !FOOD.some(g => g[0] === cat) ? FOOD : FOOD.filter(g => g[0] === cat);
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    {!compact && <div role="group" aria-label="Categorie" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{['Alles', ...FOOD.map(g => g[0])].map(c => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} style={{ minHeight: 44, padding: '0 14px', borderRadius: 'var(--radius-pill)', border: cat === c ? '2px solid var(--accent)' : '1.5px solid var(--border)', background: cat === c ? 'var(--accent-soft)' : 'var(--surface-card)', color: 'var(--text-1)', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}>{u(c)}</button>)}</div>}
+    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : compact ? 'repeat(2,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))', gap: 16 }}>
+      {(compact ? FOOD.slice(0, 4) : groups).map(([g, ic, list]) => <div key={g} style={{ background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', padding: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}><span style={{ width: 36, height: 36, display: 'grid', placeItems: 'center', borderRadius: 'var(--radius-sm)', background: 'var(--accent-soft)', color: 'var(--accent-text)' }}><Icon name={ic} size={18} /></span><h3 style={{ fontSize: 19 }}>{g}</h3></div>
+        {(compact ? list.slice(0, 2) : list).map(([n, d, w]) => <div key={n} style={{ padding: '10px 0', borderTop: '1px solid var(--border)' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><strong style={{ fontSize: 16 }}>{n}</strong><span style={{ fontSize: 14, color: 'var(--text-2)', textAlign: 'right' }}>{w}</span></div><span style={{ fontSize: 15, color: 'var(--text-2)' }}>{d}</span></div>)}
+      </div>)}
+    </div>
+    {!compact && <p style={{ fontSize: 15, color: 'var(--text-2)' }}>{vhS('foodSource', 'Bron: Zillertal Arena. De eigenaar zet er eigen favorieten en tips bij.')}</p>}
+  </div>;
+}
+function FoodSection({ m, compact, onNav }) {
+  return <Section m={m} id="eten">
+    <SectionHead m={m} kicker={u('Eten, drinken en winkels')} title={compact ? vhS('foodTitle', 'Uit eten en après-ski') : u('Waar eet en drink je?')} action={compact && !m && onNav && <Button variant="secondary" iconRight="arrow-right" onClick={() => onNav('omgeving')}>{u('Alle adressen')}</Button>} />
+    <FoodDrink m={m} compact={compact} />
+  </Section>;
+}
+
+/* ---------- Omgeving in beeld (vrije foto's, Wikimedia Commons) ---------- */
+const AREA_PICS = [
+  ['omg-koenigsleiten', 'Königsleiten in de winter', 'Miebner', 'CC0', 'https://commons.wikimedia.org/wiki/File:K%C3%B6nigsleiten.jpg'],
+  ['omg-plaike', 'Uitzicht over het dal bij Königsleiten', 'Wald1siedel', 'CC BY-SA 3.0 AT', 'https://commons.wikimedia.org/wiki/File:Plaike_bei_Almdorf_K%C3%B6nigsleiten.jpg'],
+  ['omg-siebenmoeser', 'Hoogveen Sieben Möser bij de Gerlosplatte', 'Wald1siedel', 'CC BY-SA 3.0 AT', 'https://commons.wikimedia.org/wiki/File:Natur-_und_Europaschutzgebiet_Sieben_M%C3%B6ser_%E2%80%93_Gerlosplatte_11.JPG'],
+  ['omg-gerlospass', 'Zomer langs de Gerlospas', 'Zairon', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Gerlospass_23.JPG']
+];
+function AreaPhotos({ m }) {
+  return <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(4,1fr)', gap: 10 }}>
+    {vhS('areaPics', AREA_PICS).map(([f, cap, by, lic, url]) => <figure key={f} style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <Photo src={'img/omg/' + f + '.jpg'} alt={cap} ratio="4/3" />
+      <figcaption style={{ fontSize: 14, lineHeight: 1.35 }}><span style={{ display: 'block', fontWeight: 600 }}>{cap}</span>{url ? <a href={url} target="_blank" rel="noopener" style={{ color: 'var(--text-2)', fontSize: 12 }}>{u('Foto')}: {by} · {lic}</a> : <span style={{ color: 'var(--text-2)', fontSize: 12 }}>{by}</span>}</figcaption>
+    </figure>)}
+  </div>;
+}
+// Klikbare plattegrond: een SVG met <g data-room="Slaapkamer 1"> per ruimte wordt inline gezet; klik toont de foto's van die ruimte.
+// Eerst de naam in de huidige taal (data-room), dan de NL-sleutel (data-room-nl).
+const findRoom = (L, n, nl) => L.find(r => r.room === n || r.room === u(n)) || (nl ? L.find(r => r.room === nl || r.room === u(nl)) : null);
+function FloorPlan({ src, unit, m }) {
+  const [svg, setSvg] = React.useState(null);
+  const [room, setRoom] = React.useState(null);
+  const ref = React.useRef(null);
+  React.useEffect(() => { setSvg(null); if (!/\.svg(\?|$)/i.test(src)) return; let ok = true;
+    fetch(src).then(r => r.ok ? r.text() : '').then(t => { if (ok && /data-room=/.test(t) && /<svg[\s>]/i.test(t)) setSvg(t.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '')); }).catch(() => {});
+    return () => { ok = false; }; }, [src]);
+  React.useEffect(() => { const el = ref.current; if (!el || !svg) return;
+    const s = el.querySelector('svg'); if (s) { s.removeAttribute('height'); s.style.width = '100%'; s.style.height = 'auto'; s.style.display = 'block'; }
+    const L = roomList(unit), cnt = (n, nl) => (findRoom(L, n, nl) || { photos: [] }).photos.length;
+    const hs = [];
+    el.querySelectorAll('[data-room]').forEach(g => { const n = g.getAttribute('data-room'), nl = g.getAttribute('data-room-nl'); const c = cnt(n, nl);
+      g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', u(n) + (c ? ' · ' + c + ' ' + u('foto’s') : ' · ' + u('Foto volgt')));
+      g.style.cursor = 'pointer';
+      const go = () => { setRoom([n, nl]); if (window.vhTrack) window.vhTrack('plan_room', { room: nl || n }); };
+      const k = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+      g.addEventListener('click', go); g.addEventListener('keydown', k); hs.push(() => { g.removeEventListener('click', go); g.removeEventListener('keydown', k); }); });
+    return () => hs.forEach(f => f()); }, [svg, unit]);
+  React.useEffect(() => { if (!room) return; const k = e => { if (e.key === 'Escape') setRoom(null); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [room]);
+  if (!svg) return <a href={src} target="_blank" rel="noopener" aria-label={u('Plattegrond')} style={{ display: 'block' }}><img src={src} alt={u('Plattegrond')} loading="lazy" style={{ display: 'block', width: '100%', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: '#fff' }} /></a>;
+  const R = room && (findRoom(roomList(unit), room[0], room[1]) || { room: room[0], photos: [], note: '' });
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <style>{'.vh-fp [data-room]{transition:opacity .15s}.vh-fp [data-room]:hover rect,.vh-fp [data-room]:focus rect{fill:var(--accent-soft)!important;stroke:var(--accent)!important}.vh-fp [data-room]:focus{outline:none}'}</style>
+    <div ref={ref} className="vh-fp" style={{ borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: '#fff', overflow: 'hidden' }} dangerouslySetInnerHTML={{ __html: svg }} />
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 14, color: 'var(--text-2)' }}><Icon name="mouse-pointer-click" size={16} />{u('Klik op een ruimte voor de foto’s')}</span>
+    {R && <div role="dialog" aria-modal="true" aria-label={u(R.room)} onClick={e => { if (e.target === e.currentTarget) setRoom(null); }} style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(14,14,12,.6)', display: 'grid', placeItems: m ? 'end stretch' : 'center', padding: m ? 0 : 24 }}>
+      <div style={{ boxSizing: 'border-box', width: m ? '100%' : 'min(860px, 100%)', maxHeight: m ? '88vh' : '86vh', overflowY: 'auto', background: 'var(--surface-card)', borderRadius: m ? '16px 16px 0 0' : 'var(--radius-lg)', padding: m ? 16 : 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+          <div><h3 style={{ fontSize: 22 }}>{u(R.room)}</h3>{R.note && <span style={{ fontSize: 15, color: 'var(--text-2)' }}>{R.note}</span>}</div>
+          <button onClick={() => setRoom(null)} aria-label={u('Sluiten')} style={{ flex: 'none', width: 44, height: 44, borderRadius: 22, border: '1px solid var(--border)', background: 'var(--surface-card)', display: 'grid', placeItems: 'center', cursor: 'pointer', color: 'var(--text-1)' }}><Icon name="x" size={20} /></button>
+        </div>
+        {R.photos.length ? <div style={{ display: 'grid', gridTemplateColumns: R.photos.length === 1 || m ? '1fr' : '1fr 1fr', gap: 8 }}>{R.photos.map(s => <img key={s} src={s} alt={u(R.room)} style={{ display: 'block', width: '100%', aspectRatio: '4/3', objectFit: 'cover', borderRadius: 'var(--radius-md)' }} />)}</div>
+          : <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 16px', borderRadius: 'var(--radius-md)', border: '1.5px dashed var(--border)', color: 'var(--text-2)', fontSize: 15 }}><Icon name="camera" size={20} />{u('Foto volgt')}. {u('Vraag gerust na als je iets wilt zien.')}</div>}
+      </div>
+    </div>}
+  </div>;
+}
+// Foto's per ruimte: elke slaapkamer, badkamer en woonruimte in beeld. Config: vhS('roomPhotos', {unit: [[ruimte, [src...], tekst?]]}); 'main' = huis zonder appartementen of het huis als geheel.
+const P = 'img/u/';
+const ROOM_PHOTOS = {
+  'main': [['Buiten', ['img/hero.jpg', 'img/buiten-2.jpg', 'img/balkon.jpg']]],
+  'Boven groot': [['Woonkamer', [P + 'groot-vide.jpg', P + 'groot-lounge.jpg']], ['Eettafel en keuken', [P + 'groot-eettafel.jpg', P + 'groot-keuken.jpg']], ['Slaapkamer 1', [P + 'groot-slaap1.jpg']], ['Slaapkamer 2', [P + 'groot-slaap2.jpg']], ['Slaapkamer 3', []], ['Badkamers', [P + 'groot-bad.jpg']], ['Sauna', [P + 'groot-sauna.jpg']]],
+  'Beneden': [['Woonkamer', [P + 'ben-woon.jpg']], ['Eettafel en keuken', [P + 'ben-eet.jpg', P + 'ben-keuken.jpg']], ['Slaapkamer 1', [P + 'ben-slaap1.jpg']], ['Slaapkamer 2', []], ['Slaapkamer 3', [P + 'ben-stapel.jpg']], ['Badkamers', [P + 'ben-bad.jpg']], ['Terras', [P + 'ben-terrasdeur.jpg']], ['Entree en skiruimte', [P + 'ben-kapstok.jpg']]],
+  'Boven klein': [['Woonkamer', [P + 'klein-woon.jpg', P + 'klein-kachel.jpg']], ['Keuken', [P + 'klein-keuken.jpg']], ['Slaapkamer', [P + 'klein-slaap.jpg', P + 'klein-slaap2.jpg']], ['Badkamer', [P + 'klein-douche.jpg', P + 'klein-wastafel.jpg']]]
+};
+// Lijst per unit: eerst roomPhotos in volgorde, dan ruimtes uit 'rooms' die nog geen foto-regel hebben (tellen als ontbrekend).
+function roomList(unit) {
+  const RP = (vhS('roomPhotos', ROOM_PHOTOS) || {})[unit] || [];
+  const RM = (vhS('rooms', ROOMS) || {})[unit] || [];
+  const note = Object.fromEntries(RM);
+  const out = RP.map(([r, ph, t]) => ({ room: r, photos: ph || [], note: t || note[r] || '' }));
+  RM.forEach(([r, v]) => { if (r !== 'Extra' && r !== u('Extra') && !out.some(o => o.room === r)) out.push({ room: r, photos: [], note: v }); });
+  return out;
+}
+function roomUnits() {
+  const RP = vhS('roomPhotos', ROOM_PHOTOS) || {}, RM = vhS('rooms', ROOMS) || {};
+  const ks = Array.from(new Set([...Object.keys(RP), ...Object.keys(RM)]));
+  return ks.sort((a, b) => (a === 'main' ? -1 : b === 'main' ? 1 : 0));
+}
+function RoomTour({ m, unit, head = true }) {
+  const L = roomList(unit);
+  const [big, setBig] = React.useState(null);
+  if (!L.length) return null;
+  const done = L.filter(r => r.photos.length).length;
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    {head && <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+      <h2 style={{ fontSize: 26 }}>{u('Kamer voor kamer')}</h2>
+      <span style={{ fontSize: 15, color: 'var(--text-2)' }}>{done} {u('van')} {L.length} {u('ruimtes in beeld')}</span></div>}
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{L.map(r => <a key={r.room} href={'#ruimte-' + unit + '-' + r.room} onClick={e => { e.preventDefault(); const el = document.getElementById('ruimte-' + unit + '-' + r.room); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, padding: '0 12px', borderRadius: 'var(--radius-pill)', border: '1px solid var(--border)', color: 'var(--text-1)', fontSize: 14, fontWeight: 600, textDecoration: 'none', background: 'var(--surface-card)' }}>{u(r.room)}<span style={{ color: 'var(--text-2)', fontWeight: 400 }}>{r.photos.length || '–'}</span></a>)}</div>
+    {L.map(r => <section key={r.room} id={'ruimte-' + unit + '-' + r.room} style={{ display: 'flex', flexDirection: 'column', gap: 8, scrollMarginTop: 80 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}><h3 style={{ fontSize: 20 }}>{u(r.room)}</h3>{r.note && <span style={{ fontSize: 15, color: 'var(--text-2)' }}>{r.note}</span>}</div>
+      {r.photos.length ? <div style={{ display: 'grid', gridTemplateColumns: r.photos.length === 1 ? (m ? '1fr' : 'minmax(0,2fr) minmax(0,1fr)') : m ? '1fr 1fr' : 'repeat(3,minmax(0,1fr))', gap: 8 }}>
+        {r.photos.map((src, i) => <button key={src} onClick={() => setBig(src)} aria-label={u(r.room) + ' ' + (i + 1)} style={{ padding: 0, border: 0, background: 'none', cursor: 'zoom-in', borderRadius: 'var(--radius-md)', overflow: 'hidden', gridColumn: m && r.photos.length === 3 && i === 0 ? '1 / -1' : undefined }}><img src={src} alt={u(r.room)} loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: '4/3', objectFit: 'cover' }} /></button>)}
+      </div> : <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 16px', borderRadius: 'var(--radius-md)', border: '1.5px dashed var(--border)', color: 'var(--text-2)', fontSize: 15 }}><Icon name="camera" size={20} />{u('Foto volgt')}. {u('Vraag gerust na als je iets wilt zien.')}</div>}
+    </section>)}
+    {big && <div role="dialog" aria-modal="true" onClick={() => setBig(null)} style={{ position: 'fixed', inset: 0, zIndex: 2100, background: 'rgba(14,14,12,.92)', display: 'grid', placeItems: 'center', padding: 16, cursor: 'zoom-out' }}><img src={big} alt="" style={{ maxWidth: '100%', maxHeight: '100%', borderRadius: 'var(--radius-md)' }} /></div>}
+  </div>;
+}
+function PhotoOverlay({ m, onClose, house }) {
+  const units = roomUnits();
+  React.useEffect(() => { const k = e => { if (e.key === 'Escape') onClose(); }; addEventListener('keydown', k); const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; if (window.vhTrack) window.vhTrack('photos_all'); return () => { removeEventListener('keydown', k); document.body.style.overflow = o; }; }, []);
+  const all = units.flatMap(roomList), done = all.filter(r => r.photos.length).length;
+  return <div role="dialog" aria-modal="true" aria-label={u('Alle foto’s')} style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'var(--surface-page, #fff)', overflowY: 'auto' }}>
+    <div style={{ position: 'sticky', top: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: m ? '10px 16px' : '14px 32px', background: 'var(--surface-card)', borderBottom: '1px solid var(--border)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column' }}><strong style={{ fontSize: 18 }}>{u('Alle foto’s')}</strong><span style={{ fontSize: 14, color: 'var(--text-2)' }}>{done} {u('van')} {all.length} {u('ruimtes in beeld')}</span></div>
+      <Button variant="secondary" icon="x" onClick={onClose}>{u('Sluiten')}</Button>
+    </div>
+    <div style={{ maxWidth: 1080, margin: '0 auto', padding: m ? '20px 16px 48px' : '32px 32px 64px', display: 'flex', flexDirection: 'column', gap: 40 }}>
+      {units.map(k => <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {(units.length > 1 || k !== 'main') && <h2 style={{ fontSize: m ? 26 : 32 }}>{k === 'main' ? u('Het huis') : window.vhName ? window.vhName(k) : k}</h2>}
+        <RoomTour m={m} unit={k} head={false} />
+      </div>)}
+    </div>
+  </div>;
+}
+Object.assign(window, { VHAreaPhotos: AreaPhotos, VHSfeer: Sfeer, VHPractical: Practical, VHFood: FoodSection, VH_ROOMS: ROOMS, VHRoomTour: RoomTour, VHFloorPlan: FloorPlan, VHPhotoOverlay: PhotoOverlay, vhRoomList: roomList, vhRoomUnits: roomUnits, VH_ROOM_PHOTOS: ROOM_PHOTOS, VH_AMEN: AMEN });
+})();
