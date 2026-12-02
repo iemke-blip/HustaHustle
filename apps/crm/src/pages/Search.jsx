@@ -8,7 +8,7 @@ const TYPES = ['vakantiehuis', 'chalet', 'appartement', 'gîte', 'finca', 'agrit
 const buildQuery = ({ type, region, country }) =>
   [type, region, country, 'huren van eigenaar'].filter(Boolean).join(' ')
 
-export default function Search() {
+export default function Search({ profile }) {
   const [f, setF] = useState({ country: 'Oostenrijk', region: '', type: 'vakantiehuis' })
   const [query, setQuery] = useState(buildQuery({ country: 'Oostenrijk', region: '', type: 'vakantiehuis' }))
   const [page, setPage] = useState(1)
@@ -39,6 +39,18 @@ export default function Search() {
     setBusy(false)
   }
 
+  async function markAgency(r) {
+    setError('')
+    let url = r.link
+    try { url = new URL(r.link).origin } catch { /* laat staan */ }
+    const { error } = await supabase.from('rental_agencies').insert({
+      domain: r.domain, name: r.title.split(/[|–\-:]/)[0].trim().slice(0, 80), url,
+      country: f.country, region: f.region || null, added_by: profile?.id ?? null,
+    })
+    if (error && error.code !== '23505') return setError(error.message) // 23505 = staat er al
+    setData((d) => ({ ...d, agencies: (d.agencies || 0) + 1, results: d.results.filter((x) => x.domain !== r.domain) }))
+  }
+
   function makeLead(r) {
     let origin = r.link
     try { origin = new URL(r.link).origin } catch { /* laat staan */ }
@@ -54,7 +66,7 @@ export default function Search() {
   return (
     <>
       <h1>Eigenaren zoeken</h1>
-      <p className="muted">Zoekt via Google naar vakantiehuizen met een eigen site. Airbnb, Booking en andere portals worden eruit gefilterd. Elke zoekopdracht kost 1 Serper-tegoed.</p>
+      <p className="muted">Zoekt via Google naar vakantiehuizen met een eigen site. Airbnb, Booking en andere grote portals worden eruit gefilterd. Kom je een kleinere bemiddelaar tegen, klik dan op "Is een verhuurpartij": die komt in het overzicht Verhuurpartijen en verschijnt niet meer als lead. Elke zoekopdracht kost 1 Serper-tegoed.</p>
 
       <form className="card" onSubmit={(e) => { e.preventDefault(); search(1) }}>
         <div className="grid2">
@@ -75,7 +87,8 @@ export default function Search() {
       {data && (
         <div style={{ marginTop: 20 }}>
           <p className="muted small">
-            {data.results.length} eigen sites gevonden, {data.skipped} portals overgeslagen · pagina {data.page}
+            {data.results.length} eigen sites gevonden, {data.skipped} portals overgeslagen
+            {data.agencies > 0 && <>, {data.agencies} <Link to="/verhuurpartijen">verhuurpartijen</Link> verborgen</>} · pagina {data.page}
             {data.credits != null && <> · {data.credits} tegoed gebruikt</>}
           </p>
           {data.results.length === 0 ? <p className="muted">Geen eigen sites op deze pagina. Probeer een andere regio of de volgende pagina.</p> : (
@@ -93,7 +106,10 @@ export default function Search() {
                       <td style={{ whiteSpace: 'nowrap' }}>
                         {r.blocked ? <span className="badge s-afgemeld">Geblokkeerd</span>
                           : r.existing_owner_id ? <Link to={`/lead/${r.existing_owner_id}`} className="badge s-gesprek">Al in CRM</Link>
-                          : <button className="secondary" onClick={() => makeLead(r)}>Maak lead</button>}
+                          : <div className="row" style={{ gap: 6 }}>
+                              <button className="secondary" onClick={() => makeLead(r)}>Maak lead</button>
+                              <button className="link small" onClick={() => markAgency(r)} title="Bemiddelaar of verhuursite: niet als lead tonen, wel bewaren in Verhuurpartijen">Is een verhuurpartij</button>
+                            </div>}
                       </td>
                     </tr>
                   ))}

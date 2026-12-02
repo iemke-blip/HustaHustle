@@ -83,6 +83,15 @@ Deno.serve(async (req) => {
     results.push({ title: r.title ?? domain, link: r.link, domain, snippet: r.snippet ?? "" });
   }
 
+  // Domeinen die als verhuurpartij zijn opgeslagen tonen we niet meer als lead.
+  let agencies = 0;
+  if (results.length) {
+    const { data: ag } = await supabase.from("rental_agencies").select("domain").in("domain", results.map((r) => r.domain));
+    const agSet = new Set((ag ?? []).map((a) => a.domain));
+    agencies = results.filter((r) => agSet.has(r.domain)).length;
+    for (let i = results.length - 1; i >= 0; i--) if (agSet.has(results[i].domain)) results.splice(i, 1);
+  }
+
   // Markeer wat al in het CRM staat of geblokkeerd is (op domein).
   const existing: Record<string, string> = {};
   const blocked = new Set<string>();
@@ -105,6 +114,7 @@ Deno.serve(async (req) => {
     query,
     page,
     skipped,
+    agencies,
     credits: serp.credits ?? null,
     results: results.map((r) => ({
       ...r,
