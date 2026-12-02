@@ -135,17 +135,21 @@ buiten gaat staat klaar als concept en wacht op Iemke.
 ## Overdracht aan de Onboarding-agent
 
 Zegt een lead **ja** (wil de site, vraagt naar aanmelden of betalen): log het event
-`ja_ontvangen`, zet de status op `aanbod` en noem het bovenaan het rapport ("X zegt ja:
-status op Gekocht zetten om de onboarding te starten?"). Zodra Iemke de status op `gekocht`
-zet, neemt de Onboarding-agent het over (playbook `/mnt/project-files/onboarding-agent/playbook.md`).
+`ja_ontvangen` en noem het bovenaan het rapport ("X zegt ja: offerte maken? voorstel pakket
+en betaalwijze"). De offerte (CRM, blok Onboarding, of `offerte_maken`) geeft een link waarop de
+klant akkoord geeft en meteen betaalt; daarna start de onboarding vanzelf en neemt de
+Onboarding-agent het over (playbook `/mnt/project-files/onboarding-agent/playbook.md`).
 Vanaf dan geen salesmails of reeksstappen meer naar deze klant: stop de sequence_enrollment
 (`stopped_at`, `stop_reason` = 'klant').
 
 ## Open punten (noem kort onderaan het rapport tot ze rond zijn)
 
-- Verzendadres: iemke@huusta.com (of hello@) wordt ingericht in de CRM-thread en komt
-  als "Verzenden als"-adres in de gekoppelde Gmail (2 dec). Tot dat werkt: concepten in
-  de gekoppelde Gmail, voor nu akkoord. Daarna: controleer dat concepten van dat adres komen.
+- Verzendadres: iemke@huusta.com komt als "Verzenden als"-adres in Gmail, maar Iemke wil het
+  NIET als standaard (2 dec). De Gmail-connector kan geen afzender kiezen, dus: bij elk
+  concept voor een lead noemt het rapport "verstuur vanaf iemke@huusta.com" en Iemke kiest
+  die afzender in het Van-veld. Antwoorden op mails die aan iemke@/hallo@huusta.com gestuurd
+  zijn gaan vanzelf vanaf dat adres, als in Gmail "Antwoorden vanaf hetzelfde adres" aan staat.
+  Controleer bij verzonden mails (stap 3) of ze van huusta.com kwamen; zo niet, meld het.
 - Advertentieaccounts zijn nog niet gekoppeld.
 - Previewlinks gaan live op https://huusta.com/p/#<token> zodra Iemke PR #8 merget; tot dan geen klikken. Link in mails en rapport: https://huusta.com/p/#<token>.
 
