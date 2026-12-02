@@ -51,8 +51,18 @@ Alles draait op één Cloudflare-worker (`hustahustle`, zie `wrangler.jsonc` en 
 | Adres | Wat | Bron |
 |---|---|---|
 | crm.huusta.com | CRM | `apps/crm` |
+| mijn.huusta.com | beheeromgeving voor eigenaren | `apps/beheer` |
 | huusta.com | landingspagina, voorbeeldhuizen (`/voorbeeld/<id>/`) | `apps/site` |
 | huusta.com/p/#token | voorbeeldsite per eigenaar | `apps/voorbeeld` |
 | www.huusta.com | stuurt door naar huusta.com | |
 
 De site wordt gemaakt in de projectmap `/mnt/project-files/hustahustle-site/`. Haal wijzigingen op met `scripts/sync-site.sh`, commit en push.
+
+## Beheeromgeving eigenaren (`apps/beheer`, mijn.huusta.com)
+
+React + Vite, zelfde opzet als het CRM. Eigenaren beheren hier teksten, foto's, faciliteiten, omgeving (weer, webcam, tips, agenda), prijzen (seizoenen, drukke periodes, kortingen, Booking-referenties) en promotie. Alles komt in `houses.content`, waar de site uit leest.
+
+- Inloggen: in het CRM bij een lead op "Maak uitnodigingslink" klikken (edge function `eigenaar-account`). De eigenaar kiest met die link zelf een wachtwoord; zijn account krijgt rol `klant` en hangt aan `owners.customer_user_id`. Wachtwoord vergeten = nieuwe link maken.
+- Meekijken als medewerker: `https://mijn.huusta.com/#/?eigenaar=<owner-id>` (knop in het CRM).
+- AI-hulp: edge function `eigenaar-ai` (secret `ANTHROPIC_API_KEY`), max 40 opdrachten per eigenaar per dag, gebruik in `ai_usage`.
+- Rechten: migratie `20261202001000_beheer_eigenaren.sql` (eigenaar mag alleen inhoudsvelden van het eigen huis wijzigen).

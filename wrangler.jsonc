@@ -17,7 +17,8 @@
   "routes": [
     { "pattern": "huusta.com", "custom_domain": true },
     { "pattern": "www.huusta.com", "custom_domain": true },
-    { "pattern": "crm.huusta.com", "custom_domain": true }
+    { "pattern": "crm.huusta.com", "custom_domain": true },
+    { "pattern": "mijn.huusta.com", "custom_domain": true }
   ],
   // Nodig voor builds van andere branches dan de productiebranch (npx wrangler preview).
   "previews": {}

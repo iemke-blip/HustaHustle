@@ -47,6 +47,9 @@ export const EVENT_LABELS = {
   gewijzigd: 'Gegevens gewijzigd',
   preview_bekeken: 'Voorbeeldsite bekeken',
   aanvraag_website: 'Aanvraag via huusta.com',
+  beheer_uitnodiging: 'Inloglink beheeromgeving gemaakt',
+  beheer_account_actief: 'Eigenaar heeft een login voor de beheeromgeving',
+  eigenaar_bewerkt: 'Eigenaar heeft de site bijgewerkt',
 }
 
 export const fmtDate = (d) =>

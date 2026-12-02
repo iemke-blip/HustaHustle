@@ -98,7 +98,7 @@ function Area({ m, lang, empty, onNav }) {
       <div>{P.map((p, i) => <NearbyPlace key={p.name} {...p} style={i === P.length - 1 ? { borderBottom: 0 } : null} />)}</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <window.VHLiveWeather empty={empty} lang={lang} />
-        <WebcamCard empty title={X.cam} />
+        {(window.VH_SITE.webcam && window.VH_SITE.webcam.src ? <WebcamCard src={window.VH_SITE.webcam.src} href={window.VH_SITE.webcam.href || window.VH_SITE.webcam.src} title={window.VH_SITE.webcam.title || X.cam} updated={window.VH_SITE.webcam.updated || 'live'} /> : <WebcamCard empty title={X.cam} />)}
       </div>
     </div>
     <div style={{ marginTop: m ? 24 : 40 }}><window.VHAreaPhotos m={m} /></div>

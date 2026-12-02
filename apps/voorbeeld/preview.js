@@ -83,6 +83,21 @@
       intro: pick(o.intro, ''), cv: (o.cv || []) };
     data.socials = [];
     data.reviews = []; data.events = []; data.places = []; data.tips = pick(c.tips, []);
+    // Wat de eigenaar in de beheeromgeving (mijn.huusta.com) invult: omgeving, agenda en webcam.
+    var ICON = { 'Eten en drinken': 'utensils', 'Skiën': 'mountain-snow', 'Wandelen en fietsen': 'footprints', 'Met kinderen': 'baby',
+      'Cultuur': 'landmark', 'Boodschappen': 'shopping-basket', 'Water': 'waves' };
+    data.places = (c.places || []).filter(function (p) { return p && p.name; }).map(function (p) {
+      return { icon: p.icon || ICON[p.cat] || 'map-pin', name: p.name, category: p.category || p.cat || '', distance: p.distance || '',
+        time: p.time || '', mode: p.mode || 'car', cat: p.cat || '', tip: p.why || '', coords: p.coords || undefined };
+    });
+    if (data.places.length) site.cats = ['Alles'].concat(data.places.map(function (p) { return p.cat; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }));
+    var MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'], vandaag = new Date().toISOString().slice(0, 10);
+    data.events = (c.agenda || []).filter(function (e) { return e && e.title && e.date && (e.to || e.date) >= vandaag; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 6).map(function (e) {
+        return { d: e.date.slice(8, 10), m: MND[Number(e.date.slice(5, 7)) - 1], title: e.title, where: e.where || '' };
+      });
+    var cam = (c.webcams || []).filter(function (w) { return w && w.src; })[0];
+    if (cam) { site.webcam = cam; c.cam = c.cam || cam.title; }
 
     var ov = B.ov;
     ov.intro = pick(c.intro, '');
