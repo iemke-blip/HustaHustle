@@ -1,0 +1,28 @@
+/* Raw palette — base values per template. Use semantic aliases (themes.css) in components. */
+:root{
+/* Alpenlicht */
+--alp-pine:#1e5a4c;--alp-pine-soft:#dbe8e3;--alp-mist:#f3f5f4;--alp-mist-2:#e8eeec;--alp-snow:#ffffff;--alp-ink:#14211d;--alp-ink-2:#42514c;--alp-ink-3:#5a6863;--alp-line:#d5ddda;
+--alp-alt-1:#1f4e79;--alp-alt-2:#8a3b2e;--alp-alt-3:#5a3d7a;--alp-alt-4:#6b4e16;
+/* Hütte */
+--hut-amber:#e3a25a;--hut-amber-deep:#8a5a1f;--hut-coal:#15120f;--hut-coal-2:#1d1915;--hut-coal-3:#231e19;--hut-coal-0:#0f0d0b;--hut-cream:#f3ebe0;--hut-cream-2:#cdbfae;--hut-cream-3:#a8998a;--hut-line:#3a3129;
+--hut-paper:#f6f0e7;--hut-paper-2:#efe6d8;--hut-paper-card:#fffaf3;--hut-paper-ink:#1f1913;--hut-paper-ink-2:#4e4236;--hut-paper-ink-3:#6b5c4d;--hut-paper-line:#e0d3c1;
+--hut-alt-1:#d9785a;--hut-alt-2:#c9b27a;--hut-alt-3:#8fb08a;--hut-alt-4:#7fa8c9;
+/* Raster */
+--ras-blue:#2346d8;--ras-blue-soft:#e6ebfb;--ras-white:#ffffff;--ras-grey:#f2f2f2;--ras-black:#0a0a0a;--ras-ink-2:#3a3a3a;--ras-ink-3:#5c5c5c;--ras-line:#d9d9d9;
+--ras-alt-1:#c8291b;--ras-alt-2:#0f7a5a;--ras-alt-3:#0a0a0a;--ras-alt-4:#7a2bb8;
+/* Zomerdal */
+--zom-olive:#5b6b2a;--zom-olive-soft:#e9ecd5;--zom-sun:#f2c14e;--zom-cream:#fbf5e8;--zom-cream-2:#f4ead3;--zom-paper:#fffdf7;--zom-ink:#2a2a1c;--zom-ink-2:#4f4f3a;--zom-ink-3:#63624b;--zom-line:#e6dcc2;
+--zom-win-page:#eef1f3;--zom-win-2:#e2e8ec;--zom-win-ink:#1c2630;--zom-win-ink-2:#3e4b57;--zom-win-ink-3:#56636e;--zom-win-line:#d3dce2;--zom-win-accent:#3f5a6b;--zom-win-ice:#cfe0ea;
+--zom-alt-1:#9a4a2b;--zom-alt-2:#2b5f7a;--zom-alt-3:#7a3b5b;--zom-alt-4:#4a5a6a;
+/* Boutique (proposal) */
+--bou-bronze:#6b5232;--bou-bronze-soft:#e9e0d2;--bou-sand:#f5f1ea;--bou-sand-2:#ebe5da;--bou-linen:#fbf9f5;--bou-stone:#2a2622;--bou-ink:#22201c;--bou-ink-2:#4a453d;--bou-ink-3:#665f54;--bou-line:#ddd5c7;
+--bou-alt-1:#3d4a42;--bou-alt-2:#2f3a4a;--bou-alt-3:#7a3e2e;--bou-alt-4:#4a4440;
+/* Spinnaker (kust, nautisch) */
+--spi-navy:#0f2340;--spi-navy-2:#2b3f5c;--spi-navy-3:#4a5b73;--spi-sail:#f7f8f6;--spi-sand:#efe9dc;--spi-white:#ffffff;--spi-red:#c8372d;--spi-red-soft:#f8e1de;--spi-yellow:#f2b705;--spi-line:#d6dbe1;
+--spi-alt-1:#1c3f74;--spi-alt-2:#0e6b6b;--spi-alt-3:#b8501a;--spi-alt-4:#1a1a1a;
+/* Longboard (faded surf, pastel) */
+--lon-rose:#d9a5a0;--lon-rose-deep:#9a4f4a;--lon-rose-soft:#f3dcd7;--lon-sand:#f6efe4;--lon-sand-2:#efe3cf;--lon-shell:#fffaf3;--lon-mint:#bfe0cf;--lon-mint-soft:#e3f1ea;--lon-ink:#2f2a26;--lon-ink-2:#564c45;--lon-ink-3:#6c6058;--lon-line:#e6d9c6;
+--lon-alt-1:#9fd3bf;--lon-alt-2:#8fc1c4;--lon-alt-3:#e8c98a;--lon-alt-4:#c4b5d9;
+/* Shared semantic */
+--green-600:#1f7a4a;--green-100:#dcefe3;--amber-600:#8a5a00;--amber-100:#fbefd2;--red-600:#b3261e;--red-100:#f9dedc;
+}
