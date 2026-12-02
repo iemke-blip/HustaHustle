@@ -1,0 +1,11 @@
+// Cloudflare (Workers met statische bestanden): bouwt en host het CRM.
+// Cloudflare voert bij elke push `npx wrangler deploy` uit; de build hieronder draait eerst.
+{
+  "name": "hustahustle",
+  "compatibility_date": "2026-11-01",
+  "build": { "command": "cd apps/crm && npm ci && npm run build" },
+  "assets": {
+    "directory": "./apps/crm/dist",
+    "not_found_handling": "single-page-application"
+  }
+}
