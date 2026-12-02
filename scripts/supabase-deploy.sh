@@ -29,5 +29,14 @@ if [ -n "${MOLLIE_API_KEY:-}" ]; then
   supabase secrets set --project-ref "$REF" MOLLIE_API_KEY="$MOLLIE_API_KEY" >/dev/null && echo "Secret MOLLIE_API_KEY bijgewerkt"
 fi
 
-# Edge functions. Openbare functies (klanten of Mollie roepen ze aan) zonder JWT-controle.
-supabase functions deploy betaling --project-ref "$REF" --no-verify-jwt
+# Edge functions: "naam [vlag]". Openbare functies (klanten, Mollie) met --no-verify-jwt.
+# Een functie waarvan de map (nog) niet in main staat wordt overgeslagen.
+while read -r fn flag; do
+  [ -z "$fn" ] && continue
+  if [ ! -d "supabase/functions/$fn" ]; then echo "Overslaan: $fn (map ontbreekt)"; continue; fi
+  supabase functions deploy "$fn" --project-ref "$REF" $flag
+done <<'LIJST'
+betaling --no-verify-jwt
+eigenaar-account --no-verify-jwt
+eigenaar-ai
+LIJST
