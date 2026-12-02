@@ -3,6 +3,9 @@
 {
   "name": "hustahustle",
   "compatibility_date": "2026-11-01",
+  // Adressen op workers.dev aan, ook per branch (handig om te testen voor crm.huusta.com er is).
+  "workers_dev": true,
+  "preview_urls": true,
   "build": { "command": "cd apps/crm && npm ci && npm run build" },
   "assets": {
     "directory": "./apps/crm/dist",
