@@ -125,7 +125,8 @@ buiten gaat staat klaar als concept en wacht op Iemke.
    afmeldingen > 1%). Kijk ook naar het aantal quizleads in het CRM van gisteren.
 9. **Rapport.** Een kort dagrapport aan Iemke in de thread "Zet een Sales Manager-agent op
    voor leads", in gewone taal, max ~200 woorden:
-   - Wat vraagt jouw actie (concepten om te versturen, met aantal en voor wie; belafspraken)
+   - Wat vraagt jouw actie (concepten om te versturen, met aantal en voor wie; belafspraken).
+     Bij concepten altijd de regel: "Kies Van: iemke@huusta.com" (koude mails en reeks A-D).
    - Nieuwe leads (aantal, land, top 3 met link naar crm.huusta.com)
    - Reacties en warme leads
    - Campagnes in één regel
