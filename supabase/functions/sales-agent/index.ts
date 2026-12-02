@@ -1,0 +1,182 @@
+// Sales Manager-agent: server-kant voor de dagelijkse run.
+// Alleen aan te roepen met de agent-sleutel (header x-agent-token). De sleutel staat in
+// Supabase Vault (sales_agent_token) en wordt gecontroleerd via rpc agent_token_ok.
+// Acties:
+//   zoek   {query, page}           Serper-zoekopdracht, zelfde filters als het CRM-zoekscherm (zoek-leads)
+//   pagina {url}                   eigen site van een eigenaar ophalen: titel, tekst, foto's, interne links
+//   foto   {house_id, key, url, caption?}  foto van de eigen site in bucket huisfotos zetten voor de voorbeeldsite
+// Platforms (Airbnb, Booking, Marktplaats e.d.) worden geweigerd: geen scraping, alleen eigen sites.
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+
+const SKIP_DOMAINS = [
+  "airbnb.", "booking.com", "vrbo.", "expedia.", "tripadvisor.", "holidu.", "hometogo.",
+  "e-domizil.", "fewo-direkt.", "interhome.", "novasol.", "belvilla.", "natuurhuisje.",
+  "huisjetehuur.", "marktplaats.", "facebook.", "instagram.", "youtube.", "pinterest.",
+  "wikipedia.", "google.", "trivago.", "kayak.", "hotels.com", "agoda.", "tui.", "landal.",
+  "roompot.", "center-parcs.", "vakantieparken.", "micazu.", "casamundo.", "atraveo.",
+  "bungalow.net", "vakantiehuizen.nl", "linkedin.", "x.com", "twitter.", "tiktok.",
+];
+const PHOTO_KEYS = ["hero", "living", "kitchen", "bedroom", "terrace", "extra", "owner", "detail", "sfeer1", "sfeer2", "sfeer3"];
+const UA = "Mozilla/5.0 (compatible; HuustaPreview/1.0; +https://huusta.com)";
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+function domainOf(link: string): string | null {
+  try {
+    return new URL(link).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return null;
+  }
+}
+const isPlatform = (d: string) => SKIP_DOMAINS.some((s) => d.includes(s));
+
+function publicHttpUrl(u: string): URL | null {
+  try {
+    const url = new URL(u);
+    if (!/^https?:$/.test(url.protocol)) return null;
+    const h = url.hostname;
+    if (h === "localhost" || /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || h.endsWith(".internal")) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+const db = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+async function zoek(body: { query?: string; page?: number }) {
+  const key = Deno.env.get("SERPER_API_KEY");
+  if (!key) return json({ error: "SERPER_API_KEY ontbreekt" }, 500);
+  const query = (body.query ?? "").trim();
+  if (query.length < 3 || query.length > 200) return json({ error: "Zoekopdracht te kort of te lang" }, 400);
+  const page = Math.min(Math.max(Number(body.page) || 1, 1), 5);
+  const res = await fetch("https://google.serper.dev/search", {
+    method: "POST",
+    headers: { "X-API-KEY": key, "Content-Type": "application/json" },
+    body: JSON.stringify({ q: query, gl: "nl", hl: "nl", num: 20, page }),
+  });
+  if (!res.ok) return json({ error: `Serper gaf fout ${res.status}: ${(await res.text()).slice(0, 200)}` }, 502);
+  const serp = await res.json();
+
+  const seen = new Set<string>();
+  const results: Array<{ title: string; link: string; domain: string; snippet: string }> = [];
+  let skipped = 0;
+  for (const r of serp.organic ?? []) {
+    const domain = domainOf(r.link);
+    if (!domain) continue;
+    if (isPlatform(domain)) { skipped++; continue; }
+    if (seen.has(domain)) continue;
+    seen.add(domain);
+    results.push({ title: r.title ?? domain, link: r.link, domain, snippet: r.snippet ?? "" });
+  }
+  const sb = db();
+  const domains = results.map((r) => r.domain);
+  const agSet = new Set<string>();
+  const existing = new Set<string>();
+  const blocked = new Set<string>();
+  if (domains.length) {
+    const { data: ag } = await sb.from("rental_agencies").select("domain").in("domain", domains);
+    for (const a of ag ?? []) agSet.add(a.domain);
+    const { data: houses } = await sb.from("houses").select("existing_site_url").or(domains.map((d) => `existing_site_url.ilike."%${d}%"`).join(","));
+    for (const h of houses ?? []) { const d = domainOf(h.existing_site_url ?? ""); if (d) existing.add(d); }
+    const { data: sup } = await sb.from("suppression_list").select("site_url").or(domains.map((d) => `site_url.ilike."%${d}%"`).join(","));
+    for (const s of sup ?? []) { const d = domainOf(s.site_url ?? ""); if (d) blocked.add(d); }
+  }
+  // Alleen nieuwe kandidaten teruggeven: geen verhuurpartij, niet al in het CRM, niet geblokkeerd.
+  const fresh = results.filter((r) => !agSet.has(r.domain) && !existing.has(r.domain) && !blocked.has(r.domain));
+  return json({
+    query, page, skipped_platforms: skipped,
+    skipped_known: results.length - fresh.length,
+    credits: serp.credits ?? null,
+    results: fresh,
+  });
+}
+
+async function pagina(body: { url?: string }) {
+  const url = publicHttpUrl(body.url ?? "");
+  if (!url) return json({ error: "Ongeldige url" }, 400);
+  const domain = url.hostname.replace(/^www\./, "").toLowerCase();
+  if (isPlatform(domain)) return json({ error: "Platformen worden niet opgehaald (geen scraping)" }, 403);
+  const res = await fetch(url, { headers: { "User-Agent": UA, "Accept": "text/html" }, redirect: "follow" });
+  if (!res.ok) return json({ error: `Site gaf ${res.status}` }, 502);
+  const html = (await res.text()).slice(0, 1_500_000);
+  const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "").trim();
+  const meta = html.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)/i)?.[1] ?? "";
+  const abs = (u: string) => { try { return new URL(u.replace(/&amp;/g, "&"), res.url).href; } catch { return null; } };
+  const imgs = new Set<string>();
+  for (const m of html.matchAll(/<img[^>]+?(?:data-src|src)=["']([^"']+)["']/gi)) { const a = abs(m[1]); if (a && !a.startsWith("data:")) imgs.add(a); }
+  for (const m of html.matchAll(/srcset=["']([^"']+)["']/gi)) {
+    const last = m[1].split(",").map((s) => s.trim().split(/\s+/)[0]).pop();
+    const a = last && abs(last); if (a) imgs.add(a);
+  }
+  for (const m of html.matchAll(/<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)/gi)) { const a = abs(m[1]); if (a) imgs.add(a); }
+  const links = new Set<string>();
+  for (const m of html.matchAll(/<a[^>]+href=["']([^"'#]+)["']/gi)) {
+    const a = abs(m[1]);
+    if (a && domainOf(a) === domainOf(res.url) && !/\.(jpe?g|png|webp|gif|pdf)$/i.test(a)) links.add(a.split("#")[0]);
+  }
+  const emails = [...new Set([...html.matchAll(/mailto:([^"'?\s>\\]+)/gi)].map((m) => decodeURIComponent(m[1]).toLowerCase()))];
+  const text = html
+    .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<br\s*\/?>|<\/(p|div|h\d|li|tr)>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&euro;/g, "€")
+    .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim()
+    .slice(0, 20000);
+  return json({
+    url: res.url, title, description: meta, text,
+    images: [...imgs].filter((i) => !/logo|icon|sprite|flag|avatar|\.svg/i.test(i)).slice(0, 60),
+    links: [...links].slice(0, 40),
+    emails,
+  });
+}
+
+async function foto(body: { house_id?: string; key?: string; url?: string; caption?: string }) {
+  const { house_id, key } = body;
+  if (!house_id || !/^[0-9a-f-]{36}$/.test(house_id)) return json({ error: "house_id ontbreekt" }, 400);
+  if (!key || !PHOTO_KEYS.includes(key)) return json({ error: `key moet een van ${PHOTO_KEYS.join(", ")} zijn` }, 400);
+  const url = publicHttpUrl(body.url ?? "");
+  if (!url) return json({ error: "Ongeldige url" }, 400);
+  if (isPlatform(url.hostname.toLowerCase())) return json({ error: "Foto's van platformen worden niet gebruikt" }, 403);
+  const sb = db();
+  const { data: house, error: hErr } = await sb.from("houses").select("id, photos, existing_site_url").eq("id", house_id).single();
+  if (hErr || !house) return json({ error: "Huis niet gevonden" }, 404);
+  const res = await fetch(url, { headers: { "User-Agent": UA }, redirect: "follow" });
+  if (!res.ok) return json({ error: `Foto gaf ${res.status}` }, 502);
+  const type = res.headers.get("content-type") ?? "";
+  if (!/^image\/(jpeg|png|webp)/.test(type)) return json({ error: `Geen bruikbare foto (${type})` }, 415);
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.length > 8_000_000) return json({ error: "Foto te groot" }, 413);
+  if (buf.length < 15_000) return json({ error: "Foto te klein voor de site" }, 422);
+  const path = `${house_id}/img/${key}.jpg`;
+  const { error: upErr } = await sb.storage.from("huisfotos").upload(path, buf, { upsert: true, contentType: type, cacheControl: "60" });
+  if (upErr) return json({ error: upErr.message }, 500);
+  const photos = (Array.isArray(house.photos) ? house.photos : []).filter((p: { key: string }) => p.key !== key);
+  photos.push({ key, v: Date.now(), caption: body.caption ?? "", bron: url.href });
+  const order = (k: string) => PHOTO_KEYS.indexOf(k);
+  photos.sort((a: { key: string }, b: { key: string }) => order(a.key) - order(b.key));
+  await sb.from("houses").update({ photos, updated_at: new Date().toISOString() }).eq("id", house_id);
+  return json({ ok: true, path, bytes: buf.length });
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return json({ error: "Alleen POST" }, 405);
+  const got = req.headers.get("x-agent-token") ?? "";
+  if (got.length !== 64) return json({ error: "Geen toegang" }, 403);
+  const { data: ok } = await db().rpc("agent_token_ok", { p_token: got });
+  if (ok !== true) return json({ error: "Geen toegang" }, 403);
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return json({ error: "Ongeldige aanvraag" }, 400); }
+  try {
+    switch (body.action) {
+      case "zoek": return await zoek(body as never);
+      case "pagina": return await pagina(body as never);
+      case "foto": return await foto(body as never);
+      default: return json({ error: "Onbekende actie (zoek, pagina, foto)" }, 400);
+    }
+  } catch (e) {
+    return json({ error: String(e).slice(0, 300) }, 500);
+  }
+});
