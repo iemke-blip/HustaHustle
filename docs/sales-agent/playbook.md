@@ -83,8 +83,11 @@ buiten gaat staat klaar als concept en wacht op Iemke.
    voordat Iemke verstuurd heeft. Leads `benaderd` zonder reactie na 7 dagen: één
    vriendelijke herinnering als concept, daarna `geen_reactie`.
 5. **Nieuwe leads zoeken.** Bronnen, in deze volgorde:
-   a. Marktplaats-meldingen: zoek in Gmail naar meldingsmails van bewaarde zoekopdrachten
-      van Marktplaats (laatste 24 uur). Per advertentie alleen titel, plaats en link:
+   a. Marktplaats-meldingen: Iemke heeft (2 dec) bewaarde zoekopdrachten met e-mailmelding
+      op de categorieën Vakantiehuizen Spanje, Frankrijk, Italië en Oostenrijk (account
+      iemke@iemkeroos.com). Zoek in Gmail naar meldingsmails van Marktplaats (laatste 24 uur).
+      Sla over: bemiddelaars/verhuurbureaus, "te koop"-advertenties en advertenties van
+      partijen die al in rental_agencies staan. Per advertentie alleen titel, plaats en link:
       owners-rij met source `marktplaats`, listing_platform `marktplaats`, listing_url,
       listing_first_seen. Daarna met `zoek` kijken of de eigenaar een eigen site heeft.
    b. Booking-connector: vakantiehuizen in de focusregio met 0-3 reviews ->
@@ -136,7 +139,6 @@ buiten gaat staat klaar als concept en wacht op Iemke.
   de gekoppelde Gmail, voor nu akkoord. Daarna: controleer dat concepten van dat adres komen.
 - Advertentieaccounts zijn nog niet gekoppeld.
 - Previewlinks gaan live op https://huusta.com/p/#<token> zodra Iemke PR #8 merget; tot dan geen klikken. Link in mails en rapport: https://huusta.com/p/#<token>.
-- Marktplaats: Iemke moet bewaarde zoekopdrachten met e-mailmelding instellen.
 
 ## Als iets niet lukt
 
