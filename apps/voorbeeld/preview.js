@@ -1,7 +1,10 @@
 // Voorbeeldsite per eigenaar: haalt via de previewlink (#token) de huisgegevens op uit
 // Supabase en toont ze in de gedeelde gastenwebsite-template (/voorbeeld/template/).
 // Elk bezoek wordt door preview_get gelogd in de tijdlijn van de lead.
+// Live klantsites (<naam>.huusta.com, live.html zet VH_MODE = 'live') gebruiken dezelfde renderer,
+// maar halen de inhoud op via site_get(<naam>) en tonen geen voorbeeldteksten.
 (function () {
+  var LIVE = window.VH_MODE === 'live';
   var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
   var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
   var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
@@ -24,6 +27,7 @@
   // Zet de gegevens uit de database om naar de instellingen die de template leest.
   // Alles wat we (nog) niet weten wordt leeg gemaakt, zodat er nooit inhoud van een ander huis verschijnt.
   function build(h) {
+    var reg = (h.content || {}).reg;
     var B = JSON.parse(JSON.stringify(window.VH_BASE));
     var c = h.content || {};
     var pick = function (v, d) { return v === undefined || v === null || v === '' ? d : v; };
@@ -33,7 +37,7 @@
     var site = B.site;
     site.tpl = h.template || 'alpenlicht';
     site.season = pick(c.season, 'zomer');
-    site.storageKey = 'vh-preview-' + h.id;
+    site.storageKey = (LIVE ? 'vh-site-' : 'vh-preview-') + h.id;
     site.adminHref = '';
     site.hero = 'img/hero.jpg';
     site.reviewCount = 0; site.score = undefined; site.scoreSource = undefined;
@@ -63,7 +67,7 @@
     site.wifi = ['', ''];
     site.maxNote = guests ? 'Maximaal ' + guests + ' gasten, kinderen meegeteld.' : '';
     site.peakLabel = pick((c.price || {}).peak, '');
-    site.bookingNo = 'VOORBEELD';
+    site.bookingNo = LIVE ? '' : 'VOORBEELD';
     delete site.floorplan; delete site.roomPhotos; delete site.unitCards;
     site.unitCards = [];
     if (c.coords) {
@@ -95,7 +99,7 @@
     ov.agendaT = pick(c.agendaT, 'Agenda in de buurt');
     ov.cam = pick(c.cam, 'Webcam in de buurt');
     ov.contact = pick(c.contact, 'Telefoon en e-mail van de eigenaar');
-    ov.reg = 'Voorbeeld van je nieuwe website, gemaakt door Huusta. Nog niet openbaar.';
+    ov.reg = LIVE ? (reg ? 'Registratienummer ' + reg : '') : 'Voorbeeld van je nieuwe website, gemaakt door Huusta. Nog niet openbaar.';
     var note = pick(price.note, '');
     return { site: site, data: data, ov: ov, note: note };
   }
@@ -111,17 +115,46 @@
     I.setLang = function () { setL('nl'); Object.assign(window.VH_SITE, cfg.site); Object.assign(window.VH_DATA, cfg.data); };
   }
 
-  async function start() {
+  // Subdomein van huusta.com, of ?site=<naam> om lokaal te testen.
+  function slugFromHost() {
+    var q = new URLSearchParams(location.search).get('site');
+    if (q) return q.toLowerCase();
+    var m = /^([a-z0-9-]+)\.huusta\.com$/.exec(location.hostname);
+    return m ? m[1] : '';
+  }
+
+  async function fetchHouse() {
+    if (LIVE) {
+      var slug = slugFromHost();
+      if (!/^[a-z0-9-]{3,40}$/.test(slug)) { message('Deze site bestaat niet', 'Controleer het adres.'); return null; }
+      var r = await fetch(SUPA + '/rest/v1/rpc/site_get', {
+        method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_slug: slug }),
+      });
+      var site = r.ok ? await r.json() : null;
+      if (!site) message('Deze site is (nog) niet online', 'Kom binnenkort terug, of kijk op huusta.com.');
+      return site;
+    }
     var token = location.hash.replace(/^#/, '').trim();
-    if (!/^[0-9a-f]{24}$/.test(token)) return message('Geen geldige link', 'Controleer of je de hele link uit de mail of brief hebt gebruikt.');
+    if (!/^[0-9a-f]{24}$/.test(token)) { message('Geen geldige link', 'Controleer of je de hele link uit de mail of brief hebt gebruikt.'); return null; }
     var res = await fetch(SUPA + '/rest/v1/rpc/preview_get', {
       method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_token: token, p_version: 'nieuw' }),
     });
     var h = res.ok ? await res.json() : null;
-    if (!h) return message('Deze link is verlopen', 'Voorbeeldsites blijven 30 dagen staan. Wil je hem nog eens zien? Laat het ons weten via huusta.com.');
+    if (!h) message('Deze link is verlopen', 'Voorbeeldsites blijven 30 dagen staan. Wil je hem nog eens zien? Laat het ons weten via huusta.com.');
+    return h;
+  }
 
-    document.title = (h.name || 'Voorbeeldsite') + ' (voorbeeld)';
+  async function start() {
+    var h = await fetchHouse();
+    if (!h) return;
+
+    document.title = LIVE ? (h.name || 'Vakantiehuis') : (h.name || 'Voorbeeldsite') + ' (voorbeeld)';
+    if (LIVE && (h.content || {}).intro) {
+      var d = document.createElement('meta'); d.name = 'description'; d.content = String(h.content.intro).slice(0, 160);
+      document.head.appendChild(d);
+    }
     var base = document.createElement('base');
     base.href = SUPA + '/storage/v1/object/public/huisfotos/' + h.id + '/';
     document.head.prepend(base);
