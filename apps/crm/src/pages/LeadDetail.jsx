@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import HouseSite from './HouseSite.jsx'
+import Onboarding from './Onboarding.jsx'
 import { EVENT_LABELS, INTEREST, platformLabel, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
 
 function eventText(ev) {
@@ -12,6 +13,10 @@ function eventText(ev) {
   if (ev.kind === 'aangemaakt') return d.bron ? `Bron: ${sourceLabel(d.bron)}` : ''
   if (ev.kind === 'blokkade') return d.reden
   if (ev.kind === 'gewijzigd') return Object.keys(d).join(', ')
+  if (ev.kind === 'onboarding_stap') return `${d.titel}: ${d.naar}`
+  if (ev.kind === 'site_live') return d.url
+  if (ev.kind === 'site_status') return d.naar
+  if (ev.kind === 'onboarding_gestart') return d.pakket ? `Pakket: ${d.pakket}` : ''
   return ''
 }
 
@@ -222,6 +227,7 @@ export default function LeadDetail({ profile }) {
       </div>
 
       <div className="stack" style={{ marginTop: 20 }}>
+        {(owner.houses || []).length > 0 && <Onboarding owner={owner} onChange={load} />}
         {(owner.houses || []).map((h) => <HouseSite key={h.id} house={h} ownerId={id} profile={profile} onChange={load} />)}
         {(owner.houses || []).length === 0 && (
           <section className="card">

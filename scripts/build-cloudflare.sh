@@ -10,5 +10,9 @@ cp -a apps/crm/dist dist/crm
 cp -a apps/site dist/site
 # Previewlinks: bron is apps/voorbeeld (README blijft buiten de site).
 mkdir -p dist/site/p && cp apps/voorbeeld/index.html apps/voorbeeld/preview.js apps/voorbeeld/base.js dist/site/p/
+# Live klantsites (<naam>.huusta.com): dezelfde renderer, zonder noindex.
+mkdir -p dist/site/p/live && cp apps/voorbeeld/live.html dist/site/p/live/index.html
+# Offertepagina (huusta.com/offerte/#<token>): akkoord en eerste betaling via Mollie.
+mkdir -p dist/site/offerte && cp apps/offerte/index.html dist/site/offerte/index.html
 # De landingspagina direct op / (de ../../-paden vallen daar terug op de root).
 cp apps/site/ui_kits/hustahustle-landing/index.html dist/site/index.html

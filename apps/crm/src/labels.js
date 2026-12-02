@@ -47,6 +47,10 @@ export const EVENT_LABELS = {
   gewijzigd: 'Gegevens gewijzigd',
   preview_bekeken: 'Voorbeeldsite bekeken',
   aanvraag_website: 'Aanvraag via huusta.com',
+  onboarding_gestart: 'Onboarding gestart',
+  onboarding_stap: 'Onboardingstap bijgewerkt',
+  site_live: 'Site live gezet',
+  site_status: 'Sitestatus gewijzigd',
 }
 
 export const fmtDate = (d) =>
