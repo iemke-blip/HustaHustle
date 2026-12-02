@@ -132,6 +132,15 @@ buiten gaat staat klaar als concept en wacht op Iemke.
    - Pijplijn: aantallen per status
    Sla het rapport ook op als `/mnt/project-files/sales-agent/rapporten/JJJJ-MM-DD.md`.
 
+## Overdracht aan de Onboarding-agent
+
+Zegt een lead **ja** (wil de site, vraagt naar aanmelden of betalen): log het event
+`ja_ontvangen`, zet de status op `aanbod` en noem het bovenaan het rapport ("X zegt ja:
+status op Gekocht zetten om de onboarding te starten?"). Zodra Iemke de status op `gekocht`
+zet, neemt de Onboarding-agent het over (playbook `/mnt/project-files/onboarding-agent/playbook.md`).
+Vanaf dan geen salesmails of reeksstappen meer naar deze klant: stop de sequence_enrollment
+(`stopped_at`, `stop_reason` = 'klant').
+
 ## Open punten (noem kort onderaan het rapport tot ze rond zijn)
 
 - Verzendadres: iemke@huusta.com (of hello@) wordt ingericht in de CRM-thread en komt
