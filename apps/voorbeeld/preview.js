@@ -1,0 +1,141 @@
+// Voorbeeldsite per eigenaar: haalt via de previewlink (#token) de huisgegevens op uit
+// Supabase en toont ze in de gedeelde gastenwebsite-template (/voorbeeld/template/).
+// Elk bezoek wordt door preview_get gelogd in de tijdlijn van de lead.
+(function () {
+  var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
+  var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
+  var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
+  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Unit', 'Booking', 'Omgeving', 'Guest', 'App'];
+
+  function message(title, text) {
+    document.getElementById('root').innerHTML =
+      '<div style="max-width:520px;margin:15vh auto;padding:0 20px;font-family:system-ui,sans-serif;color:#01292f">' +
+      '<h1 style="font-size:26px">' + title + '</h1><p style="font-size:17px;line-height:1.5">' + text + '</p></div>';
+  }
+
+  function loadScript(src) {
+    return new Promise(function (ok, fail) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = function () { fail(new Error('Laden mislukt: ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // Zet de gegevens uit de database om naar de instellingen die de template leest.
+  // Alles wat we (nog) niet weten wordt leeg gemaakt, zodat er nooit inhoud van een ander huis verschijnt.
+  function build(h) {
+    var B = JSON.parse(JSON.stringify(window.VH_BASE));
+    var c = h.content || {};
+    var pick = function (v, d) { return v === undefined || v === null || v === '' ? d : v; };
+    var have = {}; (h.photos || []).forEach(function (p) { have[p.key] = p; });
+    var guests = pick(c.guests, h.sleeps || 0);
+
+    var site = B.site;
+    site.tpl = h.template || 'alpenlicht';
+    site.season = pick(c.season, 'zomer');
+    site.storageKey = 'vh-preview-' + h.id;
+    site.adminHref = '';
+    site.hero = 'img/hero.jpg';
+    site.reviewCount = 0; site.score = undefined; site.scoreSource = undefined;
+    site.grid = ['living', 'kitchen', 'bedroom', 'terrace', 'extra'].filter(function (k) { return have[k]; })
+      .map(function (k) { return [k, have[k].caption || '']; });
+    if (!site.grid.length) site.grid = [['hero', (have.hero && have.hero.caption) || '']]; // de template heeft minstens één foto nodig
+    site.facts = pick(c.facts, guests ? [['users', 'Max. ' + guests + ' gasten']] : []);
+    site.benIcons = pick(c.benIcons, ['badge-check', 'map-pin', 'heart']);
+    site.pillIcons = (c.pills || []).map(function (_, i) { return (c.pillIcons || [])[i] || 'check'; });
+    site.rooms = { main: pick(c.rooms, []) };
+    site.roomsTitle = 'Indeling';
+    site.size = pick(c.size, '');
+    site.sfeerTitle = pick(c.sfeerTitle, 'Zo voelt een week in ' + (h.name || 'dit huis'));
+    site.sfeerIntro = pick(c.sfeerIntro, '');
+    site.stories = pick(c.stories, []);
+    site.sfeerGrid = ['detail', 'sfeer1', 'sfeer2', 'sfeer3'].filter(function (k) { return have[k]; })
+      .map(function (k) { return [k + '.jpg', have[k].caption || '']; });
+    site.food = pick(c.food, []);
+    site.foodTitle = pick(c.foodTitle, 'Uit eten');
+    site.foodSource = 'De eigenaar zet hier eigen favorieten en tips bij.';
+    site.areaPics = [];
+    site.tips = undefined;
+    site.cats = ['Alles'];
+    site.amen = pick(c.amen, []); // voorzieningen pas tonen als de eigenaar ze heeft ingevuld
+    site.rules = pick(c.rules, []);
+    site.guestTip = pick(c.guestTip, '');
+    site.wifi = ['', ''];
+    site.maxNote = guests ? 'Maximaal ' + guests + ' gasten, kinderen meegeteld.' : '';
+    site.peakLabel = pick((c.price || {}).peak, '');
+    site.bookingNo = 'VOORBEELD';
+    delete site.floorplan; delete site.roomPhotos; delete site.unitCards;
+    site.unitCards = [];
+    if (c.coords) {
+      site.weather = { lat: c.coords[0], lon: c.coords[1], tz: pick(c.tz, 'Europe/Amsterdam'), label: pick(c.place, h.region || '') };
+    } else { delete site.weather; }
+
+    var price = c.price || {};
+    var data = B.data;
+    data.houses.main = {
+      name: h.name || 'Jouw vakantiehuis', place: pick(c.place, h.region || ''), region: pick(h.region, ''), alt: pick(c.alt, h.country || ''),
+      guests: guests, from: pick(price.from, 0), photos: (h.photos || []).length, owner: pick((c.owner || {}).name, ''),
+      address: pick(c.place, h.region || '') + (h.country ? ', ' + h.country : ''), coords: c.coords || [0, 0], units: null,
+    };
+    data.units.main = { max: guests, beds: '', bath: '', extra: '', from: pick(price.from, 0), top: pick(price.top, pick(price.from, 0)), clean: pick(price.clean, 0) };
+    var o = c.owner || {};
+    data.owner = { name: pick(o.name, ''), photo: have.owner ? 'img/owner.jpg' : '', title: pick(o.title, o.name ? 'Hoi, wij zijn ' + o.name : ''),
+      intro: pick(o.intro, ''), cv: (o.cv || []) };
+    data.socials = [];
+    data.reviews = []; data.events = []; data.places = []; data.tips = pick(c.tips, []);
+
+    var ov = B.ov;
+    ov.intro = pick(c.intro, '');
+    ov.heroAlt = pick(have.hero && have.hero.caption, h.name || '');
+    ov.ben = pick(c.ben, []);
+    ov.houseT = pick(c.houseT, h.name || '');
+    ov.houseP = pick(c.houseP, '');
+    ov.pills = pick(c.pills, []);
+    ov.areaT = pick(c.areaT, 'De omgeving');
+    ov.agendaT = pick(c.agendaT, 'Agenda in de buurt');
+    ov.cam = pick(c.cam, 'Webcam in de buurt');
+    ov.contact = pick(c.contact, 'Telefoon en e-mail van de eigenaar');
+    ov.reg = 'Voorbeeld van je nieuwe website, gemaakt door Huusta. Nog niet openbaar.';
+    var note = pick(price.note, '');
+    return { site: site, data: data, ov: ov, note: note };
+  }
+
+  function apply(cfg) {
+    window.VH_SITE = cfg.site;
+    window.VH_DATA = Object.assign(window.VH_DATA || {}, cfg.data);
+    var I = window.VH_I18N, T0 = I.T, setL = I.setLang;
+    I.T = function (l) { return Object.assign({}, T0('nl'), cfg.ov, { note: function () { return cfg.note; } }); };
+    I.data = function () { return null; };
+    // Voorbeelden zijn voorlopig alleen Nederlands.
+    I.pickLang = function () { return 'nl'; };
+    I.setLang = function () { setL('nl'); Object.assign(window.VH_SITE, cfg.site); Object.assign(window.VH_DATA, cfg.data); };
+  }
+
+  async function start() {
+    var token = location.hash.replace(/^#/, '').trim();
+    if (!/^[0-9a-f]{24}$/.test(token)) return message('Geen geldige link', 'Controleer of je de hele link uit de mail of brief hebt gebruikt.');
+    var res = await fetch(SUPA + '/rest/v1/rpc/preview_get', {
+      method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_token: token, p_version: 'nieuw' }),
+    });
+    var h = res.ok ? await res.json() : null;
+    if (!h) return message('Deze link is verlopen', 'Voorbeeldsites blijven 30 dagen staan. Wil je hem nog eens zien? Laat het ons weten via huusta.com.');
+
+    document.title = (h.name || 'Voorbeeldsite') + ' (voorbeeld)';
+    var base = document.createElement('base');
+    base.href = SUPA + '/storage/v1/object/public/huisfotos/' + h.id + '/';
+    document.head.prepend(base);
+
+    await loadScript(KIT + 'kit/data.js');
+    await loadScript(KIT + 'kit/i18n.js');
+    apply(build(h));
+    BABEL.forEach(function (n) {
+      var s = document.createElement('script');
+      s.type = 'text/babel'; s.src = KIT + 'kit/' + n + '.jsx';
+      document.body.appendChild(s);
+    });
+    window.Babel.transformScriptTags();
+  }
+
+  start().catch(function (e) { console.error(e); message('Er ging iets mis', 'Probeer het later nog eens.'); });
+})();
