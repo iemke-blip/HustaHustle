@@ -15,6 +15,8 @@ insert into storage.buckets (id, name, public) values ('huisfotos', 'huisfotos',
   on conflict (id) do nothing;
 create policy huisfotos_staff_write on storage.objects for insert to authenticated
   with check (bucket_id = 'huisfotos' and is_staff());
+create policy huisfotos_staff_select on storage.objects for select to authenticated
+  using (bucket_id = 'huisfotos' and is_staff());  -- nodig voor upsert (foto vervangen)
 create policy huisfotos_staff_update on storage.objects for update to authenticated
   using (bucket_id = 'huisfotos' and is_staff());
 create policy huisfotos_staff_delete on storage.objects for delete to authenticated
@@ -46,7 +48,7 @@ begin
     values (v.owner_id, 'preview_bekeken', jsonb_build_object('versie', p_version));
 
   return jsonb_build_object(
-    'name', v.name, 'template', v.template, 'languages', v.languages,
+    'id', v.house_id, 'name', v.name, 'template', v.template, 'languages', v.languages,
     'content', v.content, 'photos', v.photos, 'existing_site_url', v.existing_site_url,
     'region', v.region, 'country', v.country, 'sleeps', v.sleeps, 'expires_at', v.expires_at
   );

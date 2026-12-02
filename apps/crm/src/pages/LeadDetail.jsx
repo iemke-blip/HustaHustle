@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../supabase.js'
+import HouseSite from './HouseSite.jsx'
 import { EVENT_LABELS, INTEREST, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
 
 function eventText(ev) {
@@ -100,6 +101,11 @@ export default function LeadDetail({ profile }) {
       setTask({ title: '', due: '' })
     })
   }
+
+  const addHouse = () =>
+    run(async () => {
+      must(await supabase.from('houses').insert({ owner_id: id, name: owner.name ? `Huis van ${owner.name}` : 'Nieuw huis', country: owner.country, region: owner.region }))
+    })
 
   const finishTask = (t) =>
     run(async () => {
@@ -202,6 +208,17 @@ export default function LeadDetail({ profile }) {
             )}
           </section>
         </div>
+      </div>
+
+      <div className="stack" style={{ marginTop: 20 }}>
+        {(owner.houses || []).map((h) => <HouseSite key={h.id} house={h} ownerId={id} profile={profile} onChange={load} />)}
+        {(owner.houses || []).length === 0 && (
+          <section className="card">
+            <h2>Voorbeeldsite</h2>
+            <p className="muted">Deze lead heeft nog geen huis. Voeg er een toe om een voorbeeldsite te maken.</p>
+            <button onClick={addHouse} disabled={busy}>Huis toevoegen</button>
+          </section>
+        )}
       </div>
     </>
   )
