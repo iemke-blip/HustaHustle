@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Zet databasewijzigingen (supabase/migrations) en edge functions automatisch door naar Supabase.
+# Draait in GitHub Actions na elke push naar main. Nodig: secret SUPABASE_ACCESS_TOKEN.
+# Een migratie geldt als toegepast als haar naam (bestandsnaam zonder tijdstempel) al in
+# supabase_migrations.schema_migrations staat; zo tellen ook wijzigingen mee die eerder
+# met de hand of via Claude zijn toegepast.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+REF="${SUPABASE_PROJECT_REF:-vnkqiorzrawvhysrbkmj}"
+API="https://api.supabase.com/v1/projects/$REF"
+: "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN ontbreekt}"
+
+sql() { # $1 = SQL; geeft JSON terug
+  jq -n --arg q "$1" '{query: $q}' | curl -sS --fail-with-body -X POST "$API/database/query" \
+    -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" --data-binary @-
+}
+
+applied=$(sql "select coalesce(json_agg(name), '[]') as n from supabase_migrations.schema_migrations" | jq -r '.[0].n[]')
+for f in supabase/migrations/*.sql; do
+  base=$(basename "$f" .sql); version=${base%%_*}; name=${base#*_}
+  if grep -qx "$name" <<<"$applied"; then continue; fi
+  echo "Migratie toepassen: $base"
+  sql "$(cat "$f")" >/dev/null
+  sql "insert into supabase_migrations.schema_migrations (version, name, statements) values ('$version', '$name', array[]::text[]) on conflict (version) do nothing" >/dev/null
+done
+
+# Secrets voor edge functions uit GitHub (alleen als ze gezet zijn)
+if [ -n "${MOLLIE_API_KEY:-}" ]; then
+  supabase secrets set --project-ref "$REF" MOLLIE_API_KEY="$MOLLIE_API_KEY" >/dev/null && echo "Secret MOLLIE_API_KEY bijgewerkt"
+fi
+
+# Edge functions. Openbare functies (klanten of Mollie roepen ze aan) zonder JWT-controle.
+supabase functions deploy betaling --project-ref "$REF" --no-verify-jwt
