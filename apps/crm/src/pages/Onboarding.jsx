@@ -9,6 +9,9 @@ export const STEP_STATUS = [
   ['open', 'Open'], ['bezig', 'Bezig'], ['wacht_op_klant', 'Wacht op klant'], ['klaar', 'Klaar'], ['overgeslagen', 'Overgeslagen'],
 ]
 const WIE = { huusta: 'Huusta', eigenaar: 'Eigenaar', iemke: 'Iemke' }
+const OFFER_STATUS = { concept: 'Concept', verstuurd: 'Verstuurd', geaccepteerd: 'Akkoord, nog niet betaald', betaald: 'Betaald', verlopen: 'Verlopen', ingetrokken: 'Ingetrokken' }
+const SUB_STATUS = { actief: 'Actief', achterstand: 'Achterstand', opgezegd: 'Opgezegd', gestopt: 'Gestopt' }
+const eur = (v) => (v === null || v === undefined ? '–' : `€ ${Number(v).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)
 const SITE_STATUS = { concept: 'Nog niet live', live: 'Live', gepauzeerd: 'Gepauzeerd (boeken uit)', offline: 'Offline' }
 
 // Huisnaam naar subdomein: kleine letters, geen accenten, streepjes.
@@ -24,11 +27,26 @@ export default function Onboarding({ owner, onChange }) {
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [offers, setOffers] = useState([])
+  const [subs, setSubs] = useState([])
+  const [invoices, setInvoices] = useState([])
+  const [packages, setPackages] = useState([])
+  const [offer, setOffer] = useState({ package: 'plus', billing: 'maand', amount: '', note: '' })
 
   const load = async () => {
-    const { data, error: e } = await supabase.from('onboarding_steps').select('*').eq('owner_id', owner.id).order('sort')
-    if (e) setError(e.message)
-    setSteps(data || [])
+    const [st, of, sb, iv, pk] = await Promise.all([
+      supabase.from('onboarding_steps').select('*').eq('owner_id', owner.id).order('sort'),
+      supabase.from('agreements').select('*').eq('owner_id', owner.id).order('created_at', { ascending: false }),
+      supabase.from('subscriptions').select('*').eq('owner_id', owner.id).order('created_at', { ascending: false }),
+      supabase.from('invoices').select('*').eq('owner_id', owner.id).order('created_at', { ascending: false }),
+      supabase.from('packages').select('*').eq('active', true).order('sort'),
+    ])
+    if (st.error) setError(st.error.message)
+    setSteps(st.data || [])
+    setOffers(of.data || [])
+    setSubs(sb.data || [])
+    setInvoices(iv.data || [])
+    setPackages(pk.data || [])
   }
   useEffect(() => { load() }, [owner.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setSlug(house?.slug || toSlug(house?.name)) }, [house?.id, house?.slug]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -47,6 +65,19 @@ export default function Onboarding({ owner, onChange }) {
     try { await fn(); await load(); onChange?.() } catch (err) { setError(err.message) } finally { setBusy(false) }
   }
   const must = ({ data, error: e }) => { if (e) throw e; return data }
+
+  const makeOffer = (e) => { e.preventDefault(); return run(async () => {
+    const a = must(await supabase.rpc('offerte_maken', {
+      p_owner: owner.id, p_package: offer.package, p_billing: offer.billing,
+      p_first_amount: offer.amount === '' ? null : Number(offer.amount), p_note: offer.note.trim() || null,
+    }))
+    const url = `https://huusta.com/offerte/#${a.token}`
+    navigator.clipboard?.writeText(url)
+    setMsg(`Offerte gemaakt, link gekopieerd: ${url}`)
+  }) }
+  const withdraw = (a) => run(async () => { must(await supabase.from('agreements').update({ status: 'ingetrokken' }).eq('id', a.id)) })
+  const pk = packages.find((p) => p.code === offer.package)
+  const defaultFirst = pk ? (offer.billing === 'jaar' ? pk.first_year : Number(pk.setup) + Number(pk.monthly)) : null
 
   const start = () => run(async () => { must(await supabase.rpc('onboarding_start', { p_owner: owner.id })) })
   const setStatus = (s, status) => run(async () => { must(await supabase.from('onboarding_steps').update({ status }).eq('id', s.id)) })
@@ -75,10 +106,49 @@ export default function Onboarding({ owner, onChange }) {
       {error && <p className="error">{error}</p>}
       {msg && <p className="muted small">{msg}</p>}
 
+      <h3 style={{ marginBottom: 6 }}>Offerte en betaling</h3>
+      {offers.length > 0 && (
+        <div className="stack" style={{ gap: 6, marginBottom: 12 }}>
+          {offers.map((a) => (
+            <div key={a.id} className="small">
+              <b>{a.package}</b> · {a.billing === 'jaar' ? 'eerste jaar in één keer' : 'opzet + per maand'} · eerste betaling {eur(a.first_amount)} excl. btw ·{' '}
+              <span className="badge">{OFFER_STATUS[a.status] || a.status}</span>
+              {a.token && ['verstuurd', 'geaccepteerd'].includes(a.status) && <> · <button type="button" className="link" onClick={() => navigator.clipboard?.writeText(`https://huusta.com/offerte/#${a.token}`)}>Kopieer link</button> · <button type="button" className="link" onClick={() => withdraw(a)} disabled={busy}>Intrekken</button></>}
+              {a.accepted_at && <div className="muted">Akkoord van {a.accepted_name} op {fmtDate(a.accepted_at)}{a.paid_at && `, betaald ${fmtDate(a.paid_at)}`}</div>}
+            </div>
+          ))}
+        </div>
+      )}
+      {subs.map((sb) => (
+        <p key={sb.id} className="small">Abonnement {sb.package}: <b>{SUB_STATUS[sb.status] || sb.status}</b>, {eur(sb.amount)} per maand excl. btw, afschrijven vanaf {new Date(sb.start_date).toLocaleDateString('nl-NL')}{!sb.mollie_subscription_id && <span className="error small"> (nog niet in Mollie)</span>}</p>
+      ))}
+      {invoices.length > 0 && (
+        <p className="small muted">Facturen: {invoices.map((i) => `${i.number || 'concept'} ${eur(i.amount)} ${i.status}`).join(' · ')}</p>
+      )}
+      {!offers.some((a) => ['verstuurd', 'geaccepteerd', 'betaald'].includes(a.status)) && (
+        <form onSubmit={makeOffer} className="stack" style={{ gap: 8, marginBottom: 16 }}>
+          <div className="grid2">
+            <label>Pakket<select value={offer.package} onChange={(e) => setOffer({ ...offer, package: e.target.value })}>
+              {packages.map((p) => <option key={p.code} value={p.code}>{p.name} ({eur(p.monthly)} p/m)</option>)}
+            </select></label>
+            <label>Betaalwijze<select value={offer.billing} onChange={(e) => setOffer({ ...offer, billing: e.target.value })}>
+              <option value="maand">Opzet + per maand</option><option value="jaar">Eerste jaar in één bedrag</option>
+            </select></label>
+          </div>
+          <div className="grid2">
+            <label>Eerste betaling excl. btw<input type="number" step="0.01" value={offer.amount} onChange={(e) => setOffer({ ...offer, amount: e.target.value })} placeholder={defaultFirst !== null ? String(defaultFirst) : ''} /></label>
+            <label>Persoonlijke regel (optioneel)<input value={offer.note} onChange={(e) => setOffer({ ...offer, note: e.target.value })} placeholder="bijv. Zoals besproken aan de telefoon" /></label>
+          </div>
+          <div><button disabled={busy || !house}>Offerte maken en link kopiëren</button></div>
+          <p className="muted small">De klant geeft op de link akkoord en betaalt meteen. Vanaf dat moment loopt het abonnement en start de onboarding vanzelf.</p>
+        </form>
+      )}
+
+      <h3 style={{ marginBottom: 6 }}>Stappen</h3>
       {steps.length === 0 ? (
         <>
-          <p className="muted">Heeft deze eigenaar ja gezegd? Start de onboarding: er komt een vaste stappenlijst van intake tot live site.</p>
-          <button onClick={start} disabled={busy || !house}>Onboarding starten</button>
+          <p className="muted small">De onboarding start vanzelf zodra de eerste betaling binnen is. Uitzondering (bijv. pilot zonder betaling)? Start hem met de hand.</p>
+          <button className="link" onClick={start} disabled={busy || !house}>Onboarding met de hand starten</button>
           {!house && <p className="muted small">Voeg eerst een huis toe.</p>}
         </>
       ) : (
