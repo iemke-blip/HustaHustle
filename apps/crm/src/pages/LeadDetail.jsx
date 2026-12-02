@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import HouseSite from './HouseSite.jsx'
+import BeheerToegang from './BeheerToegang.jsx'
 import Onboarding from './Onboarding.jsx'
 import { EVENT_LABELS, INTEREST, platformLabel, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
 
@@ -198,6 +199,8 @@ export default function LeadDetail({ profile }) {
               <div><button className="secondary" disabled={busy}>Taak toevoegen</button></div>
             </form>
           </section>
+
+          <BeheerToegang owner={owner} onChange={load} />
         </div>
 
         <div className="stack">

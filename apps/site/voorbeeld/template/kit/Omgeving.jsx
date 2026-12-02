@@ -26,7 +26,7 @@ function OmgevingScreen({ m, n, house, lang, setLang, onNav, empty }) {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <window.VHLiveWeather empty={empty} lang={lang} />
-          <WebcamCard empty title={window.VH_I18N.T(lang).cam} />
+          {(window.VH_SITE.webcam && window.VH_SITE.webcam.src ? <WebcamCard src={window.VH_SITE.webcam.src} href={window.VH_SITE.webcam.href || window.VH_SITE.webcam.src} title={window.VH_SITE.webcam.title || window.VH_I18N.T(lang).cam} updated={window.VH_SITE.webcam.updated || 'live'} /> : <WebcamCard empty title={window.VH_I18N.T(lang).cam} />)}
           {empty && <ErrorMessage variant="info" title="Live data tijdelijk niet beschikbaar">Weer en webcam komen van externe bronnen. De rest van de pagina werkt gewoon.</ErrorMessage>}
         </div>
       </div>

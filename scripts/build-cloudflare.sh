@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.."
 rm -rf dist && mkdir -p dist
 (cd apps/crm && npm ci && npm run build)
 cp -a apps/crm/dist dist/crm
+(cd apps/beheer && npm ci && npm run build)
+cp -a apps/beheer/dist dist/beheer
 cp -a apps/site dist/site
 # Previewlinks: bron is apps/voorbeeld (README blijft buiten de site).
 mkdir -p dist/site/p && cp apps/voorbeeld/index.html apps/voorbeeld/preview.js apps/voorbeeld/base.js dist/site/p/
