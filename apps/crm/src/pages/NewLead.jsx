@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase.js'
-import { SOURCES } from '../labels.js'
+import { PLATFORMS, SOURCES } from '../labels.js'
 
 const empty = {
   source: 'google', source_url: '', name: '', email: '', phone: '', phone_is_business: false,
   house_name: '', existing_site_url: '', country: '', region: '', sleeps: '', assign_me: true,
+  listing_platform: '', listing_url: '', listing_first_seen: new Date().toISOString().slice(0, 10), listing_reviews: '', listing_new: false,
 }
 
 const clean = (s) => s.trim() || null
@@ -75,6 +76,10 @@ export default function NewLead({ profile }) {
           phone_is_business: f.phone_is_business, source: f.source, source_url: normUrl(f.source_url),
           country: clean(f.country), region: clean(f.region),
           assigned_to: f.assign_me ? profile.id : null,
+          listing_platform: f.listing_platform || null, listing_url: normUrl(f.listing_url),
+          listing_first_seen: f.listing_platform ? f.listing_first_seen || null : null,
+          listing_reviews: f.listing_reviews === '' ? null : Number(f.listing_reviews),
+          listing_new: !!f.listing_platform && f.listing_new,
         })
         .select('id')
         .single()
@@ -115,6 +120,23 @@ export default function NewLead({ profile }) {
           <input value={f.source_url} onChange={set('source_url')} placeholder="bijv. Marktplaats-advertentie of zoekresultaat" required />
         </label>
       </div>
+
+      <h2>Advertentie (optioneel)</h2>
+      <p className="muted small">Staat de eigenaar met het huis op Marktplaats, Airbnb, Booking of een gids? Vul het hier in. Nieuwe verhuurders met nog geen of weinig reviews vind je daarna terug met het filter "Nieuwe advertenties".</p>
+      <div className="grid2">
+        <label>Platform
+          <select value={f.listing_platform} onChange={set('listing_platform')}>
+            <option value="">Geen of onbekend</option>
+            {PLATFORMS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </label>
+        <label>Link naar de advertentie<input value={f.listing_url} onChange={set('listing_url')} disabled={!f.listing_platform} /></label>
+        <label>Eerst gezien op<input type="date" value={f.listing_first_seen} onChange={set('listing_first_seen')} disabled={!f.listing_platform} /></label>
+        <label>Aantal reviews<input type="number" min="0" value={f.listing_reviews} onChange={(e) => { setCheck(null); setF({ ...f, listing_reviews: e.target.value, listing_new: e.target.value !== '' && Number(e.target.value) <= 2 ? true : f.listing_new }) }} disabled={!f.listing_platform} /></label>
+      </div>
+      <label style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <input type="checkbox" checked={f.listing_new} onChange={set('listing_new')} disabled={!f.listing_platform} /> Nieuwe advertentie (net online, nog geen of weinig reviews)
+      </label>
 
       <h2>Huis</h2>
       <div className="grid2">

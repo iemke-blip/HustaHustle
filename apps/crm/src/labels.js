@@ -29,6 +29,11 @@ export const SOURCES = [
 ]
 export const sourceLabel = (s) => (SOURCES.find(([k]) => k === s) || [s, s])[1]
 
+export const PLATFORMS = [
+  ['marktplaats', 'Marktplaats'], ['airbnb', 'Airbnb'], ['booking', 'Booking.com'], ['vrbo', 'Vrbo'], ['gids', 'Gids of verhuursite'], ['anders', 'Anders'],
+]
+export const platformLabel = (p) => (PLATFORMS.find(([k]) => k === p) || [p, p])[1]
+
 export const INTEREST = { geen: 'Geen', lauw: 'Lauw', warm: 'Warm', heet: 'Heet' }
 
 export const EVENT_LABELS = {
@@ -39,6 +44,7 @@ export const EVENT_LABELS = {
   taak_af: 'Taak afgerond',
   blokkade: 'Op blokkadelijst gezet',
   gewijzigd: 'Gegevens gewijzigd',
+  preview_bekeken: 'Voorbeeldsite bekeken',
 }
 
 export const fmtDate = (d) =>

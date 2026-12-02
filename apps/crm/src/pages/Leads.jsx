@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../supabase.js'
-import { INTEREST, SOURCES, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
+import { INTEREST, PLATFORMS, SOURCES, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
 
 export default function Leads() {
   const [rows, setRows] = useState(null)
@@ -11,11 +11,13 @@ export default function Leads() {
   const [country, setCountry] = useState('')
   const [campaign, setCampaign] = useState('')
   const [q, setQ] = useState('')
+  const [platform, setPlatform] = useState('')
+  const [onlyNew, setOnlyNew] = useState(false)
 
   useEffect(() => {
     supabase
       .from('owners')
-      .select('id, name, email, phone, status, interest, source, country, region, utm_campaign, updated_at, houses(name, existing_site_url), assigned:profiles!owners_assigned_to_fkey(full_name)')
+      .select('id, name, email, phone, status, interest, source, country, region, utm_campaign, listing_platform, listing_new, listing_first_seen, updated_at, houses(name, existing_site_url), assigned:profiles!owners_assigned_to_fkey(full_name)')
       .order('updated_at', { ascending: false })
       .limit(1000)
       .then(({ data, error }) => {
@@ -41,11 +43,13 @@ export default function Leads() {
       if (source && r.source !== source) return false
       if (country && r.country !== country) return false
       if (campaign && r.utm_campaign !== campaign) return false
+      if (platform && r.listing_platform !== platform) return false
+      if (onlyNew && !r.listing_new) return false
       if (!needle) return true
       const hay = [r.name, r.email, r.phone, r.region, ...(r.houses || []).map((h) => h.name)].join(' ').toLowerCase()
       return hay.includes(needle)
     })
-  }, [rows, status, source, country, campaign, q])
+  }, [rows, status, source, country, campaign, platform, onlyNew, q])
 
   if (rows === null) return <p>Laden…</p>
 
@@ -78,6 +82,13 @@ export default function Leads() {
           <option value="">Alle landen</option>
           {countries.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
+        <select value={platform} onChange={(e) => setPlatform(e.target.value)}>
+          <option value="">Alle platforms</option>
+          {PLATFORMS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+        <label className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} /> Nieuwe advertenties
+        </label>
         {campaigns.length > 0 && (
           <select value={campaign} onChange={(e) => setCampaign(e.target.value)}>
             <option value="">Alle campagnes</option>
@@ -108,6 +119,7 @@ export default function Leads() {
                   <td>
                     <Link to={`/lead/${r.id}`}>{r.houses?.[0]?.name || r.name || r.email || 'Naamloos'}</Link>
                     {r.houses?.[0]?.name && r.name && <div className="muted small">{r.name}</div>}
+                    {r.listing_new && <span className="badge s-nieuw">Nieuw op {r.listing_platform === 'gids' ? 'gids' : r.listing_platform}</span>}
                   </td>
                   <td><span className={`badge s-${r.status}`}>{statusLabel(r.status)}</span></td>
                   <td>{INTEREST[r.interest]}</td>
