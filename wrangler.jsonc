@@ -18,7 +18,9 @@
     { "pattern": "huusta.com", "custom_domain": true },
     { "pattern": "www.huusta.com", "custom_domain": true },
     { "pattern": "crm.huusta.com", "custom_domain": true },
-    { "pattern": "mijn.huusta.com", "custom_domain": true }
+    { "pattern": "mijn.huusta.com", "custom_domain": true },
+    // Klantsites op <naam>.huusta.com (wildcard-DNS-record * staat in Cloudflare).
+    { "pattern": "*.huusta.com/*", "zone_name": "huusta.com" }
   ],
   // Nodig voor builds van andere branches dan de productiebranch (npx wrangler preview).
   "previews": {}

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Jouw offerte | Huusta</title>
+<link rel="icon" href="/assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --lagoon:#01292f; --sun:#f5a017; --sea:#049ba8; --sand:#fdf9f3; --sand2:#f5ede0; --ink2:#3c5559; --line:#e6dccd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sand); color: var(--lagoon); font: 17px/1.55 'Instrument Sans', system-ui, sans-serif; }
+  header { background: var(--lagoon); padding: 18px 16px; }
+  header img { height: 30px; display: block; margin: 0 auto; max-width: 720px; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1, h2 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; line-height: 1.15; }
+  h1 { font-size: 30px; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 28px 0 8px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-top: 20px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; }
+  tr.total td { font-weight: 700; font-size: 19px; }
+  .muted { color: var(--ink2); font-size: 15px; }
+  ul.terms { padding-left: 20px; margin: 8px 0; }
+  ul.terms li { margin: 4px 0; }
+  label { display: block; margin-top: 14px; font-weight: 600; }
+  input[type=text] { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; margin-top: 6px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+  .check input { margin-top: 5px; width: 18px; height: 18px; flex: none; }
+  button { margin-top: 20px; width: 100%; padding: 15px 18px; border: 0; border-radius: 999px; background: var(--sun); color: var(--lagoon);
+           font: 700 18px 'Instrument Sans', system-ui, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .error { background: #fbe4dc; color: #9b3412; padding: 10px 14px; border-radius: 10px; margin-top: 14px; }
+  .ok { background: #dcf0f1; padding: 16px; border-radius: 12px; }
+</style>
+</head>
+<body>
+<header><img src="/assets/huusta-wordmark-reversed.png" alt="Huusta"></header>
+<main id="app"><p class="muted">Offerte laden…</p></main>
+<script>
+(function () {
+  var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
+  var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
+  var app = document.getElementById('app');
+  var token = location.hash.replace(/^#/, '').trim();
+  var eur = function (v) { return '€ ' + Number(v).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var incl = function (v, vat) { return Math.round(Number(v) * (100 + Number(vat))) / 100; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function msg(title, text) { app.innerHTML = '<h1>' + title + '</h1><p>' + text + '</p>'; }
+
+  function call(path, body) {
+    return fetch(SUPA + path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); });
+  }
+
+  function paid(o) {
+    app.innerHTML = '<h1>Welkom bij Huusta' + (o.owner_name ? ', ' + esc(o.owner_name.split(' ')[0]) : '') + '!</h1>' +
+      '<div class="ok"><p><b>Je betaling is binnen.</b> Je ontvangt de factuur per mail.</p>' +
+      '<p>We nemen binnen twee werkdagen contact met je op om het intakegesprek te plannen. Daarin vullen we samen alles in voor ' +
+      esc(o.house_name || 'je huis') + '.</p></div>' +
+      '<p class="muted">Vragen? Mail <a href="mailto:hallo@huusta.com">hallo@huusta.com</a>.</p>';
+  }
+
+  function render(o) {
+    var vat = o.vat_rate;
+    var jaar = o.billing === 'jaar';
+    var rows = jaar
+      ? '<tr><td>Opzet van je site en de eerste 12 maanden ' + esc(o.package) + '</td><td>' + eur(o.first_amount) + '</td></tr>'
+      : '<tr><td>Eenmalige opzet van je site</td><td>' + eur(o.setup) + '</td></tr>' +
+        '<tr><td>Eerste maand ' + esc(o.package) + '</td><td>' + eur(o.monthly) + '</td></tr>' +
+        (Number(o.first_amount) !== Number(o.setup) + Number(o.monthly) ? '<tr><td>Korting</td><td>' + eur(Number(o.first_amount) - Number(o.setup) - Number(o.monthly)) + '</td></tr>' : '');
+    var vatAmount = incl(o.first_amount, vat) - Number(o.first_amount);
+    var startText = jaar ? 'na 12 maanden' : 'een maand na vandaag';
+    app.innerHTML =
+      '<h1>Je offerte' + (o.house_name ? ' voor ' + esc(o.house_name) : '') + '</h1>' +
+      '<p class="muted">Pakket ' + esc(o.package) + '. Geldig tot ' + new Date(o.expires_at).toLocaleDateString('nl-NL', { dateStyle: 'long' }) + '.</p>' +
+      (o.note ? '<p>' + esc(o.note) + '</p>' : '') +
+      '<div class="card"><h2 style="margin-top:0">Vandaag te betalen</h2><table>' + rows +
+      '<tr><td>Btw ' + Number(vat) + '%</td><td>' + eur(vatAmount) + '</td></tr>' +
+      '<tr class="total"><td>Totaal</td><td>' + eur(incl(o.first_amount, vat)) + '</td></tr></table></div>' +
+      '<div class="card"><h2 style="margin-top:0">Daarna</h2><p>Je abonnement ' + esc(o.package) + ' loopt vanaf vandaag. Vanaf ' + startText +
+      ' schrijven we elke maand <b>' + eur(incl(o.monthly, vat)) + '</b> af (' + eur(o.monthly) + ' excl. btw).</p>' +
+      '<ul class="terms"><li>Het abonnement start bij je akkoord, ook als je site nog niet live staat. Hoe sneller je ons de gegevens geeft, hoe eerder je boekingen krijgt.</li>' +
+      '<li>De eerste betaling geeft ons toestemming om de maandbedragen automatisch af te schrijven (SEPA-machtiging via Mollie).</li>' +
+      '<li>Mislukt een betaling, dan sturen we een herinnering. Blijft de betaling uit, dan zetten we boekingen op je site op pauze.</li>' +
+      (jaar ? '<li>Na de eerste 12 maanden is het abonnement maandelijks opzegbaar.</li>' : '<li>Maandelijks opzegbaar.</li>') +
+      '<li>Je accounts bij Airbnb, Booking.com en Mollie blijven op jouw naam.</li></ul></div>' +
+      '<form id="f" class="card"><h2 style="margin-top:0">Akkoord geven</h2>' +
+      '<label>Je volledige naam<input type="text" id="naam" autocomplete="name" required value="' + esc(o.owner_name || '') + '"></label>' +
+      '<label class="check"><input type="checkbox" id="ok" required> <span>Ik ga akkoord met deze offerte en de voorwaarden van Huusta (' + esc(o.terms_version) + '), en met de start van het abonnement vandaag.</span></label>' +
+      '<div id="err"></div><button id="btn">Akkoord en betalen</button>' +
+      '<p class="muted" style="text-align:center">Je betaalt veilig via Mollie met iDEAL, creditcard of Bancontact.</p></form>';
+
+    document.getElementById('f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = document.getElementById('btn');
+      var err = document.getElementById('err');
+      err.innerHTML = '';
+      btn.disabled = true; btn.textContent = 'Even geduld…';
+      call('/functions/v1/betaling', { action: 'accepteer', token: token, naam: document.getElementById('naam').value })
+        .then(function (r) {
+          if (r.data.checkoutUrl) { location.href = r.data.checkoutUrl; return; }
+          if (r.data.status === 'betaald') { paid(o); return; }
+          throw new Error(r.data.error || 'Er ging iets mis.');
+        })
+        .catch(function (x) { err.innerHTML = '<p class="error">' + esc(x.message) + '</p>'; btn.disabled = false; btn.textContent = 'Akkoord en betalen'; });
+    });
+  }
+
+  // Terug van Mollie: even wachten tot de webhook de betaling heeft verwerkt.
+  function waitForPayment(o, tries) {
+    call('/functions/v1/betaling', { action: 'status', token: token }).then(function (r) {
+      if (r.data.status === 'betaald') return paid(o);
+      if (r.data.payment === 'mislukt') { render(o); document.getElementById('err').innerHTML = '<p class="error">De betaling is niet gelukt. Probeer het nog eens.</p>'; return; }
+      if (tries > 0) return setTimeout(function () { waitForPayment(o, tries - 1); }, 2000);
+      render(o);
+    }).catch(function () { render(o); });
+  }
+
+  if (!/^[0-9a-f]{32}$/.test(token)) return msg('Geen geldige link', 'Controleer of je de hele link uit de mail hebt gebruikt.');
+  call('/rest/v1/rpc/offerte_get', { p_token: token }).then(function (r) {
+    var o = r.ok ? r.data : null;
+    if (!o) return msg('Offerte niet gevonden', 'Controleer de link, of mail <a href="mailto:hallo@huusta.com">hallo@huusta.com</a>.');
+    if (o.status === 'betaald') return paid(o);
+    if (o.status === 'verlopen' || o.status === 'ingetrokken') return msg('Deze offerte is verlopen', 'Mail <a href="mailto:hallo@huusta.com">hallo@huusta.com</a>, dan sturen we je een nieuwe.');
+    if (o.status === 'geaccepteerd') { app.innerHTML = '<p class="muted">Betaling controleren…</p>'; return waitForPayment(o, 6); }
+    render(o);
+  }).catch(function () { msg('Er ging iets mis', 'Probeer het later nog eens.'); });
+})();
+</script>
+</body>
+</html>

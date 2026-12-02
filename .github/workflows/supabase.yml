@@ -1,0 +1,20 @@
+# Databasewijzigingen en edge functions automatisch naar Supabase na een merge in main.
+name: Supabase bijwerken
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**', 'scripts/supabase-deploy.sh', '.github/workflows/supabase.yml']
+  workflow_dispatch:
+concurrency: supabase-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.20.5
+      - run: bash scripts/supabase-deploy.sh
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          MOLLIE_API_KEY: ${{ secrets.MOLLIE_API_KEY }}

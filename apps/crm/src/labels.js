@@ -50,6 +50,10 @@ export const EVENT_LABELS = {
   beheer_uitnodiging: 'Inloglink beheeromgeving gemaakt',
   beheer_account_actief: 'Eigenaar heeft een login voor de beheeromgeving',
   eigenaar_bewerkt: 'Eigenaar heeft de site bijgewerkt',
+  onboarding_gestart: 'Onboarding gestart',
+  onboarding_stap: 'Onboardingstap bijgewerkt',
+  site_live: 'Site live gezet',
+  site_status: 'Sitestatus gewijzigd',
 }
 
 export const fmtDate = (d) =>

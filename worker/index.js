@@ -2,6 +2,8 @@
 //   crm.huusta.com          -> dist/crm  (single-page app: onbekende paden geven index.html)
 //   mijn.huusta.com         -> dist/beheer (beheeromgeving voor eigenaren, single-page app)
 //   www.huusta.com          -> doorsturen naar huusta.com
+//   <naam>.huusta.com       -> live site van een klant: dist/site/p/live/ haalt de inhoud
+//                              op via site_get(<naam>); bestanden (template, scripts) uit dist/site
 //   huusta.com en de rest   -> dist/site (landingspagina, /voorbeeld/, /p/)
 export default {
   async fetch(request, env) {
@@ -23,6 +25,16 @@ export default {
     const isCrm = host.startsWith('crm.') || (host === '127.0.0.1' || host === 'localhost') && url.searchParams.has('__crm')
     const prefix = isCrm ? '/crm' : '/site'
 
+    // Klantsite op een subdomein: de pagina zelf is altijd p/live/, de rest komt uit de site.
+    const slug = klantSlug(host)
+    if (slug) {
+      if (url.pathname === '/' || url.pathname === '/index.html') return serve(env, request, url, '/site/p/live/')
+      if (url.pathname === '/robots.txt') return new Response('User-agent: *\nAllow: /\n', { headers: { 'content-type': 'text/plain' } })
+      const res = await serve(env, request, url, '/site' + url.pathname)
+      if (res.status === 404) return serve(env, request, url, '/site/p/live/')
+      return res
+    }
+
     let res = await serve(env, request, url, prefix + url.pathname)
     if (res.status === 404 && isCrm) res = await serve(env, request, url, '/crm/')
     if (res.status === 404) {
@@ -31,6 +43,15 @@ export default {
     }
     return res
   },
+}
+
+// Eén label vóór huusta.com dat niet van ons zelf is, bijv. chalet-trattenbach.huusta.com.
+// Lokaal testen: open /p/live/?site=<naam>.
+const EIGEN = new Set(['crm', 'www', 'mijn'])
+function klantSlug(host) {
+  const m = /^([a-z0-9-]+)\.huusta\.com$/.exec(host)
+  if (!m || EIGEN.has(m[1])) return null
+  return m[1]
 }
 
 async function serve(env, request, url, path) {
