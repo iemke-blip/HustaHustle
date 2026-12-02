@@ -40,7 +40,7 @@ export default {
 
 // Eén label vóór huusta.com dat niet van ons zelf is, bijv. chalet-trattenbach.huusta.com.
 // Lokaal testen: open /p/live/?site=<naam>.
-const EIGEN = new Set(['crm', 'www'])
+const EIGEN = new Set(['crm', 'www', 'mijn'])
 function klantSlug(host) {
   const m = /^([a-z0-9-]+)\.huusta\.com$/.exec(host)
   if (!m || EIGEN.has(m[1])) return null

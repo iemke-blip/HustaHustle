@@ -16,7 +16,7 @@ create unique index if not exists houses_custom_domain_uniq on houses (lower(cus
 create or replace function slug_gereserveerd(p_slug text) returns boolean
 language sql immutable set search_path = public as $$
   select p_slug = any (array['www', 'crm', 'mail', 'api', 'app', 'admin', 'beheer', 'eigenaar', 'p', 'voorbeeld',
-    'live', 'demo', 'test', 'staging', 'hallo', 'iemke', 'info', 'help', 'support', 'status', 'blog', 'huusta',
+    'live', 'mijn', 'demo', 'test', 'staging', 'hallo', 'iemke', 'info', 'help', 'support', 'status', 'blog', 'huusta',
     'boeken', 'booking', 'betalen', 'login', 'account', 'static', 'assets', 'cdn', 'email', 'smtp', 'ftp']);
 $$;
 
