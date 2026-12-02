@@ -18,7 +18,8 @@ export default function Login() {
 
   return (
     <form className="center card narrow" onSubmit={submit}>
-      <h1>HustaHustle CRM</h1>
+      <img src="/logo-horizontal.png" alt="Huusta" style={{ height: 32, marginBottom: 12 }} />
+      <h1>CRM</h1>
       <label>
         E-mailadres
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />

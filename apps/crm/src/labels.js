@@ -20,7 +20,10 @@ export const SOURCES = [
   ['marktplaats', 'Marktplaats'],
   ['verhuursite', 'Verhuursite'],
   ['facebook', 'Facebook'],
+  ['social', 'Social-campagne'],
+  ['quiz', 'Quiz'],
   ['partner', 'Partner'],
+  ['doorverwijzing', 'Doorverwijzing klant'],
   ['aanvraagpagina', 'Aanvraagpagina'],
   ['anders', 'Anders'],
 ]

@@ -6,6 +6,8 @@ import Leads from './pages/Leads.jsx'
 import NewLead from './pages/NewLead.jsx'
 import LeadDetail from './pages/LeadDetail.jsx'
 import Tasks from './pages/Tasks.jsx'
+import Search from './pages/Search.jsx'
+import Agencies from './pages/Agencies.jsx'
 
 export default function App() {
   const [session, setSession] = useState(undefined)
@@ -47,11 +49,13 @@ export default function App() {
   return (
     <div className="layout">
       <header className="topbar">
-        <Link to="/" className="brand"><img src="/logo-wordmark-reversed.png" alt="HustaHustle" /> <span>CRM</span></Link>
+        <Link to="/" className="brand"><img src="/logo-horizontal-reversed.png" alt="Huusta" /> <span>CRM</span></Link>
         <nav>
           <NavLink to="/" end>Leads</NavLink>
+          <NavLink to="/zoeken">Zoeken</NavLink>
           <NavLink to="/nieuw">Lead toevoegen</NavLink>
           <NavLink to="/taken">Taken</NavLink>
+          <NavLink to="/verhuurpartijen">Verhuurpartijen</NavLink>
         </nav>
         <span className="who">
           {profile.full_name} · {profile.role}
@@ -64,6 +68,8 @@ export default function App() {
           <Route path="/nieuw" element={<NewLead profile={profile} />} />
           <Route path="/lead/:id" element={<LeadDetail profile={profile} />} />
           <Route path="/taken" element={<Tasks profile={profile} />} />
+          <Route path="/zoeken" element={<Search profile={profile} />} />
+          <Route path="/verhuurpartijen" element={<Agencies profile={profile} />} />
         </Routes>
       </main>
     </div>
