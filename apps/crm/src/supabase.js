@@ -8,4 +8,4 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_G8l
 export const supabase = createClient(url, key)
 
 // Waar de voorbeeldsites draaien (apps/voorbeeld). Later: huusta.com/p/
-export const PREVIEW_BASE = import.meta.env.VITE_PREVIEW_BASE || 'https://hustahustle.netlify.app/p/'
+export const PREVIEW_BASE = import.meta.env.VITE_PREVIEW_BASE || 'https://huusta.com/p/'

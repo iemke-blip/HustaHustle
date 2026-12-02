@@ -1,0 +1,519 @@
+<!-- @dsCard group="huusta.com" viewport="1280x900" name="Landingspagina eigenaren" subtitle="huusta.com — verkooppagina voor eigenaren, met rekenvoorbeeld en live templates" -->
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Huusta — Let your second home do the hustle.</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--hh-sand);color:var(--hh-ink);font:17px/1.6 var(--hh-font-body)}
+a{color:var(--hh-sea-deep)}a:hover{color:var(--hh-ink)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--hh-font-display);line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(2.3rem,5.4vw,4rem);font-weight:800}
+h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:800}
+h3{font-size:1.2rem;font-weight:700;letter-spacing:-.01em}
+p{margin:0;text-wrap:pretty}
+.eyebrow{font:700 .8rem/1.3 var(--hh-font-body);text-transform:uppercase;letter-spacing:.18em;color:var(--hh-sea-deep)}
+.lead{font-size:1.15rem;color:var(--hh-ink-2);max-width:62ch}
+.muted{color:var(--hh-ink-2)}
+section{padding-block:clamp(3.5rem,8vw,6rem)}
+.sec-head{display:grid;gap:.8rem;margin-bottom:2.5rem;max-width:760px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.4rem;border-radius:var(--hh-radius-btn);font:700 1rem var(--hh-font-body);text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--hh-sunset);color:var(--hh-lagoon)}.btn-primary:hover{filter:brightness(.95);color:var(--hh-lagoon)}
+.btn-ghost{border-color:currentColor;color:inherit;background:transparent}.btn-ghost:hover{color:inherit}
+:focus-visible{outline:3px solid var(--hh-sea);outline-offset:2px}
+.ph{border:1.5px dashed currentColor;border-radius:6px;padding:.05rem .4rem;opacity:.85;font-style:normal}
+.status{display:inline-flex;align-items:center;gap:.35rem;font:700 .78rem/1 var(--hh-font-body);padding:.35rem .6rem;border-radius:999px;white-space:nowrap}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-pilot{background:#dcefe3;color:#1f6e45}.s-next{background:var(--hh-sea-soft);color:var(--hh-sea-deep)}.s-later{background:#ebe6dd;color:#5c5a55}.s-research{background:#fbe6cf;color:#8a4a0c}
+.note{display:flex;gap:.6rem;align-items:flex-start;background:#fdebd3;border-radius:12px;padding:.85rem 1.05rem;font-size:.95rem;max-width:780px}
+.band{background:var(--hh-white)}
+.dark{background:var(--hh-lagoon);color:var(--hh-on-lagoon)}
+.dark .eyebrow{color:var(--hh-sun)}.dark .lead,.dark .muted{color:var(--hh-on-lagoon-2)}
+.tagline{font:600 .82rem/1.3 var(--hh-font-body);letter-spacing:var(--hh-tagline-tracking);text-transform:uppercase}
+.sunbar{height:6px;background:linear-gradient(90deg,var(--hh-sun),var(--hh-sunset) 50%,var(--hh-sea) 50%,var(--hh-sea))}
+/* nav */
+.nav{background:var(--hh-sand);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--hh-line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:72px}
+.nav img{height:34px;width:auto;display:block}
+.nav ul{display:flex;gap:1.6rem;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--hh-ink);text-decoration:none;font-weight:600;font-size:.98rem}
+.nav ul a:hover{color:var(--hh-sea-deep)}
+/* hero */
+.hero{padding-block:4rem 6rem;border-radius:0 0 50% 50% / 0 0 56px 56px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:3.5rem;align-items:center}
+.hero-copy{display:grid;gap:1.3rem;min-width:0}
+.hero h1 em{font-style:normal;color:var(--hh-sun)}
+.hero-ctas{display:flex;gap:.8rem;flex-wrap:wrap}
+.proof{display:flex;gap:.6rem 1.4rem;flex-wrap:wrap;font-size:.95rem;color:var(--hh-on-lagoon-2)}
+.proof span::before{content:"✓ ";color:var(--hh-sun);font-weight:700}
+.hero-mark{position:absolute;right:-60px;bottom:-30px;width:420px;opacity:.07;pointer-events:none}
+/* dashboard mock */
+.dash{background:var(--hh-white);color:var(--hh-ink);border-radius:var(--hh-radius-lg);box-shadow:var(--hh-shadow-pop);overflow:hidden;min-width:0;margin:0;position:relative;z-index:1}
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.85rem 1.1rem;border-bottom:1px solid var(--hh-line);flex-wrap:wrap}
+.dash-top b{font-family:var(--hh-font-display)}.dash-top small{color:var(--hh-ink-2);font-size:.82rem}
+.dash-body{padding:1.1rem;display:grid;gap:1rem}
+.cal-head,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-head span{font:600 .72rem var(--hh-font-body);color:var(--hh-ink-2);text-align:center}
+.cal div{aspect-ratio:1.25;border-radius:6px;background:var(--hh-sand-2);font:600 .72rem var(--hh-font-body);color:var(--hh-ink-2);padding:3px 5px}
+.cal .d{background:var(--hh-sea);color:#fff}.cal .e{background:#6d5fa8;color:#fff}.cal .o{background:var(--hh-sun);color:var(--hh-lagoon)}
+.cal .p{background:repeating-linear-gradient(45deg,#c8beb0 0 4px,transparent 4px 8px);color:var(--hh-ink)}
+.legend{display:flex;gap:.4rem 1rem;flex-wrap:wrap;font-size:.8rem;color:var(--hh-ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:.3rem;vertical-align:-1px}
+.channels,.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.ch{border:1px solid var(--hh-line);border-radius:10px;padding:.5rem .65rem;display:grid;gap:.2rem;min-width:0}
+.ch b{font-size:.86rem}.ch small{font-size:.76rem;color:#1f6e45;font-weight:600;line-height:1.3}
+.kpi{background:var(--hh-sand);border-radius:10px;padding:.55rem .65rem;min-width:0}
+.kpi b{display:block;font:800 1.1rem var(--hh-font-display);font-variant-numeric:tabular-nums}
+.kpi small{font-size:.76rem;color:var(--hh-ink-2)}
+.dash-note{font-size:.78rem;color:var(--hh-ink-2);text-align:center;padding:.55rem;border-top:1px solid var(--hh-line)}
+/* benefits */
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
+.benefit{padding-top:1.1rem;display:grid;gap:.5rem;align-content:start;position:relative}
+.benefit::before{content:"";position:absolute;top:0;left:0;width:48px;height:5px;border-radius:3px;background:var(--hh-gradient-sun)}
+.benefit p{color:var(--hh-ink-2);font-size:.98rem}
+/* who */
+.story{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.story-photo{margin:0;border-radius:var(--hh-radius-lg);overflow:hidden;aspect-ratio:4/5;box-shadow:var(--hh-shadow-card);position:relative}
+.story-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.story-photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,var(--hh-sun),var(--hh-sunset) 50%,var(--hh-sea) 50%,var(--hh-sea))}
+.story-copy{display:grid;gap:1rem;max-width:600px}
+.story-sign{font:800 1.3rem var(--hh-font-display);color:var(--hh-ink)}
+.avatar{width:128px;height:128px;border-radius:50%;border:2px dashed var(--hh-line);display:grid;place-items:center;text-align:center;font-size:.8rem;color:var(--hh-ink-2);background:var(--hh-white)}
+.who-copy{display:grid;gap:.5rem;min-width:0}
+.who-contact{display:grid;gap:.6rem;justify-items:start}
+.who-contact .tel{font:800 1.25rem var(--hh-font-display)}
+.socials{display:flex;gap:.5rem;flex-wrap:wrap;font-size:.88rem}
+/* control */
+.control{display:grid;grid-template-columns:.9fr 1.1fr;gap:2.5rem;align-items:start}
+.control-copy{display:grid;gap:1rem;min-width:0}
+.opts{display:grid;gap:.6rem;min-width:0}
+.opt{background:var(--hh-white);border-radius:var(--hh-radius-md);box-shadow:var(--hh-shadow-card);padding:1rem 1.1rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;align-items:start}
+.opt i{width:14px;height:14px;border-radius:4px;margin-top:.35rem;grid-row:span 2}
+.opt p{grid-column:2;color:var(--hh-ink-2);font-size:.95rem}
+/* cards grids */
+.find-grid,.switch{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.card{background:var(--hh-sand);border-radius:var(--hh-radius-md);padding:1.3rem;display:grid;gap:.55rem;align-content:start;min-width:0}
+.card p,.card ul{color:var(--hh-ink-2);font-size:.96rem}
+.card ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+.card .status{justify-self:start}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;counter-reset:s}
+.steps li{background:var(--hh-white);border-radius:var(--hh-radius-md);box-shadow:var(--hh-shadow-card);padding:1.3rem;display:grid;gap:.45rem;align-content:start;counter-increment:s;min-width:0}
+.steps li::before{content:counter(s);font:800 1.7rem var(--hh-font-display);color:var(--hh-sunset)}
+.steps p{color:var(--hh-ink-2);font-size:.96rem}
+/* live templates */
+.tpl-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.tpl-tabs button{min-height:44px;padding:0 1rem;border-radius:999px;border:1.5px solid var(--hh-line);background:var(--hh-white);color:var(--hh-ink);font:600 .95rem var(--hh-font-body);cursor:pointer}
+.tpl-tabs button[aria-pressed="true"]{background:var(--hh-lagoon);border-color:var(--hh-lagoon);color:var(--hh-on-lagoon)}
+.browser{background:var(--hh-white);border-radius:var(--hh-radius-lg);overflow:hidden;box-shadow:var(--hh-shadow-pop);margin:0}
+.browser-top{display:flex;gap:6px;padding:.6rem .9rem;background:var(--hh-sand-2);align-items:center}
+.browser-top i{width:10px;height:10px;border-radius:50%;background:#d8cdbd;display:block}
+.browser-top small{margin-left:.6rem;font:500 .8rem var(--hh-font-body);color:var(--hh-ink-2)}
+.viewport{position:relative;height:560px;overflow:hidden}
+.viewport iframe{position:absolute;top:0;left:0;width:1280px;height:1400px;border:0;transform-origin:0 0}
+.tpl-desc{margin-top:1rem;font-size:.95rem;color:var(--hh-ink-2)}
+/* voorbeeldhuizen */
+.houses{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.hcard{display:block;position:relative;border-radius:var(--hh-radius-lg);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--hh-shadow-card);color:#fff;text-decoration:none;background:var(--hh-lagoon)}
+.hcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.hcard:hover img,.hcard:focus-visible img{transform:scale(1.04)}
+.hcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,41,47,0) 45%,rgba(1,41,47,.82) 100%)}
+.hmeta{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:1rem 1.1rem;display:grid;gap:.15rem}
+.hmeta strong{font-family:var(--hh-font-display);font-size:1.35rem;line-height:1.1}
+.hmeta span{font-size:.92rem;opacity:.92}
+.hmeta em{font-style:normal;font-size:.85rem;font-weight:600;color:var(--hh-sun)}
+@media (max-width:900px){.houses{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.houses{grid-template-columns:1fr}}
+/* calculator */
+.ess{display:grid;grid-template-columns:1.6fr 1fr;gap:1.2rem;align-items:start}
+.calc2{background:var(--hh-white);border-radius:var(--hh-radius-lg);box-shadow:var(--hh-shadow-card);padding:1.4rem;display:grid;gap:1rem;border:2px solid var(--hh-sea)}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem}
+.seg button{min-height:44px;padding:0 1rem;border-radius:var(--hh-radius-btn);border:1.5px solid var(--hh-line);background:var(--hh-sand);font:600 .95rem var(--hh-font-body);color:var(--hh-ink);cursor:pointer}
+.seg button[aria-checked="true"]{background:var(--hh-lagoon);border-color:var(--hh-lagoon);color:var(--hh-on-lagoon)}
+.c2-in{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:.8rem;align-items:end}
+.fld{display:grid;gap:.3rem;font-size:.85rem;font-weight:600;color:var(--hh-ink-2);min-width:0}
+.fld output{color:var(--hh-ink);font-weight:700;display:inline}
+.fld input[type=number]{font:500 1rem var(--hh-font-body);color:var(--hh-ink);background:var(--hh-sand);border:1.5px solid var(--hh-line);border-radius:var(--hh-radius-sm);min-height:44px;padding:0 .7rem;width:100%;font-variant-numeric:tabular-nums}
+.fld input[type=range]{width:100%;min-height:44px;accent-color:var(--hh-sea-deep)}
+.c2-out{background:var(--hh-sea-soft);border-radius:var(--hh-radius-md);padding:1rem 1.2rem;display:grid;gap:.2rem}
+.c2-lbl{font-size:.9rem;font-weight:600;color:var(--hh-ink-2)}
+.c2-out strong{font-family:var(--hh-font-display);font-size:clamp(2.2rem,5vw,3.2rem);line-height:1.05;color:var(--hh-sea-deep);font-variant-numeric:tabular-nums}
+.c2-out p{font-size:.95rem;color:var(--hh-ink-2)}
+.c2-note{font-size:.82rem;color:var(--hh-ink-2)}
+.ess-pts{display:grid;gap:1rem}
+.ess-pts>div{background:var(--hh-white);border-radius:var(--hh-radius-lg);box-shadow:var(--hh-shadow-card);padding:1.4rem;display:grid;gap:.4rem}
+@media (max-width:860px){.ess{grid-template-columns:1fr}.c2-in{grid-template-columns:1fr 1fr}.c2-in .fld:last-child{grid-column:1/-1}}
+/* details/tables */
+.more{background:var(--hh-white);border-radius:var(--hh-radius-md);box-shadow:var(--hh-shadow-card)}
+.more>summary{padding:1.1rem 1.3rem;font:700 1.1rem var(--hh-font-display)}
+.more>.inner{padding:0 1.3rem 1.3rem}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--hh-line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{padding:.7rem 1rem;text-align:left;border-bottom:1px solid var(--hh-line);vertical-align:top}
+th{font:700 .78rem var(--hh-font-body);text-transform:uppercase;letter-spacing:.08em;color:var(--hh-ink-2)}
+tr.grp td{background:var(--hh-sand);font:700 .8rem var(--hh-font-body);text-transform:uppercase;letter-spacing:.08em;color:var(--hh-ink-2)}
+tr:last-child td{border-bottom:0}
+.statuskey{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;margin-bottom:1rem;font-size:.92rem;color:var(--hh-ink-2);align-items:center}
+.stack{display:grid;gap:.8rem}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;align-items:start}
+.plan{background:var(--hh-white);border-radius:var(--hh-radius-lg);box-shadow:var(--hh-shadow-card);padding:1.7rem;display:grid;gap:1rem;position:relative;border:2px solid transparent}
+.plan.pop{border-color:var(--hh-sunset)}
+.plan .badge{position:absolute;top:-.85rem;left:1.7rem;background:var(--hh-sunset);color:var(--hh-lagoon);font:700 .75rem var(--hh-font-body);letter-spacing:.06em;text-transform:uppercase;padding:.4rem .7rem;border-radius:999px}
+.plan.wait .badge{background:var(--hh-sand-2);color:var(--hh-ink-2)}
+.plan .amount{font:800 2.7rem var(--hh-font-display);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.plan .amount small{font:500 1rem var(--hh-font-body);color:var(--hh-ink-2);letter-spacing:0}
+.plan .for{color:var(--hh-ink-2)}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:.5rem;font-size:.96rem}
+.plan li::before{content:"✓";color:var(--hh-sea-deep);font-weight:800;margin-right:.5rem}
+.plan .setup{font-size:.9rem;color:var(--hh-ink-2);border-top:1px solid var(--hh-line);padding-top:.8rem}
+.paytoggle{display:inline-flex;background:var(--hh-white);border:1px solid var(--hh-line);border-radius:999px;padding:4px;gap:4px;margin-bottom:.6rem;flex-wrap:wrap}
+.paytoggle button{font:600 .95rem var(--hh-font-body);border:0;background:transparent;color:var(--hh-ink-2);min-height:40px;padding:0 1rem;border-radius:999px;cursor:pointer}
+.paytoggle button[aria-checked="true"]{background:var(--hh-lagoon);color:var(--hh-on-lagoon)}
+.paynote{font-size:.95rem;margin-bottom:2.2rem;max-width:70ch}
+.pilot{margin-top:2.2rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem;border-radius:var(--hh-radius-lg);padding:clamp(1.4rem,4vw,2.4rem)}
+.pilot ul{margin:0;padding-left:1.1rem;display:grid;gap:.35rem}
+.pilot small{opacity:.8}
+.costs{margin-top:1.5rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+/* faq */
+.faq{display:grid;gap:.6rem;max-width:820px}
+details.q{background:var(--hh-white);border-radius:var(--hh-radius-md);box-shadow:var(--hh-shadow-card);padding:1rem 1.25rem}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:1rem;min-height:28px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:800 1.4rem var(--hh-font-display);color:var(--hh-sunset)}
+details[open]>summary::after{content:"–"}
+details.q p{margin-top:.7rem;color:var(--hh-ink-2)}
+/* cta + form */
+.cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.cta ul{margin:0;padding-left:1.1rem;display:grid;gap:.3rem;color:var(--hh-on-lagoon-2)}
+form{background:var(--hh-white);color:var(--hh-ink);border-radius:var(--hh-radius-lg);padding:1.6rem;display:grid;gap:.9rem}
+form label{display:grid;gap:.3rem;font-weight:700;font-size:.92rem}
+form label small{font-weight:400;color:var(--hh-ink-2)}
+form input,form select{font:inherit;font-weight:400;min-height:48px;padding:0 .85rem;border-radius:var(--hh-radius-sm);border:1.5px solid var(--hh-line);background:var(--hh-sand);color:var(--hh-ink);width:100%}
+form input[aria-invalid="true"]{border-color:#b3261e}
+.err{color:#b3261e;font-size:.88rem;font-weight:600}
+.check{display:grid;grid-template-columns:auto 1fr;gap:.6rem;align-items:start;font-weight:400!important;font-size:.92rem}
+.check input{width:20px;min-height:20px;height:20px;margin-top:.2rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.thanks{background:var(--hh-sea-soft);border-radius:10px;padding:.9rem;font-size:.95rem}
+footer{background:var(--hh-lagoon-2);color:var(--hh-on-lagoon-2);padding-block:2.5rem;font-size:.92rem}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap}
+footer img{height:30px;width:auto;display:block}
+footer .tagline{color:var(--hh-on-lagoon)}
+@media (max-width:960px){
+.hero-grid,.cta-grid,.control,.pilot{grid-template-columns:1fr}
+.four{grid-template-columns:1fr 1fr}
+.steps,.plans,.find-grid,.switch{grid-template-columns:1fr 1fr}
+.story{grid-template-columns:1fr}.story-photo{max-width:420px;aspect-ratio:1/1}
+.costs{grid-template-columns:1fr}.nav ul{display:none}
+.viewport{height:420px}
+}
+
+@media (max-width:640px){
+.four,.steps,.plans,.form-row,.find-grid,.switch{grid-template-columns:1fr}
+
+.nav .btn{display:none}.nav img{height:24px}
+.plan.pop{margin-top:.6rem}.viewport{height:320px}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style></head><body>
+<header class="nav"><div class="wrap">
+<a href="#" aria-label="Huusta home"><img src="../../assets/huusta/logo-horizontal.svg" alt="huusta.com"></a>
+<ul><li><a href="#wie">Wie wij zijn</a></li><li><a href="#gasten">Hoe gasten je vinden</a></li><li><a href="#voorbeeldhuizen">Voorbeelden</a></li><li><a href="#rekenvoorbeeld">Wat levert het op</a></li><li><a href="#pakketten">Prijzen</a></li><li><a href="#vragen">Vragen</a></li></ul>
+<a class="btn btn-primary" href="#voorbeeld-aanvragen">Gratis voorbeeld</a>
+</div></header>
+
+<section class="hero dark">
+<img class="hero-mark" src="../../assets/huusta/logo-mark-reversed.svg" alt="">
+<div class="wrap hero-grid">
+<div class="hero-copy">
+<span class="tagline" style="color:var(--hh-sun)">Let your second home do the hustle.</span>
+<span style="color:var(--hh-on-lagoon);font-size:.95rem;margin-top:-.4rem">Laat je tweede huis het werk doen.</span>
+<h1>Jouw tweede huis, verhuurd met de <em>vrijheid</em> die je zelf wilt</h1>
+<p class="lead" style="color:var(--hh-on-lagoon);font-weight:600">De mogelijkheden van een professionele verhuurwebsite, nu ook voor jouw vakantiehuis.</p>
+<p class="lead">Gasten boeken rechtstreeks bij jou. Jij ziet in één agenda je eigen boekingen, je boekingen via Airbnb en Booking.com en de weken dat je er zelf bent. Wij bouwen de site en houden hem bij voor een vast bedrag per maand, zonder commissie op je boekingen.</p>
+<div class="hero-ctas"><a class="btn btn-primary" href="#voorbeeld-aanvragen">Vraag een gratis voorbeeld aan</a><a class="btn btn-ghost" href="mailto:hallo@huusta.com">Mail ons eerst</a></div>
+<div class="proof"><span>Vast maandbedrag, geen boekingsfee</span><span>Domein op jouw naam</span><span>Je Airbnb- en Booking-account blijven van jou</span></div>
+</div>
+<figure class="dash" aria-label="Voorbeeld van je eigen overzicht">
+<div class="dash-top"><b>Chalet Almenruh</b><small>Februari 2027 · jouw agenda</small></div>
+<div class="dash-body">
+<div><div class="cal-head"><span>ma</span><span>di</span><span>wo</span><span>do</span><span>vr</span><span>za</span><span>zo</span></div><div class="cal" id="cal"></div></div>
+<div class="legend"><span><i style="background:var(--hh-sea)"></i>Via je eigen site</span><span><i style="background:#6d5fa8"></i>Via Airbnb of Booking</span><span><i style="background:var(--hh-sun)"></i>Zelf in het huis</span><span><i style="background:repeating-linear-gradient(45deg,#c8beb0 0 3px,transparent 3px 6px)"></i>Optie</span></div>
+<div class="channels"><div class="ch"><b>Eigen site</b><small>Online</small></div><div class="ch"><b>Airbnb</b><small>Bijgewerkt 08:12</small></div><div class="ch"><b>Booking.com</b><small>Bijgewerkt 08:12</small></div></div>
+<div class="kpis"><div class="kpi"><b>€ 4.320</b><small>Geboekt deze maand</small></div><div class="kpi"><b>€ 1.150</b><small>Nog te ontvangen</small></div><div class="kpi"><b>64%</b><small>Bezet van de verhuurbare nachten</small></div></div>
+</div>
+<figcaption class="dash-note">Voorbeeld met verzonnen gegevens. Het overzicht is nog in ontwerp.</figcaption>
+</figure>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Wat je krijgt</span><h2>Vier dingen die je nu waarschijnlijk los regelt</h2></div>
+<div class="four">
+<div class="benefit"><h3>Eigen website</h3><p>Een snelle site op je eigen domein, in het Nederlands, Duits en Engels, waarop gasten direct boeken en betalen.</p></div>
+<div class="benefit"><h3>Eén agenda</h3><p>Boekingen van je eigen site en van Airbnb en Booking.com komen in één agenda. Je ziet wanneer elk platform voor het laatst is bijgewerkt.</p></div>
+<div class="benefit"><h3>Zelf in je huis</h3><p>Je eigen vakantie, vrienden of familie leg je in een paar klikken vast. Die weken zijn nergens boekbaar.</p></div>
+<div class="benefit"><h3>Zien wat het oplevert</h3><p>Boekingen, ontvangen en openstaande betalingen en bezetting per platform, in één overzicht.</p></div>
+</div></div></section>
+
+<section class="band" id="wie"><div class="wrap story">
+<figure class="story-photo"><img src="../../assets/team-sunset.png" alt="Jacky en Iemke, lachend in de duinen bij zonsondergang" loading="lazy"></figure>
+<div class="story-copy">
+<span class="eyebrow">Waarom Huusta</span>
+<h2>We liepen er zelf tegenaan</h2>
+<p class="lead">We werken ons hele leven al in media en tech. Nu willen we meer reizen, en ons huis verhuren als we weg zijn. Dat bleek lastiger dan gedacht: losse platforms, dubbele agenda's en commissie op elke boeking.</p>
+<p class="muted">Om ons heen hoorden we hetzelfde. Dus hebben we het zelf gebouwd, met alles wat we in al die jaren hebben geleerd.</p>
+<p class="muted">Vanaf de eerste dag meldden zich mensen die tegen precies hetzelfde aanliepen. Daarom is Huusta er nu voor iedereen met een tweede huis.</p>
+<p class="story-sign">Jacky en Iemke</p>
+<p class="muted" style="font-size:.95rem">Je hebt één vast aanspreekpunt: wij. Liever eerst iets vragen? Mail ons: <a href="mailto:hallo@huusta.com">hallo@huusta.com</a></p>
+</div>
+</div></section>
+
+<section id="regie"><div class="wrap control">
+<div class="control-copy">
+<span class="eyebrow">Jij houdt de regie</span><h2>Het blijft jouw huis</h2>
+<p class="lead">In je agenda kies je <strong>Periode reserveren</strong>. Voordat je opslaat, zie je op welke platforms de wijziging wordt doorgezet.</p>
+<p class="muted">Alleen via je eigen site verhuren is iets anders dan alles blokkeren. Je eigen site blijft dan open, terwijl Airbnb of Booking.com dicht gaan, voor zover het platform dat toelaat.</p>
+</div>
+<div class="opts">
+<div class="opt"><i style="background:var(--hh-sun)"></i><b>Zelf in het huis</b><p>Data en een notitie, eventueel met schoonmaak. Nergens boekbaar.</p></div>
+<div class="opt"><i style="background:var(--hh-sun);opacity:.55"></i><b>Vrienden en familie</b><p>Gratis, tegen een eigen prijs of alleen schoonmaakkosten. Desgewenst met een betaalverzoek.</p></div>
+<div class="opt"><i style="background:repeating-linear-gradient(45deg,#c8beb0 0 3px,transparent 3px 6px)"></i><b>Optie voor een gast</b><p>Tijdelijk vasthouden. Komt vanzelf weer vrij als de termijn verloopt.</p></div>
+<div class="opt"><i style="background:var(--hh-sea)"></i><b>Boeking per telefoon of mail</b><p>Bijvoorbeeld van vaste gasten. Je voert hem in, met dezelfde controles als online.</p></div>
+<div class="opt"><i style="background:linear-gradient(90deg,var(--hh-sea) 50%,var(--hh-line) 50%)"></i><b>Alleen via eigen site</b><p>Eigen site open, gekozen platforms dicht, waar het platform dat toelaat.</p></div>
+</div></div></section>
+
+<section class="band" id="gasten"><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Hoe gasten je vinden</span><h2>Een eigen site trekt niet vanzelf bezoekers</h2><p class="lead">Airbnb en Booking.com blijven voor de meeste eigenaren de grootste bron van nieuwe gasten. Je eigen site groeit vooral via gasten die je al hebt. Daarom werken ze samen.</p></div>
+<div class="find-grid">
+<div class="card"><h3>Terugkerende gasten</h3><p>Wie één keer via een platform kwam, boekt de volgende keer direct. Na het verblijf krijgt de gast een bedankmail met een link naar je site. In het huis ligt een kaartje met je adres.</p><span class="status s-pilot">Vanaf de start</span></div>
+<div class="card"><h3>Vaste gasten, vrienden en kennissen</h3><p>Mensen die je nu per mail of telefoon boeken, sturen je voortaan naar je site. Dat scheelt heen en weer mailen over data en betalingen.</p><span class="status s-pilot">Vanaf de start</span></div>
+<div class="card"><h3>Google</h3><p>Je site wordt gebouwd om gevonden te worden op zoekwoorden als "chalet met sauna Zillertal". Een vermelding in Google Vacation Rentals vragen we per huis aan; Google beslist over toelating.</p><span class="status s-next">Groeit in de tijd</span></div>
+<div class="card"><h3>Informatie over de regio</h3><p>Weer, sneeuw, evenementen en tips in de buurt maken je site nuttig voor gasten die zich oriënteren, en helpen bij Google.</p><span class="status s-pilot">Vanaf de start</span></div>
+<div class="card"><h3>Social media</h3><p>Een link in je Instagram- of Facebookprofiel en in berichten. Mooie foto's van het huis worden gedeeld.</p><span class="status s-pilot">Vanaf de start</span></div>
+<div class="card"><h3>Advertenties elders</h3><p>Een advertentie op sites als Natuurhuisje of Marktplaats die naar je eigen boekingspagina verwijst. Per site zoeken we uit wat kan.</p><span class="status s-research">In onderzoek</span></div>
+</div></div></section>
+
+<section id="hoe"><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Hoe het werkt</span><h2>Van gratis voorbeeld naar live site</h2><p class="lead">Je ziet eerst wat je krijgt. We zetten je site pas live als alles is gecontroleerd.</p></div>
+<ol class="steps">
+<li><h3>Aanvraag</h3><p>Je laat je gegevens achter. Heb je een advertentie of site, dan sturen we die mee. Zo niet, dan bellen we even.</p></li>
+<li><h3>Besloten voorbeeld</h3><p>Wij maken een voorbeeldsite met jouw foto's. Alleen jij kunt hem zien, en hij verdwijnt na een vaste termijn.</p></li>
+<li><h3>Gesprek en aanbod</h3><p>We bespreken wat je wilt. Daarna krijg je een aanbod met alle kosten op een rij.</p></li>
+<li><h3>Akkoord en koppelen</h3><p>Je tekent en koppelt je betaalaccount, Airbnb en Booking.com. Wij zetten bestaande boekingen erin.</p></li>
+<li><h3>Controle</h3><p>We controleren teksten, prijzen, agenda en koppelingen, en doen een proefboeking.</p></li>
+<li><h3>Live en onderhoud</h3><p>Je site gaat online. Wij houden alles bij en lossen problemen op.</p></li>
+</ol></div></section>
+
+<section id="voorbeeldhuizen"><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Voorbeeldhuizen</span><h2>Zes huizen, elk met een eigen site</h2><p class="lead">Van een skichalet in Oostenrijk tot een strandhuis in Portugal. Klik op een huis en bekijk de site zoals gasten hem zien.</p></div>
+<div class="houses">
+<a class="hcard" href="../../voorbeeld/duna/"><img src="../../assets/huizen/duna-hero.jpg" alt="Casa Duna, strandhuis in de duinen" loading="lazy"><span class="hmeta"><strong>Casa Duna</strong><span>Aljezur, Portugal · strandhuis voor 6</span><em>vanaf € 140 per nacht</em></span></a>
+<a class="hcard" href="../../voorbeeld/bura/"><img src="../../assets/huizen/bura-hero.jpg" alt="Kuća Bura, stenen huis aan zee" loading="lazy"><span class="hmeta"><strong>Kuća Bura</strong><span>Rovinj, Kroatië · huis aan zee voor 6</span><em>vanaf € 165 per nacht</em></span></a>
+<a class="hcard" href="../../voorbeeld/almenruh/"><img src="../../assets/huizen/almenruh-hero.jpg" alt="Chalet Almenruh in de sneeuw" loading="lazy"><span class="hmeta"><strong>Chalet Almenruh</strong><span>Salzburgerland, Oostenrijk · chalet voor 8</span><em>vanaf € 145 per nacht</em></span></a>
+<a class="hcard" href="../../voorbeeld/ginestre/"><img src="../../assets/huizen/ginestre-hero.jpg" alt="Podere Le Ginestre, boerderij in Toscane" loading="lazy"><span class="hmeta"><strong>Podere Le Ginestre</strong><span>Montepulciano, Italië · boerderij voor 10</span><em>vanaf € 260 per nacht</em></span></a>
+<a class="hcard" href="../../voorbeeld/fjellro/"><img src="../../assets/huizen/fjellro-hero.jpg" alt="Hytte Fjellro, hut aan een meer in Noorwegen" loading="lazy"><span class="hmeta"><strong>Hytte Fjellro</strong><span>Telemark, Noorwegen · hut voor 6</span><em>vanaf € 125 per nacht</em></span></a>
+<a class="hcard" href="../../voorbeeld/amandiers/"><img src="../../assets/huizen/amandiers-hero.jpg" alt="Mas des Amandiers in de Provence" loading="lazy"><span class="hmeta"><strong>Mas des Amandiers</strong><span>Luberon, Frankrijk · mas voor 8</span><em>vanaf € 480 per nacht</em></span></a>
+</div>
+<p class="tpl-desc">Verzonnen voorbeelden: de huizen, eigenaren en reviews bestaan niet en de foto's zijn met AI gemaakt. Jouw site krijgt jouw eigen foto's en verhaal.</p>
+</div></section>
+
+<section class="band" id="voorbeeld"><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Zo ziet je site eruit</span><h2>Kies een stijl die bij je huis past</h2><p class="lead">Zeven templates met dezelfde blokken: wisselen kan altijd, zonder je teksten en foto's opnieuw in te voeren. Klik door de voorbeelden hieronder.</p></div>
+<div class="tpl-tabs" role="group" aria-label="Template" id="tpl-tabs"></div>
+<figure class="browser" aria-label="Live voorbeeld van een template">
+<div class="browser-top"><i></i><i></i><i></i><small id="tpl-url">chalet-almenruh.at</small></div>
+<div class="viewport" id="viewport"><iframe id="tpl-frame" title="Voorbeeld template" loading="lazy" src="../../voorbeeld/almenruh/"></iframe></div>
+</figure>
+<p class="tpl-desc" id="tpl-desc"></p>
+<p class="muted" style="font-size:.88rem;margin-top:.4rem">Voorbeeld met verzonnen huizen. De foto's zijn met AI gemaakt. Je eigen site toont jouw foto's.</p>
+</div></section>
+
+<section id="rekenvoorbeeld"><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Waarom eigen site</span><h2 id="calc-h">Verdien tot duizenden euro's meer, hou de regie en bepaal zelf</h2></div>
+<div class="ess">
+<div class="calc2">
+<h3>Wat houd jij meer over?</h3>
+<div class="seg" role="radiogroup" aria-label="Hoe verhuur je nu?">
+<button type="button" role="radio" aria-checked="true" data-comm="28">Nu via een verhuurbureau</button>
+<button type="button" role="radio" aria-checked="false" data-comm="15">Nu via Airbnb of Booking.com</button>
+</div>
+<div class="c2-in">
+<label class="fld" for="c-price">Prijs per nacht €<input id="c-price" type="number" min="0" value="250"></label>
+<label class="fld" for="c-nights">Verhuurde nachten per jaar<input id="c-nights" type="number" min="0" value="120"></label>
+<label class="fld" for="c-share">Direct bij jou geboekt: <output id="c-share-out">30%</output><input id="c-share" type="range" min="0" max="80" step="5" value="30"></label>
+</div>
+<div class="c2-out" aria-live="polite">
+<span class="c2-lbl">Per jaar meer voor jou</span>
+<strong id="c-gain">€ 0</strong>
+<p id="c-expl"></p>
+</div>
+<p class="c2-note">Rekenvoorbeeld, geen garantie. Bureau 28% en platform 15% commissie, 1,5% betaalkosten op directe boekingen, Basis-pakket € 49 per maand (voorstel, excl. btw). De overige gasten boeken via Airbnb of Booking.com. Eenmalige opzet niet meegerekend.<span id="c-bureau-note"> Bij een verhuurbureau telt de uitkomst ook mee dat je overige gasten via Airbnb of Booking.com boeken in plaats van via het bureau.</span></p>
+</div>
+<div class="ess-pts">
+<div><h3>Hou de regie</h3><p>Jouw site, jouw domein, jouw gasten. Gasten betalen op jouw rekening en hun gegevens blijven bij jou.</p></div>
+<div><h3>Bepaal zelf</h3><p>Jij kiest je prijzen, je eigen weken en wie er komt. Airbnb en Booking.com gebruik je zoveel als je wilt. Opzeggen kan per maand.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="pakketten"><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Prijzen</span><h2>Een vast bedrag per maand, geen commissie</h2><p class="lead">Je betaalt eenmalige opzetkosten en daarna een vast maandbedrag. Wij houden niets in op je boekingen.</p></div>
+<div class="note" role="note" style="margin-bottom:2rem"><strong>Voorstel.</strong> <span>Deze prijzen en betaalvormen zijn nog niet vastgesteld. Bedragen exclusief btw.</span></div>
+<div class="paytoggle" role="radiogroup" aria-label="Kies hoe je betaalt"><button type="button" role="radio" aria-checked="true" data-mode="m">Opzet + per maand</button><button type="button" role="radio" aria-checked="false" data-mode="y">Eerste jaar in één bedrag</button></div>
+<p class="paynote muted" id="paynote">Je betaalt eenmalig de opzet en daarna elke maand. Maandelijks opzegbaar.</p>
+<div class="plans">
+<article class="plan"><span class="badge">Instap</span><h3>Basis</h3><p class="for">Eigen site, één agenda en direct boeken.</p><div class="amount" data-m="€ 49|per maand" data-y="€ 995|eerste jaar">€ 49 <small>per maand</small></div>
+<ul><li>Eigen site in NL, DE en EN</li><li>Eén agenda met Airbnb en Booking.com</li><li>Zelf in het huis, vrienden en familie</li><li>Direct boeken en betalen</li><li>Automatische mails aan gasten</li><li>Overzicht van boekingen en betalingen</li><li>Onderhoud en hulp bij problemen</li></ul>
+<p class="setup" data-m="Eenmalige opzet € 500" data-y="Opzet en 12 maanden samen. Los zou het € 1.088 zijn. Daarna € 49 per maand.">Eenmalige opzet € 500</p>
+<a class="btn btn-ghost" href="#voorbeeld-aanvragen">Vraag voorbeeld aan</a></article>
+<article class="plan pop"><span class="badge">Zoals in de voorbeelden</span><h3>Plus</h3><p class="for">Meer gasten via je eigen site.</p><div class="amount" data-m="€ 99|per maand" data-y="€ 1.495|eerste jaar">€ 99 <small>per maand</small></div>
+<ul><li>Alles uit Basis</li><li>Tips over de omgeving</li><li>Weer, sneeuw, webcams, evenementen</li><li>Reviews en digitale welkomstmap</li></ul>
+<p class="setup" data-m="Eenmalige opzet € 500" data-y="Opzet en 12 maanden samen. Los zou het € 1.688 zijn. Daarna € 99 per maand.">Eenmalige opzet € 500</p><a class="btn btn-primary" href="#voorbeeld-aanvragen">Vraag voorbeeld aan</a></article>
+<article class="plan wait"><span class="badge">Binnenkort</span><h3>Premium</h3><p class="for">Minder werk op afstand.</p><div class="amount" data-m="€ 149|per maand" data-y="€ 1.995|eerste jaar">€ 149 <small>per maand</small></div>
+<ul><li>Alles uit Plus</li><li>Prijsadvies op schoolvakanties en evenementen</li><li>Opbrengst per platform</li><li>Taken voor je schoonmaker</li></ul>
+<p class="setup">Je kunt nu met Basis of Plus starten en later overstappen.</p><a class="btn btn-ghost" href="#voorbeeld-aanvragen">Laat me weten wanneer het kan</a></article>
+</div>
+<div class="costs">
+<div class="card"><h3>Inbegrepen</h3><ul><li>Bouw en inrichting van je site</li><li>Hosting, updates, beveiliging, back-ups</li><li>Koppelingen beheren en problemen oplossen</li><li>Hulp per telefoon en mail</li></ul></div>
+<div class="card"><h3>Kosten van anderen</h3><ul><li>Commissie van Airbnb of Booking.com op boekingen via hen</li><li>Transactiekosten op directe betalingen</li><li>Je domeinnaam</li></ul></div>
+<div class="card"><h3>Meer dan één huis</h3><ul><li>Al je huizen in één overzicht</li><li>Vanaf het tweede huis: halve opzetkosten en 25% korting op het maandbedrag per huis</li><li>Voorstel, nog niet vastgesteld</li></ul></div>
+</div></div></section>
+
+<section id="overstappen"><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Overstappen</span><h2>Heb je al een site of een verhuurprogramma?</h2></div>
+<div class="switch">
+<div class="card" style="background:var(--hh-white);box-shadow:var(--hh-shadow-card)"><h3>Je hebt al een eigen site</h3><ul><li>Je domein blijft van jou en gaat naar de nieuwe site</li><li>Je teksten en foto's nemen we over, na jouw akkoord</li><li>De oude site gaat pas uit als de nieuwe klaar is</li></ul></div>
+<div class="card" style="background:var(--hh-white);box-shadow:var(--hh-shadow-card)"><h3>Je gebruikt Lodgify, Smoobu of iets vergelijkbaars</h3><ul><li>Bestaande boekingen zetten we over</li><li>Het verschil: wij bouwen en onderhouden alles voor je, en je hebt één vast aanspreekpunt</li><li>Of reviews meekunnen, hangt af van waar ze nu staan</li></ul></div>
+<div class="card" style="background:var(--hh-white);box-shadow:var(--hh-shadow-card)"><h3>Wat het kost</h3><ul><li>Overstappen valt onder de opzetkosten</li><li>Je zegt je oude programma pas op als alles werkt</li></ul></div>
+</div></div></section>
+
+<section class="band" id="details" style="background:var(--hh-sand-2)"><div class="wrap stack">
+<details class="more"><summary>Alle onderdelen per pakket, en wanneer ze beschikbaar zijn</summary><div class="inner">
+<div class="statuskey"><span class="status s-pilot">Beschikbaar</span>vanaf de start <span class="status s-next">Binnenkort</span>volgende fase <span class="status s-later">Later</span>daarna</div>
+<div class="tbl-wrap"><table><thead><tr><th>Onderdeel</th><th>Pakket</th><th>Wanneer</th></tr></thead><tbody>
+<tr class="grp"><td colspan="3">Boeken en beheren</td></tr>
+<tr><td>Eigen site op eigen domein, NL, DE en EN</td><td>Basis</td><td><span class="status s-pilot">Beschikbaar</span></td></tr>
+<tr><td>Taal van het land als extra taal</td><td>Basis</td><td><span class="status s-next">Binnenkort</span></td></tr>
+<tr><td>Eén agenda met zelf in het huis, vrienden, opties en handmatige boekingen</td><td>Basis</td><td><span class="status s-pilot">Beschikbaar</span></td></tr>
+<tr><td>Direct boeken met aanbetaling en restbetaling</td><td>Basis</td><td><span class="status s-pilot">Beschikbaar</span></td></tr>
+<tr><td>Boekingen van Airbnb en Booking.com verwerken</td><td>Basis</td><td><span class="status s-research">Wordt getest</span></td></tr>
+<tr><td>Bevestiging en aankomstberichten aan gasten</td><td>Basis</td><td><span class="status s-pilot">Beschikbaar</span></td></tr>
+<tr><td>Eigen overzicht met boekingen en betalingen</td><td>Basis</td><td><span class="status s-pilot">Beschikbaar</span></td></tr>
+<tr class="grp"><td colspan="3">Meer gasten</td></tr>
+<tr><td>Tips over de omgeving: restaurants, skischolen, routes</td><td>Plus</td><td><span class="status s-pilot">Beschikbaar</span></td></tr>
+<tr><td>Weer, sneeuw, webcams en evenementen</td><td>Plus</td><td><span class="status s-pilot">Beschikbaar</span></td></tr>
+<tr><td>Reviews verzamelen en tonen</td><td>Plus</td><td><span class="status s-pilot">Beschikbaar</span></td></tr>
+<tr><td>Digitale welkomstmap</td><td>Plus</td><td><span class="status s-pilot">Beschikbaar</span></td></tr>
+<tr><td>Mails met aanbiedingen aan oud-gasten</td><td>Plus</td><td><span class="status s-later">Later</span></td></tr>
+<tr class="grp"><td colspan="3">Minder werk</td></tr>
+<tr><td>Opbrengst per platform</td><td>Premium</td><td><span class="status s-next">Binnenkort</span></td></tr>
+<tr><td>Prijsadvies op schoolvakanties NL, BE, DE, AT en evenementen</td><td>Premium</td><td><span class="status s-next">Binnenkort</span></td></tr>
+<tr><td>Taken voor je schoonmaker</td><td>Premium</td><td><span class="status s-next">Binnenkort</span></td></tr>
+<tr><td>Prijzen automatisch aanpassen binnen jouw grenzen</td><td>Premium</td><td><span class="status s-later">Later</span></td></tr>
+<tr><td>Chathulp voor gasten</td><td>Premium</td><td><span class="status s-later">Later</span></td></tr>
+<tr><td>Slim slot of sleutelkluis met code</td><td>Premium</td><td><span class="status s-later">Later</span></td></tr>
+<tr><td>Toeristenbelasting en gastenregistratie</td><td>Premium</td><td><span class="status s-later">Later</span></td></tr>
+</tbody></table></div></div></details>
+<details class="more"><summary>Welke verhuurplatforms we koppelen</summary><div class="inner">
+<p class="muted" style="margin-bottom:1rem">We testen elke koppeling op een echt huis voordat we hem aanbieden. In je overzicht zie je per platform wat het doorgeeft.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Platform</th><th>Wat het doorgeeft</th><th>Stand van zaken</th></tr></thead><tbody>
+<tr><td>Airbnb</td><td>Prijzen, beschikbaarheid en boekingen</td><td><span class="status s-research">Wordt getest</span></td></tr>
+<tr><td>Booking.com</td><td>Prijzen, beschikbaarheid en boekingen</td><td><span class="status s-research">Wordt getest</span></td></tr>
+<tr><td>Vrbo</td><td>Prijzen, beschikbaarheid en boekingen</td><td><span class="status s-research">Wordt getest</span></td></tr>
+<tr><td>Natuurhuisje, Micazu, regionale sites</td><td>Bezette data, of een verwijzing naar je site</td><td><span class="status s-research">In onderzoek</span></td></tr>
+<tr><td>Google Vacation Rentals</td><td>Vermelding met link naar je site</td><td><span class="status s-research">Toelating per huis</span></td></tr>
+</tbody></table></div></div></details>
+</div></section>
+
+<section id="vragen"><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Veelgestelde vragen</span><h2>Goed om te weten</h2></div>
+<div class="faq">
+<details class="q"><summary>Houd ik mijn Airbnb- en Booking-account?</summary><p>Ja. Je bestaande accounts en advertenties blijven van jou. Of we reviews van een platform op je site mogen tonen, hangt af van dat platform.</p></details>
+<details class="q"><summary>Wie regelt gastcontact, schoonmaak en sleutels?</summary><p>Dat blijf jij doen, of je lokale contactpersoon. Wij nemen het werk ter plaatse niet over. Wel sturen we automatisch bevestigingen en aankomstinformatie, en later kun je schoonmaaktaken en sleutelcodes via het overzicht regelen.</p></details>
+<details class="q"><summary>Ik verhuur nu via een bureau. Wie doet straks de schoonmaak en de sleutels?</summary><p>Dat regel je zelf of met een lokale contactpersoon. Heb je nog niemand? Dan helpen we je in het intakegesprek een schoonmaker of sleutelbeheerder in de buurt te vinden, en zetten we hun taken en de sleutelcode in je overzicht.</p></details>
+<details class="q"><summary>Waar komt het geld van gasten terecht?</summary><p>Gasten betalen via een betaaldienst op een rekening op jouw naam. Wij houden niets in op je boekingen. Het maandbedrag is een aparte betaling.</p></details>
+<details class="q"><summary>Wat gebeurt er als ik een maand niet betaal?</summary><p>Je krijgt eerst herinneringen. Blijft de betaling uit, dan zetten we nieuwe directe boekingen op pauze. Bestaande boekingen, gastinformatie en openstaande betalingen blijven gewoon werken.</p></details>
+<details class="q"><summary>Kan ik opzeggen, en wat neem ik mee?</summary><p>Ja, per maand. Je domein staat op jouw naam. Je krijgt je teksten, foto's, boekingen en betaalgegevens mee, en we spreken af wat er gebeurt met boekingen die nog lopen.</p></details>
+<details class="q"><summary>Wat gebeurt er met mijn foto's en teksten in het voorbeeld?</summary><p>We gebruiken alleen materiaal waarvoor je toestemming geeft. Het voorbeeld is alleen voor jou zichtbaar en verdwijnt na de afgesproken termijn. Niets gaat online zonder jouw akkoord.</p></details>
+<details class="q"><summary>Schrijft een computer mijn teksten?</summary><p>AI helpt bij schrijven en vertalen. Een mens leest alles na voordat het online komt.</p></details>
+<details class="q"><summary>Mijn huis staat niet in Oostenrijk. Kan ik meedoen?</summary><p>Ja. De site werkt voor elk land: kijk maar naar de voorbeeldhuizen in Kroatië, Portugal, Italië, Noorwegen en Frankrijk. Toeristenbelasting en schoonmaak stemmen we af op jouw land en gemeente.</p></details>
+<details class="q"><summary>Ik ken nog iemand met een huis in het buitenland</summary><p>Fijn. Klanten krijgen later een persoonlijke link om iemand aan te brengen, met een beloning voor allebei. Tot die tijd: laat het ons weten via het formulier of per mail.</p></details>
+</div></div></section>
+
+<div class="sunbar" aria-hidden="true"></div>
+<section class="cta dark" id="voorbeeld-aanvragen"><div class="wrap cta-grid">
+<div style="display:grid;gap:1rem">
+<span class="eyebrow">Gratis voorbeeld</span>
+<h2>Zie je eigen huis op een nieuwe site, voordat je iets beslist</h2>
+<p class="lead">Laat je gegevens achter. Binnen twee werkdagen bellen of mailen we je, en binnen een week krijg je een privélink naar een voorbeeldsite met je eigen foto's.</p>
+<ul><li>Geen kosten, geen verplichting</li><li>Alleen jij kunt het voorbeeld zien</li><li>Eerst een vraag? Mail <a href="mailto:hallo@huusta.com">hallo@huusta.com</a></li></ul>
+</div>
+<form id="aanvraag" novalidate>
+<div class="form-row">
+<label for="naam">Naam<input id="naam" name="naam" autocomplete="name" required><span class="err" id="naam-err" hidden>Vul je naam in.</span></label>
+<label for="email">E-mail<input id="email" name="email" type="email" autocomplete="email" required><span class="err" id="email-err" hidden>Vul een geldig e-mailadres in.</span></label>
+</div>
+<label for="link">Link naar je huis <small>(niet verplicht: advertentie of eigen site)</small><input id="link" name="link" type="url" placeholder="https://"><span class="err" id="link-err" hidden>Deze link klopt niet. Laat het veld leeg als je geen link hebt.</span></label>
+<div class="form-row">
+<label for="land">Land<select id="land" name="land"><option>Oostenrijk</option><option>Duitsland</option><option>Zwitserland</option><option>België</option><option>Frankrijk</option><option>Italië</option><option>Spanje</option><option>Portugal</option><option>Kroatië</option><option>Griekenland</option><option>Zuid-Afrika</option><option>Anders</option></select></label>
+<label for="huizen">Aantal huizen<select id="huizen" name="huizen"><option>1</option><option>2</option><option>3</option><option>4 of meer</option></select></label>
+</div>
+<label for="tel">Telefoon <small>(niet verplicht, als je liever gebeld wordt)</small><input id="tel" name="tel" type="tel" autocomplete="tel"></label>
+<label class="check" for="toestemming"><input id="toestemming" type="checkbox" required><span>Ik ben eigenaar of heb toestemming, en jullie mogen mijn foto's en teksten gebruiken voor een voorbeeld dat alleen ik kan zien.<span class="err" id="toestemming-err" hidden><br>Zonder deze toestemming kunnen we geen voorbeeld maken.</span></span></label>
+<button class="btn btn-primary" type="submit">Vraag mijn gratis voorbeeld aan</button>
+<p class="thanks" id="thanks" hidden>Dit formulier verstuurt nog niets. In de live versie krijg je hier en per mail een bevestiging.</p>
+</form>
+</div></section>
+
+<footer><div class="wrap">
+<div style="display:grid;gap:.6rem"><img src="../../assets/huusta/logo-horizontal-reversed.svg" alt="huusta.com"><span class="tagline">Let your second home do the hustle.</span></div>
+<span>huusta.com · Boekingssite en verhuurbeheer voor je vakantiehuis in het buitenland</span>
+</div></footer>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var cal=$('cal'),map={};[6,7,8,9,10,11,12].forEach(function(d){map[d]='e'});[13,14,15,16,17,18,19,20].forEach(function(d){map[d]='d'});[21,22,23].forEach(function(d){map[d]='o'});[25,26].forEach(function(d){map[d]='p'});[1,2,3].forEach(function(d){map[d]='d'});
+for(var d=1;d<=28;d++){var c=document.createElement('div');c.textContent=d;if(map[d])c.className=map[d];cal.appendChild(c);}
+
+// live templates
+var T=[['alpenlicht','Alpenlicht','Chalet of appartement in de bergen. Licht, fris, afgeronde vormen.','almenruh'],['hutte','Hütte','Traditionele berghut voor groepen en gezinnen. Donker en warm.','fjellro'],['raster','Raster','Modern of architectonisch huis. Grafisch, strak raster, grote letters.',''],['zomerdal','Zomerdal','Huis aan een meer of in het zuiden. Zonnig en ontspannen.','ginestre'],['boutique','Boutique','Luxe chalet of villa. Rustig en editoriaal.','amandiers'],['spinnaker','Spinnaker','Huis aan zee. Nautisch en fris.','bura'],['longboard','Longboard','Surfhuis of strandcottage. Verbleekte pastels.','duna']];
+var tabs=$('tpl-tabs'),frame=$('tpl-frame'),vp=$('viewport');
+function pick(i){tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-pressed',i===j?'true':'false')});frame.src=T[i][3]?'../../voorbeeld/'+T[i][3]+'/':'../gastenwebsite/'+T[i][0]+'.html?embed';$('tpl-desc').textContent=T[i][2];}
+T.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=t[1];b.onclick=function(){pick(i)};tabs.appendChild(b);});
+function fit(){var s=vp.clientWidth/1280;frame.style.transform='scale('+s+')';}
+new ResizeObserver(fit).observe(vp);pick(0);fit();
+
+// calculator
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+var eur=function(v){return '€ '+Math.round(Math.abs(v)).toLocaleString('nl-NL')};
+var comm=0.28;
+function calc(){
+var rev=num('c-price')*num('c-nights'),sh=parseFloat($('c-share').value)/100;
+$('c-share-out').textContent=Math.round(sh*100)+'%';
+var now=rev*comm,next=rev*(1-sh)*0.15+rev*sh*0.015+49*12,gain=now-next;
+$('c-gain').textContent=(gain<0?'− ':'+ ')+eur(gain);
+$('c-expl').innerHTML='Nu gaat er '+eur(now)+' per jaar naar '+(comm>0.2?'het verhuurbureau':'commissie')+'. Met je eigen site erbij is dat '+eur(next)+', inclusief het maandbedrag.'+(gain<=0?' Bij deze getallen levert een eigen site nog niets op: laat meer gasten direct boeken.':'');}
+document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')});comm=parseFloat(b.dataset.comm)/100;var h=document.getElementById('calc-h'),bn=document.getElementById('c-bureau-note');if(h)h.textContent=comm>0.2?"Verdien tot duizenden euro's meer, hou de regie en bepaal zelf":'Meer marge op elke directe boeking, hou de regie en bepaal zelf';if(bn)bn.hidden=comm<=0.2;calc();})});
+['c-price','c-nights','c-share'].forEach(function(id){$(id).addEventListener('input',calc)});
+calc();
+
+var notes={m:'Je betaalt eenmalig de opzet en daarna elke maand. Maandelijks opzegbaar.',y:'Je betaalt één bedrag voor de opzet en de eerste 12 maanden, met korting. Daarna betaal je per maand en is het maandelijks opzegbaar. Stop je in het eerste jaar, dan krijg je geen geld terug.'};
+function setPay(mode){
+document.querySelectorAll('.paytoggle button').forEach(function(b){b.setAttribute('aria-checked',b.dataset.mode===mode?'true':'false')});
+document.querySelectorAll('#pakketten .amount[data-m]').forEach(function(el){var p=el.dataset[mode].split('|');el.innerHTML=p[0]+' <small>'+p[1]+'</small>'});
+document.querySelectorAll('#pakketten .setup[data-m]').forEach(function(el){el.textContent=el.dataset[mode]});
+$('paynote').textContent=notes[mode];}
+document.querySelectorAll('.paytoggle button').forEach(function(b){b.addEventListener('click',function(){setPay(b.dataset.mode)})});
+
+var f=$('aanvraag');
+f.addEventListener('submit',function(e){
+e.preventDefault();var ok=true;
+[['naam',function(v){return v.trim().length>1}],['email',function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}],['link',function(v){v=v.trim();return v===''||/^https?:\/\/\S+\.\S+/.test(v)}]].forEach(function(p){
+var el=$(p[0]),good=p[1](el.value);el.setAttribute('aria-invalid',good?'false':'true');$(p[0]+'-err').hidden=good;if(!good&&ok){el.focus();}ok=ok&&good;});
+var t=$('toestemming').checked;$('toestemming-err').hidden=t;if(!t&&ok){$('toestemming').focus();}ok=ok&&t;
+$('thanks').hidden=!ok;});
+})();
+</script>
+</body></html>
