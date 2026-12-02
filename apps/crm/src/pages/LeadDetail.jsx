@@ -133,6 +133,8 @@ export default function LeadDetail({ profile }) {
               <dt>Eigen site</dt><dd>{house.existing_site_url ? <a href={house.existing_site_url} target="_blank" rel="noreferrer">{house.existing_site_url}</a> : '–'}</dd>
               <dt>Gebied</dt><dd>{[owner.region, owner.country].filter(Boolean).join(', ') || '–'}</dd>
               <dt>Bron</dt><dd>{sourceLabel(owner.source)}{owner.source_url && <> · <a href={owner.source_url} target="_blank" rel="noreferrer">link</a></>}</dd>
+              {owner.utm_campaign && <><dt>Campagne</dt><dd>{owner.utm_campaign}{[owner.utm_source, owner.utm_medium, owner.utm_content].filter(Boolean).length > 0 && <span className="muted small"> · {[owner.utm_source, owner.utm_medium, owner.utm_content].filter(Boolean).join(' / ')}</span>}</dd></>}
+              {owner.quiz_answers && <><dt>Quiz</dt><dd className="small">{Object.entries(owner.quiz_answers).map(([k, v]) => <div key={k}><b>{k}:</b> {String(v)}</div>)}</dd></>}
               <dt>Toestemming</dt><dd>{owner.consent_at ? fmtDate(owner.consent_at) : 'Niet vastgelegd'}</dd>
               <dt>Verkoper</dt><dd>{owner.assigned?.full_name || <>– <button className="link" onClick={assignMe} disabled={busy}>Aan mij toewijzen</button></>}</dd>
               <dt>Aangemaakt</dt><dd>{fmtDate(owner.created_at)}</dd>

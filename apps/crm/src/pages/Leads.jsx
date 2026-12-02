@@ -9,12 +9,13 @@ export default function Leads() {
   const [status, setStatus] = useState('')
   const [source, setSource] = useState('')
   const [country, setCountry] = useState('')
+  const [campaign, setCampaign] = useState('')
   const [q, setQ] = useState('')
 
   useEffect(() => {
     supabase
       .from('owners')
-      .select('id, name, email, phone, status, interest, source, country, region, updated_at, houses(name, existing_site_url), assigned:profiles!owners_assigned_to_fkey(full_name)')
+      .select('id, name, email, phone, status, interest, source, country, region, utm_campaign, updated_at, houses(name, existing_site_url), assigned:profiles!owners_assigned_to_fkey(full_name)')
       .order('updated_at', { ascending: false })
       .limit(1000)
       .then(({ data, error }) => {
@@ -24,6 +25,8 @@ export default function Leads() {
   }, [])
 
   const countries = useMemo(() => [...new Set((rows || []).map((r) => r.country).filter(Boolean))].sort(), [rows])
+
+  const campaigns = useMemo(() => [...new Set((rows || []).map((r) => r.utm_campaign).filter(Boolean))].sort(), [rows])
 
   const counts = useMemo(() => {
     const c = {}
@@ -37,11 +40,12 @@ export default function Leads() {
       if (status && r.status !== status) return false
       if (source && r.source !== source) return false
       if (country && r.country !== country) return false
+      if (campaign && r.utm_campaign !== campaign) return false
       if (!needle) return true
       const hay = [r.name, r.email, r.phone, r.region, ...(r.houses || []).map((h) => h.name)].join(' ').toLowerCase()
       return hay.includes(needle)
     })
-  }, [rows, status, source, country, q])
+  }, [rows, status, source, country, campaign, q])
 
   if (rows === null) return <p>Laden…</p>
 
@@ -74,6 +78,12 @@ export default function Leads() {
           <option value="">Alle landen</option>
           {countries.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
+        {campaigns.length > 0 && (
+          <select value={campaign} onChange={(e) => setCampaign(e.target.value)}>
+            <option value="">Alle campagnes</option>
+            {campaigns.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        )}
       </div>
 
       {shown.length === 0 ? (
