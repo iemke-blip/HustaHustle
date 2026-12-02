@@ -24,6 +24,7 @@ export const SOURCES = [
   ['quiz', 'Quiz'],
   ['partner', 'Partner'],
   ['doorverwijzing', 'Doorverwijzing klant'],
+  ['website', 'Website (contactformulier)'],
   ['aanvraagpagina', 'Aanvraagpagina'],
   ['anders', 'Anders'],
 ]
@@ -45,6 +46,7 @@ export const EVENT_LABELS = {
   blokkade: 'Op blokkadelijst gezet',
   gewijzigd: 'Gegevens gewijzigd',
   preview_bekeken: 'Voorbeeldsite bekeken',
+  aanvraag_website: 'Aanvraag via huusta.com',
 }
 
 export const fmtDate = (d) =>
