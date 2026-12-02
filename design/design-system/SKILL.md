@@ -1,6 +1,6 @@
 ---
-name: vakantiehuisplatform-design
-description: Use this skill to generate well-branded interfaces and assets for Vakantiehuisplatform (werknaam) — guest websites for holiday homes in 7 templates (Alpenlicht, Hütte, Raster, Zomerdal, Boutique, Spinnaker, Longboard) — either for production or throwaway prototypes/mocks/etc. Contains essential design guidelines, colors, type, fonts, assets, and UI kit components for prototyping.
+name: huusta-design
+description: Use this skill to generate well-branded interfaces and assets for Huusta (huusta.com) — guest websites for holiday homes in 7 templates (Alpenlicht, Hütte, Raster, Zomerdal, Boutique, Spinnaker, Longboard) — either for production or throwaway prototypes/mocks/etc. Contains essential design guidelines, colors, type, fonts, assets, and UI kit components for prototyping.
 user-invocable: true
 ---
 

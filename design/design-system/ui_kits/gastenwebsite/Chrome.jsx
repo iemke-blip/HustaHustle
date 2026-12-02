@@ -1,5 +1,5 @@
 (() => {
-const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+const NS = window.HuustaDesignSystem_2f09bb;
 const { Button, Icon } = NS;
 const vhLabel = { fontFamily: 'var(--font-label)', fontSize: 'var(--fs-label)', fontWeight: 'var(--label-weight)', textTransform: 'var(--label-transform)', letterSpacing: 'var(--label-tracking)', color: 'var(--text-2)' };
 const I18N = {
@@ -55,7 +55,7 @@ function SiteFooter({ m, house }) {
         <div key={h} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><strong style={{ fontSize: 16 }}>{h}</strong>{ls.map(l => <a key={l} style={{ color: 'inherit', opacity: .85, fontSize: 16, textDecoration: 'none', padding: '4px 0' }}>{l}</a>)}</div>)}
     </Container>
     <Container m={m} style={{ marginTop: 48, paddingTop: 20, borderTop: '1px solid color-mix(in srgb, currentColor 22%, transparent)', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 16, opacity: .8 }}>
-      <span>© 2026 {house.owner}</span><span>Website door Vakantiehuisplatform (werknaam)</span>
+      <span>© 2026 {house.owner}</span><span>Website door Huusta</span>
     </Container>
   </footer></>;
 }

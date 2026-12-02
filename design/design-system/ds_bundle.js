@@ -1,8 +1,8 @@
-/* @ds-bundle: {"format":4,"namespace":"VakantiehuisplatformDesignSystem_2f09bb","components":[{"name":"Button","sourcePath":"components/actions/Button.jsx"},{"name":"Icon","sourcePath":"components/actions/Icon.jsx"},{"name":"NearbyPlace","sourcePath":"components/area/NearbyPlace.jsx"},{"name":"WeatherCard","sourcePath":"components/area/WeatherCard.jsx"},{"name":"WebcamCard","sourcePath":"components/area/WebcamCard.jsx"},{"name":"CalendarDay","sourcePath":"components/booking/CalendarDay.jsx"},{"name":"CalendarMonth","sourcePath":"components/booking/CalendarMonth.jsx"},{"name":"PriceBlock","sourcePath":"components/booking/PriceBlock.jsx"},{"name":"SearchBar","sourcePath":"components/booking/SearchBar.jsx"},{"name":"Stepper","sourcePath":"components/booking/Stepper.jsx"},{"name":"StickyBookBar","sourcePath":"components/booking/StickyBookBar.jsx"},{"name":"CookieBanner","sourcePath":"components/forms/CookieBanner.jsx"},{"name":"ErrorMessage","sourcePath":"components/forms/ErrorMessage.jsx"},{"name":"FormField","sourcePath":"components/forms/FormField.jsx"},{"name":"NewsletterBlock","sourcePath":"components/forms/NewsletterBlock.jsx"},{"name":"FeaturePill","sourcePath":"components/house/FeaturePill.jsx"},{"name":"Photo","sourcePath":"components/house/Photo.jsx"},{"name":"ReviewCard","sourcePath":"components/reviews/ReviewCard.jsx"},{"name":"ReviewScoreBadge","sourcePath":"components/reviews/ReviewScoreBadge.jsx"}],"sourceHashes":{"components/actions/Button.jsx":"fb72964cb4d8","components/actions/Icon.jsx":"2359fc5f3fed","components/area/NearbyPlace.jsx":"a817be874bdc","components/area/WeatherCard.jsx":"69962b3c2a39","components/area/WebcamCard.jsx":"a7c20168e2bd","components/booking/CalendarDay.jsx":"314246605827","components/booking/CalendarMonth.jsx":"b22a6824e7c6","components/booking/PriceBlock.jsx":"9aab72199436","components/booking/SearchBar.jsx":"9eb6571d8b84","components/booking/Stepper.jsx":"abddc225d520","components/booking/StickyBookBar.jsx":"4cb0088d37f4","components/forms/CookieBanner.jsx":"3040647299ce","components/forms/ErrorMessage.jsx":"523399817e5e","components/forms/FormField.jsx":"23715c33ca13","components/forms/NewsletterBlock.jsx":"4d4fcd69680e","components/house/FeaturePill.jsx":"ad5299b009e3","components/house/Photo.jsx":"aba8e7a47c2f","components/reviews/ReviewCard.jsx":"473f2b662d7a","components/reviews/ReviewScoreBadge.jsx":"11f054bcf4a2","ui_kits/gastenwebsite/App.jsx":"d0a6a9a8b2d6","ui_kits/gastenwebsite/Booking.jsx":"a3b2143fc635","ui_kits/gastenwebsite/Chrome.jsx":"7f88286719e8","ui_kits/gastenwebsite/Guest.jsx":"0be26f1c224d","ui_kits/gastenwebsite/Home.jsx":"060a357b309d","ui_kits/gastenwebsite/Omgeving.jsx":"6ea42fd73744","ui_kits/gastenwebsite/data.js":"51694dcc2a13"},"inlinedExternals":[],"unexposedExports":[]} */
+/* @ds-bundle: {"format":4,"namespace":"HuustaDesignSystem_2f09bb","components":[{"name":"Button","sourcePath":"components/actions/Button.jsx"},{"name":"Icon","sourcePath":"components/actions/Icon.jsx"},{"name":"NearbyPlace","sourcePath":"components/area/NearbyPlace.jsx"},{"name":"WeatherCard","sourcePath":"components/area/WeatherCard.jsx"},{"name":"WebcamCard","sourcePath":"components/area/WebcamCard.jsx"},{"name":"CalendarDay","sourcePath":"components/booking/CalendarDay.jsx"},{"name":"CalendarMonth","sourcePath":"components/booking/CalendarMonth.jsx"},{"name":"PriceBlock","sourcePath":"components/booking/PriceBlock.jsx"},{"name":"SearchBar","sourcePath":"components/booking/SearchBar.jsx"},{"name":"Stepper","sourcePath":"components/booking/Stepper.jsx"},{"name":"StickyBookBar","sourcePath":"components/booking/StickyBookBar.jsx"},{"name":"CookieBanner","sourcePath":"components/forms/CookieBanner.jsx"},{"name":"ErrorMessage","sourcePath":"components/forms/ErrorMessage.jsx"},{"name":"FormField","sourcePath":"components/forms/FormField.jsx"},{"name":"NewsletterBlock","sourcePath":"components/forms/NewsletterBlock.jsx"},{"name":"FeaturePill","sourcePath":"components/house/FeaturePill.jsx"},{"name":"Photo","sourcePath":"components/house/Photo.jsx"},{"name":"ReviewCard","sourcePath":"components/reviews/ReviewCard.jsx"},{"name":"ReviewScoreBadge","sourcePath":"components/reviews/ReviewScoreBadge.jsx"}],"sourceHashes":{"components/actions/Button.jsx":"fb72964cb4d8","components/actions/Icon.jsx":"2359fc5f3fed","components/area/NearbyPlace.jsx":"a817be874bdc","components/area/WeatherCard.jsx":"69962b3c2a39","components/area/WebcamCard.jsx":"a7c20168e2bd","components/booking/CalendarDay.jsx":"314246605827","components/booking/CalendarMonth.jsx":"b22a6824e7c6","components/booking/PriceBlock.jsx":"9aab72199436","components/booking/SearchBar.jsx":"9eb6571d8b84","components/booking/Stepper.jsx":"abddc225d520","components/booking/StickyBookBar.jsx":"4cb0088d37f4","components/forms/CookieBanner.jsx":"3040647299ce","components/forms/ErrorMessage.jsx":"523399817e5e","components/forms/FormField.jsx":"23715c33ca13","components/forms/NewsletterBlock.jsx":"4d4fcd69680e","components/house/FeaturePill.jsx":"ad5299b009e3","components/house/Photo.jsx":"aba8e7a47c2f","components/reviews/ReviewCard.jsx":"473f2b662d7a","components/reviews/ReviewScoreBadge.jsx":"11f054bcf4a2","ui_kits/gastenwebsite/App.jsx":"d0a6a9a8b2d6","ui_kits/gastenwebsite/Booking.jsx":"a3b2143fc635","ui_kits/gastenwebsite/Chrome.jsx":"7f88286719e8","ui_kits/gastenwebsite/Guest.jsx":"0be26f1c224d","ui_kits/gastenwebsite/Home.jsx":"060a357b309d","ui_kits/gastenwebsite/Omgeving.jsx":"6ea42fd73744","ui_kits/gastenwebsite/data.js":"51694dcc2a13"},"inlinedExternals":[],"unexposedExports":[]} */
 
 (() => {
 
-const __ds_ns = (window.VakantiehuisplatformDesignSystem_2f09bb = window.VakantiehuisplatformDesignSystem_2f09bb || {});
+const __ds_ns = (window.HuustaDesignSystem_2f09bb = window.HuustaDesignSystem_2f09bb || {});
 
 const __ds_scope = {};
 
@@ -2040,7 +2040,7 @@ try { (() => {
 // ui_kits/gastenwebsite/Booking.jsx
 try { (() => {
 (() => {
-  const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+  const NS = window.HuustaDesignSystem_2f09bb;
   const {
     Button,
     Icon,
@@ -2558,7 +2558,7 @@ try { (() => {
 // ui_kits/gastenwebsite/Chrome.jsx
 try { (() => {
 (() => {
-  const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+  const NS = window.HuustaDesignSystem_2f09bb;
   const {
     Button,
     Icon
@@ -2865,7 +2865,7 @@ try { (() => {
         fontSize: 16,
         opacity: .8
       }
-    }, /*#__PURE__*/React.createElement("span", null, "\xA9 2026 ", house.owner), /*#__PURE__*/React.createElement("span", null, "Website door Vakantiehuisplatform (werknaam)"))));
+    }, /*#__PURE__*/React.createElement("span", null, "\xA9 2026 ", house.owner), /*#__PURE__*/React.createElement("span", null, "Website door Huusta"))));
   }
   Object.assign(window, {
     VHContainer: Container,
@@ -2882,7 +2882,7 @@ try { (() => {
 // ui_kits/gastenwebsite/Guest.jsx
 try { (() => {
 (() => {
-  const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+  const NS = window.HuustaDesignSystem_2f09bb;
   const {
     Button,
     Icon,
@@ -3389,7 +3389,7 @@ try { (() => {
 try { (() => {
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 (() => {
-  const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+  const NS = window.HuustaDesignSystem_2f09bb;
   const {
     Button,
     Icon,
@@ -3925,7 +3925,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 try { (() => {
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 (() => {
-  const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+  const NS = window.HuustaDesignSystem_2f09bb;
   const {
     Button,
     Icon,

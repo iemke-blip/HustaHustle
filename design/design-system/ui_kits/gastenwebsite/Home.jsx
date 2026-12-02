@@ -1,5 +1,5 @@
 (() => {
-const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+const NS = window.HuustaDesignSystem_2f09bb;
 const { Button, Icon, Photo, FeaturePill, ReviewScoreBadge, ReviewCard, SearchBar, CalendarMonth, PriceBlock, NearbyPlace, WeatherCard, WebcamCard, NewsletterBlock, ErrorMessage, StickyBookBar } = NS;
 const { VHSection: Section, VHSectionHead: SectionHead, VHContainer: Container, VHHeader, VHFooter, vhLabel, vhT: t } = window;
 

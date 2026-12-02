@@ -1,6 +1,6 @@
-# Vakantiehuisplatform — Design System
+# Huusta — Design System
 
-Design system for **guest websites of holiday homes** (tweede-huis verhuur), sold by a platform with the working name *Vakantiehuisplatform* (brand name still open — shortlist: Second Key, Source, Well, Home, Shore, Blue). Owners pick one of **7 templates** (5 from the brief + Spinnaker + Longboard); every template uses the same blocks and screens, only the style differs, so an owner can switch template without re-entering content.
+Design system for **guest websites of holiday homes** (tweede-huis verhuur), sold by the platform **Huusta** (huusta.com; formerly the working name *Vakantiehuisplatform*). Owners pick one of **7 templates** (5 from the brief + Spinnaker + Longboard); every template uses the same blocks and screens, only the style differs, so an owner can switch template without re-entering content.
 
 The choices are based on measured research (1 Dec 2026) of the best holiday-home sites: winners win on **trust and direct booking**, not decoration. Dutch owner sites score 39/100 on average and 31 of 34 show no review score.
 
@@ -71,7 +71,7 @@ Set `data-template` on `<html>` or a wrapper: `alpenlicht` (default = `:root`) �
 - Common: calendar, users, search, map-pin, footprints, car, cable-car, croissant, sun, cloud-snow, snowflake, mountain-snow, wifi, key-round, bed-double, bath, flame, badge-check, lock, check.
 
 ## Brand mark
-**No logo was provided.** The platform name is rendered in plain type (Sora 600) only in the footer credit "Website door Vakantiehuisplatform (werknaam)". On guest sites the **house name** in the template's display font is the mark.
+**Logo:** Huusta logo in `assets/` (`logo-horizontal.svg`, `logo-mark.svg`; all variants in the project folder `huusta-logo/`). On guest sites the platform appears only in the footer credit "Website door Huusta". On guest sites the **house name** in the template's display font is the mark.
 
 ---
 

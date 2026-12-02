@@ -1,5 +1,5 @@
 (() => {
-const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+const NS = window.HuustaDesignSystem_2f09bb;
 const { Button, Icon, Stepper, CalendarMonth, PriceBlock, FormField, ErrorMessage } = NS;
 const { VHContainer: Container, vhLabel } = window;
 const eur = n => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);

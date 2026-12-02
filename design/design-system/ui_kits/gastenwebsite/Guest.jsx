@@ -1,5 +1,5 @@
 (() => {
-const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+const NS = window.HuustaDesignSystem_2f09bb;
 const { Button, Icon, Photo, FormField, ErrorMessage, PriceBlock } = NS;
 const { VHContainer: Container, vhLabel } = window;
 
