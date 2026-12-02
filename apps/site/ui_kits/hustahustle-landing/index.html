@@ -462,7 +462,9 @@ footer .tagline{color:var(--hh-on-lagoon)}
 <label for="tel">Telefoon <small>(niet verplicht, als je liever gebeld wordt)</small><input id="tel" name="tel" type="tel" autocomplete="tel"></label>
 <label class="check" for="toestemming"><input id="toestemming" type="checkbox" required><span>Ik ben eigenaar of heb toestemming, en jullie mogen mijn foto's en teksten gebruiken voor een voorbeeld dat alleen ik kan zien.<span class="err" id="toestemming-err" hidden><br>Zonder deze toestemming kunnen we geen voorbeeld maken.</span></span></label>
 <button class="btn btn-primary" type="submit">Vraag mijn gratis voorbeeld aan</button>
-<p class="thanks" id="thanks" hidden>Dit formulier verstuurt nog niets. In de live versie krijg je hier en per mail een bevestiging.</p>
+<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="website">Website<input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+<p class="thanks" id="thanks" role="status" hidden>Dank je wel! We hebben je aanvraag ontvangen en nemen zo snel mogelijk contact met je op.</p>
+<p class="err" id="send-err" role="alert" hidden></p>
 </form>
 </div></section>
 
@@ -513,7 +515,18 @@ e.preventDefault();var ok=true;
 [['naam',function(v){return v.trim().length>1}],['email',function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}],['link',function(v){v=v.trim();return v===''||/^https?:\/\/\S+\.\S+/.test(v)}]].forEach(function(p){
 var el=$(p[0]),good=p[1](el.value);el.setAttribute('aria-invalid',good?'false':'true');$(p[0]+'-err').hidden=good;if(!good&&ok){el.focus();}ok=ok&&good;});
 var t=$('toestemming').checked;$('toestemming-err').hidden=t;if(!t&&ok){$('toestemming').focus();}ok=ok&&t;
-$('thanks').hidden=!ok;});
+$('thanks').hidden=true;if(!ok)return;
+var btn=f.querySelector('button[type=submit]'),err=$('send-err');err.hidden=true;btn.disabled=true;var bt=btn.textContent;btn.textContent='Even geduld…';
+var q=new URLSearchParams(location.search),utm={};['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){if(q.get(k))utm[k]=q.get(k)});
+var body={p_name:$('naam').value.trim(),p_email:$('email').value.trim(),p_place:$('land').value,p_listing_url:$('link').value.trim()||null,p_phone:$('tel').value.trim()||null,
+p_message:'Aantal huizen: '+$('huizen').value+'. Toestemming voor voorbeeld met eigen foto\'s en teksten: ja.',p_utm:utm,p_website:$('website').value};
+var msg={email:'Dit e-mailadres lijkt niet te kloppen. Kijk het nog even na.',naam:'Vul je naam in.',te_vaak:'We hebben vandaag al een aanvraag van dit e-mailadres. We nemen contact met je op.'};
+fetch('https://vnkqiorzrawvhysrbkmj.supabase.co/rest/v1/rpc/website_aanvraag',{method:'POST',headers:{'apikey':'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0','Content-Type':'application/json'},body:JSON.stringify(body)})
+.then(function(r){return r.json()}).then(function(d){
+if(d&&d.ok){f.querySelectorAll('input,select,button').forEach(function(el){el.disabled=true});btn.textContent='Verstuurd';$('thanks').hidden=false;$('thanks').focus&&$('thanks').scrollIntoView({block:'nearest'});if(window.plausible)window.plausible('aanvraag');}
+else{throw new Error((d&&d.error)||'x')}})
+.catch(function(e){err.textContent=msg[e.message]||'Versturen lukte niet. Probeer het zo nog eens, of mail ons op hallo@huusta.com.';err.hidden=false;btn.disabled=false;btn.textContent=bt;});
+});
 })();
 </script>
 </body></html>
