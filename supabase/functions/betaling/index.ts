@@ -101,6 +101,8 @@ async function accepteer(req: Request, body: { token?: string; naam?: string }) 
     webhookUrl: FN_URL,
     metadata: { agreement_id: a.id, owner_id: owner.id, customer_id: customerId },
   });
+  // Eerdere, afgebroken pogingen voor deze offerte opruimen (nog geen nummer, nooit betaald).
+  await s.from("invoices").delete().eq("agreement_id", a.id).eq("kind", "eerste").eq("status", "open").is("number", null);
   // Factuur alvast aanmaken als 'open'; de webhook zet hem op betaald.
   const today = new Date();
   await s.from("invoices").insert({
