@@ -107,3 +107,13 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .photoempty { display: flex; align-items: center; justify-content: center; }
 .photoslot input[type=file] { font-size: 13px; }
 .badge.s-nieuw { background: var(--hh-sun); color: var(--hh-lagoon); }
+
+/* Agents-dashboard */
+.agentgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.agentcard p { margin: 8px 0 12px; }
+.a-actief, .r-ok { background: #e3f1e0; color: #2f6b25; }
+.a-op_aanvraag { background: var(--hh-sea-soft); color: var(--hh-sea-deep); }
+.a-in_aanbouw, .a-gepauzeerd { background: var(--hh-sand-2); color: var(--hh-ink-2); }
+.r-waarschuwing { background: #fdecd3; color: #8a4b05; }
+.r-fout { background: #fbe4dc; color: #9b3412; }
+.r-bezig { background: var(--hh-sea-soft); color: var(--hh-sea-deep); }
