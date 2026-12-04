@@ -8,6 +8,7 @@ import LeadDetail from './pages/LeadDetail.jsx'
 import Tasks from './pages/Tasks.jsx'
 import Search from './pages/Search.jsx'
 import Agencies from './pages/Agencies.jsx'
+import Agents from './pages/Agents.jsx'
 
 export default function App() {
   const [session, setSession] = useState(undefined)
@@ -56,6 +57,7 @@ export default function App() {
           <NavLink to="/nieuw">Lead toevoegen</NavLink>
           <NavLink to="/taken">Taken</NavLink>
           <NavLink to="/verhuurpartijen">Verhuurpartijen</NavLink>
+          <NavLink to="/agents">Agents</NavLink>
         </nav>
         <span className="who">
           {profile.full_name} · {profile.role}
@@ -70,6 +72,7 @@ export default function App() {
           <Route path="/taken" element={<Tasks profile={profile} />} />
           <Route path="/zoeken" element={<Search profile={profile} />} />
           <Route path="/verhuurpartijen" element={<Agencies profile={profile} />} />
+          <Route path="/agents" element={<Agents profile={profile} />} />
         </Routes>
       </main>
     </div>
