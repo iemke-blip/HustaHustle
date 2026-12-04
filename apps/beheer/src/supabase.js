@@ -32,3 +32,14 @@ export async function ai(tool, houseId, input) {
 
 export const photoUrl = (houseId, p) =>
   supabase.storage.from('huisfotos').getPublicUrl(`${houseId}/img/${p.key}.jpg`).data.publicUrl + `?v=${p.v || ''}`
+
+// Channex-koppeling (Airbnb, Booking.com): koppel, sync, kanalen, status.
+export async function channex(actie, houseId) {
+  const { data, error } = await supabase.functions.invoke('channex', { body: { actie, house_id: houseId } })
+  if (error) {
+    let msg = 'De koppeling met Airbnb en Booking.com gaf een fout.'
+    try { msg = (await error.context.json()).error || msg } catch { /* standaardtekst */ }
+    throw new Error(msg)
+  }
+  return data
+}
