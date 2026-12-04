@@ -1,0 +1,19 @@
+<!-- @dsCard group="Components" viewport="700x1180" name="Booking" subtitle="Zoekbalk, kalender, prijsblok, stappenbalk, mobiele boekbalk" -->
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{margin:0;background:#fff}.t{padding:16px 20px;display:flex;flex-direction:column;gap:12px}.tag{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}.r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}</style></head><body><div id="root"></div>
+<script type="text/babel">const NS=window.HuustaDesignSystem_2f09bb;const T=({t,label,children,style})=><div data-template={t} className="t" style={style}><span className="tag">{label||t}</span>{children}</div>;
+
+const {SearchBar,CalendarMonth,CalendarDay,PriceBlock,Stepper,StickyBookBar}=NS;
+function App(){return <div>
+<T t="alpenlicht" label="SearchBar · bar"><SearchBar/></T>
+<T t="hutte" label="SearchBar · stacked + meerdere eenheden (Hütte)"><div style={{maxWidth:390}}><SearchBar layout="stacked" units={['Appartement Gipfel','Appartement Wiese','Appartement Bach']}/></div></T>
+<T t="zomerdal" label="CalendarMonth + PriceBlock (Zomerdal)"><div className="g2"><CalendarMonth month="Februari 2026" booked={[2,3,4,5,6,7,8]} past={1} range={[14,21]} today={1}/><PriceBlock/></div></T>
+<T t="raster" label="CalendarDay states · Stepper (Raster)"><div className="r">{['free','selected','range','booked','past'].map((s,i)=><div key={s} style={{width:52,display:'flex',flexDirection:'column',gap:4,alignItems:'center'}}><CalendarDay day={12+i} state={s}/><span className="tag" style={{fontSize:10}}>{s}</span></div>)}</div><Stepper current={2}/><div style={{maxWidth:360}}><Stepper current={1} compact/></div></T>
+<T t="boutique" label="PriceBlock summary · StickyBookBar (Boutique)"><div className="g2"><PriceBlock cta={null} trust={null} lines={[{label:'7 nachten × € 420',amount:2940},{label:'Schoonmaak',amount:180},{label:'Toeristenbelasting',amount:70}]}/><div style={{border:'1px solid var(--border)',maxWidth:390}}><StickyBookBar position="static" from={420} score={9.6} count={41}/></div></div></T>
+</div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>

@@ -1,0 +1,17 @@
+<!-- @dsCard group="Components" viewport="700x780" name="Area" subtitle="Plek in de buurt, weerkaart, webcamkaart + lege staten" -->
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{margin:0;background:#fff}.t{padding:16px 20px;display:flex;flex-direction:column;gap:12px}.tag{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}.r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}</style></head><body><div id="root"></div>
+<script type="text/babel">const NS=window.HuustaDesignSystem_2f09bb;const T=({t,label,children,style})=><div data-template={t} className="t" style={style}><span className="tag">{label||t}</span>{children}</div>;
+
+const {NearbyPlace,WeatherCard,WebcamCard}=NS;
+function App(){return <div>
+<T t="alpenlicht" label="NearbyPlace"><div><NearbyPlace icon="cable-car" name="Gondel Almkogel" category="Skilift" distance="600 m" time="8 min"/><NearbyPlace icon="croissant" name="Bakkerei Huber" category="Bakker" distance="350 m" time="5 min" tip="Open vanaf 6:30"/><NearbyPlace icon="waves" name="Badesee Almen" category="Zwemmeer" distance="4,2 km" time="7 min" mode="car" style={{borderBottom:0}}/></div></T>
+<T t="hutte" label="WeatherCard · WebcamCard (Hütte)"><div className="g2"><WeatherCard/><WebcamCard/></div></T>
+<T t="boutique" label="Lege staten (Boutique)"><div className="g2"><WeatherCard empty/><WebcamCard empty/></div></T>
+</div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>

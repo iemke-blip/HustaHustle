@@ -1,0 +1,18 @@
+<!-- @dsCard group="Components" viewport="700x1060" name="Forms & feedback" subtitle="Formuliervelden, foutmelding, nieuwsbrief, cookiemelding" -->
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>body{margin:0;background:#fff}.t{padding:16px 20px;display:flex;flex-direction:column;gap:12px}.tag{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}.r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}</style></head><body><div id="root"></div>
+<script type="text/babel">const NS=window.HuustaDesignSystem_2f09bb;const T=({t,label,children,style})=><div data-template={t} className="t" style={style}><span className="tag">{label||t}</span>{children}</div>;
+
+const {FormField,ErrorMessage,NewsletterBlock,CookieBanner,Button}=NS;
+function App(){return <div>
+<T t="alpenlicht" label="FormField · default / hint / select / error"><div className="g2"><FormField label="Voornaam" required defaultValue="Marieke"/><FormField label="E-mailadres" type="email" required hint="Hier sturen we je bevestiging naartoe."/><FormField label="Land" as="select" required options={['Nederland','België','Duitsland']}/><FormField label="Telefoon" required error="Vul een telefoonnummer in, bijv. +31 6 12345678"/></div></T>
+<T t="alpenlicht" label="ErrorMessage · error / warning / info / success"><div className="g2"><ErrorMessage title="Betaling niet gelukt">Er is niets afgeschreven. Probeer het opnieuw.</ErrorMessage><ErrorMessage variant="warning" title="Nog 1 week vrij">In februari is alleen 21–28 nog beschikbaar.</ErrorMessage><ErrorMessage variant="info" title="Februari is volgeboekt">Eerstvolgende vrije week: za 7 maart.</ErrorMessage><ErrorMessage variant="success" title="Boeking bevestigd">Je ontvangt binnen 5 minuten een e-mail.</ErrorMessage></div></T>
+<T t="zomerdal" label="NewsletterBlock · CookieBanner (Zomerdal)"><div className="g2"><NewsletterBlock/><CookieBanner/></div></T>
+<T t="hutte" label="Hütte"><div className="g2"><ErrorMessage title="Betaling niet gelukt">Er is niets afgeschreven.</ErrorMessage><FormField label="Telefoon" required error="Vul een telefoonnummer in"/></div></T>
+</div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>

@@ -1,0 +1,11 @@
+<!-- @dsCard group="Colors" viewport="700x450" name="Accent per eigenaar" subtitle="Standaard + 4 alternatieven per template, contrast live berekend (min 4,5:1)" -->
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><link rel="stylesheet" href="../styles.css"><style>body{margin:0;background:#fff;font-family:'Manrope',sans-serif}.m{font:500 12px/1.3 'IBM Plex Mono',monospace;color:#5a6863}</style></head><body><div id="a"></div><script>
+const T=[['alpenlicht','Alpenlicht'],['hutte','Hütte'],['raster','Raster'],['zomerdal','Zomerdal'],['boutique','Boutique'],['spinnaker','Spinnaker'],['longboard','Longboard']];
+const rgb=c=>c.match(/\d+(\.\d+)?/g).slice(0,3).map(Number);
+const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const probe=document.createElement('div');document.body.appendChild(probe);
+const get=(t,v)=>{probe.setAttribute('data-template',t);probe.style.color='var('+v+')';return getComputedStyle(probe).color};
+a.innerHTML=T.map(([t,l])=>{const on=rgb(get(t,'--on-accent'));const vs=['--accent','--accent-alt-1','--accent-alt-2','--accent-alt-3','--accent-alt-4'];
+return '<div style="display:grid;grid-template-columns:110px repeat(5,1fr);gap:6px;padding:6px 12px;align-items:center"><span class="m" style="color:#222">'+l+'</span>'+vs.map((v,i)=>{const c=get(t,v);const r=cr(rgb(c),i?rgb(get(t,'--on-accent-alt')):on);const fg=i?get(t,'--on-accent-alt'):get(t,'--on-accent');return '<div style="background:'+c+';color:'+fg+';height:52px;border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;font:600 14px Manrope"><span>'+(i?'Alt '+i:'Standaard')+'</span><span class="m" style="color:inherit">'+r.toFixed(1)+':1 '+(r>=4.5?'✓':'✗')+'</span></div>'}).join('')+'</div>'}).join('');
+</script></body></html>

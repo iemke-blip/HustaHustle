@@ -1,0 +1,673 @@
+{
+  "plugins": [
+    "react",
+    "import"
+  ],
+  "rules": {
+    "react/forbid-elements": [
+      "warn",
+      {
+        "forbid": []
+      }
+    ],
+    "no-restricted-imports": [
+      "warn",
+      {
+        "patterns": [
+          {
+            "group": [
+              "components/actions/**",
+              "components/area/**",
+              "components/booking/**",
+              "components/forms/**",
+              "components/house/**",
+              "components/reviews/**",
+              "ui_kits/gastenwebsite/**"
+            ],
+            "message": "Import design-system components from 'index.js', not component internals."
+          }
+        ]
+      }
+    ],
+    "no-restricted-syntax": [
+      "warn",
+      {
+        "selector": "Literal[value=/#[0-9a-fA-F]{3,8}\\b/]",
+        "message": "Raw hex color — use a design-system color token via var()."
+      },
+      {
+        "selector": "Literal[value=/\\b\\d+px\\b/]",
+        "message": "Raw px value — use a design-system spacing token via var()."
+      },
+      {
+        "selector": "Literal[value=/font-family\\s*:\\s*(?!['\\\"]?(?:Sora|Manrope|Zilla Slab|Work Sans|Archivo|IBM Plex Mono|Outfit|Instrument Serif|Bodoni Moda|Hanken Grotesk|Barlow Condensed|Barlow|Shrikhand|Karla))/i]",
+        "message": "Font not provided by the design system. Available: Sora, Manrope, Zilla Slab, Work Sans, Archivo, IBM Plex Mono, Outfit, Instrument Serif, Bodoni Moda, Hanken Grotesk, Barlow Condensed, Barlow, Shrikhand, Karla."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute > JSXIdentifier[name!=/^(?:variant|size|icon|iconRight|full|disabled|href|type|onClick|children|style|key|ref|className|style|children)$/]",
+        "message": "<Button> doesn't accept that prop. Declared props: variant, size, icon, iconRight, full, disabled, href, type, onClick, children, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:primary|secondary|ghost|inverse)$/]",
+        "message": "<Button> variant must be one of 'primary' | 'secondary' | 'ghost' | 'inverse'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='size'] > Literal[value!=/^(?:sm|md|lg)$/]",
+        "message": "<Button> size must be one of 'sm' | 'md' | 'lg'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='type'] > Literal[value!=/^(?:button|submit|reset)$/]",
+        "message": "<Button> type must be one of 'button' | 'submit' | 'reset'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='CalendarDay'] > JSXAttribute > JSXIdentifier[name!=/^(?:day|state|today|onClick|style|key|ref|className|style|children)$/]",
+        "message": "<CalendarDay> doesn't accept that prop. Declared props: day, state, today, onClick, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='CalendarDay'] > JSXAttribute[name.name='state'] > Literal[value!=/^(?:free|selected|range|booked|past)$/]",
+        "message": "<CalendarDay> state must be one of 'free' | 'selected' | 'range' | 'booked' | 'past'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='CalendarMonth'] > JSXAttribute > JSXIdentifier[name!=/^(?:month|days|startOffset|booked|past|range|today|onSelect|onPrev|onNext|weekdays|style|key|ref|className|style|children)$/]",
+        "message": "<CalendarMonth> doesn't accept that prop. Declared props: month, days, startOffset, booked, past, range, today, onSelect, onPrev, onNext, weekdays, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='CookieBanner'] > JSXAttribute > JSXIdentifier[name!=/^(?:title|text|accept|reject|settings|onAccept|onReject|onSettings|style|key|ref|className|style|children)$/]",
+        "message": "<CookieBanner> doesn't accept that prop. Declared props: title, text, accept, reject, settings, onAccept, onReject, onSettings, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ErrorMessage'] > JSXAttribute > JSXIdentifier[name!=/^(?:variant|title|children|action|style|key|ref|className|style|children)$/]",
+        "message": "<ErrorMessage> doesn't accept that prop. Declared props: variant, title, children, action, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ErrorMessage'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:error|warning|info|success)$/]",
+        "message": "<ErrorMessage> variant must be one of 'error' | 'warning' | 'info' | 'success'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FeaturePill'] > JSXAttribute > JSXIdentifier[name!=/^(?:icon|children|style|key|ref|className|style|children)$/]",
+        "message": "<FeaturePill> doesn't accept that prop. Declared props: icon, children, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FormField'] > JSXAttribute > JSXIdentifier[name!=/^(?:label|hint|error|as|type|options|id|required|optionalLabel|placeholder|value|defaultValue|autoComplete|onChange|style|inputStyle|key|ref|className|style|children)$/]",
+        "message": "<FormField> doesn't accept that prop. Declared props: label, hint, error, as, type, options, id, required, optionalLabel, placeholder, value, defaultValue, autoComplete, onChange, style, inputStyle."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FormField'] > JSXAttribute[name.name='as'] > Literal[value!=/^(?:input|select|textarea)$/]",
+        "message": "<FormField> as must be one of 'input' | 'select' | 'textarea'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Icon'] > JSXAttribute > JSXIdentifier[name!=/^(?:name|size|label|style|key|ref|className|style|children)$/]",
+        "message": "<Icon> doesn't accept that prop. Declared props: name, size, label, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='NearbyPlace'] > JSXAttribute > JSXIdentifier[name!=/^(?:icon|name|category|distance|time|mode|tip|style|key|ref|className|style|children)$/]",
+        "message": "<NearbyPlace> doesn't accept that prop. Declared props: icon, name, category, distance, time, mode, tip, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='NearbyPlace'] > JSXAttribute[name.name='mode'] > Literal[value!=/^(?:walk|bike|car)$/]",
+        "message": "<NearbyPlace> mode must be one of 'walk' | 'bike' | 'car'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='NewsletterBlock'] > JSXAttribute > JSXIdentifier[name!=/^(?:title|text|placeholder|cta|privacy|success|onSubmit|style|key|ref|className|style|children)$/]",
+        "message": "<NewsletterBlock> doesn't accept that prop. Declared props: title, text, placeholder, cta, privacy, success, onSubmit, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Photo'] > JSXAttribute > JSXIdentifier[name!=/^(?:src|alt|ratio|label|radius|scrim|children|style|key|ref|className|style|children)$/]",
+        "message": "<Photo> doesn't accept that prop. Declared props: src, alt, ratio, label, radius, scrim, children, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='PriceBlock'] > JSXAttribute > JSXIdentifier[name!=/^(?:from|unit|note|lines|totalLabel|cta|onCta|trust|style|key|ref|className|style|children)$/]",
+        "message": "<PriceBlock> doesn't accept that prop. Declared props: from, unit, note, lines, totalLabel, cta, onCta, trust, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ReviewCard'] > JSXAttribute > JSXIdentifier[name!=/^(?:name|origin|date|score|scale|source|text|stay|style|key|ref|className|style|children)$/]",
+        "message": "<ReviewCard> doesn't accept that prop. Declared props: name, origin, date, score, scale, source, text, stay, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ReviewScoreBadge'] > JSXAttribute > JSXIdentifier[name!=/^(?:score|scale|count|source|label|variant|emptyLabel|style|key|ref|className|style|children)$/]",
+        "message": "<ReviewScoreBadge> doesn't accept that prop. Declared props: score, scale, count, source, label, variant, emptyLabel, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ReviewScoreBadge'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:solid|onPhoto|inline)$/]",
+        "message": "<ReviewScoreBadge> variant must be one of 'solid' | 'onPhoto' | 'inline'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='SearchBar'] > JSXAttribute > JSXIdentifier[name!=/^(?:layout|units|unit|checkIn|checkOut|guests|ctaLabel|onField|onSubmit|style|key|ref|className|style|children)$/]",
+        "message": "<SearchBar> doesn't accept that prop. Declared props: layout, units, unit, checkIn, checkOut, guests, ctaLabel, onField, onSubmit, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='SearchBar'] > JSXAttribute[name.name='layout'] > Literal[value!=/^(?:bar|stacked)$/]",
+        "message": "<SearchBar> layout must be one of 'bar' | 'stacked'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Stepper'] > JSXAttribute > JSXIdentifier[name!=/^(?:steps|current|compact|style|key|ref|className|style|children)$/]",
+        "message": "<Stepper> doesn't accept that prop. Declared props: steps, current, compact, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='StickyBookBar'] > JSXAttribute > JSXIdentifier[name!=/^(?:from|unit|score|count|cta|onCta|position|style|key|ref|className|style|children)$/]",
+        "message": "<StickyBookBar> doesn't accept that prop. Declared props: from, unit, score, count, cta, onCta, position, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='StickyBookBar'] > JSXAttribute[name.name='position'] > Literal[value!=/^(?:fixed|static|absolute|sticky)$/]",
+        "message": "<StickyBookBar> position must be one of 'fixed' | 'static' | 'absolute' | 'sticky'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WeatherCard'] > JSXAttribute > JSXIdentifier[name!=/^(?:location|days|snow|updated|empty|style|key|ref|className|style|children)$/]",
+        "message": "<WeatherCard> doesn't accept that prop. Declared props: location, days, snow, updated, empty, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WebcamCard'] > JSXAttribute > JSXIdentifier[name!=/^(?:src|title|updated|href|empty|style|key|ref|className|style|children)$/]",
+        "message": "<WebcamCard> doesn't accept that prop. Declared props: src, title, updated, href, empty, style."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/index.js"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
+  "x-omelette": {
+    "components": {
+      "Button": {
+        "replaces": []
+      },
+      "CalendarDay": {
+        "replaces": []
+      },
+      "CalendarMonth": {
+        "replaces": []
+      },
+      "CookieBanner": {
+        "replaces": []
+      },
+      "ErrorMessage": {
+        "replaces": []
+      },
+      "FeaturePill": {
+        "replaces": []
+      },
+      "FormField": {
+        "replaces": []
+      },
+      "Icon": {
+        "replaces": []
+      },
+      "NearbyPlace": {
+        "replaces": []
+      },
+      "NewsletterBlock": {
+        "replaces": []
+      },
+      "Photo": {
+        "replaces": []
+      },
+      "PriceBlock": {
+        "replaces": []
+      },
+      "ReviewCard": {
+        "replaces": []
+      },
+      "ReviewScoreBadge": {
+        "replaces": []
+      },
+      "SearchBar": {
+        "replaces": []
+      },
+      "Stepper": {
+        "replaces": []
+      },
+      "StickyBookBar": {
+        "replaces": []
+      },
+      "WeatherCard": {
+        "replaces": []
+      },
+      "WebcamCard": {
+        "replaces": []
+      }
+    },
+    "tokens": [
+      "--accent",
+      "--accent-2",
+      "--accent-alt-1",
+      "--accent-alt-2",
+      "--accent-alt-3",
+      "--accent-alt-4",
+      "--accent-soft",
+      "--accent-text",
+      "--alp-alt-1",
+      "--alp-alt-2",
+      "--alp-alt-3",
+      "--alp-alt-4",
+      "--alp-ink",
+      "--alp-ink-2",
+      "--alp-ink-3",
+      "--alp-line",
+      "--alp-mist",
+      "--alp-mist-2",
+      "--alp-pine",
+      "--alp-pine-soft",
+      "--alp-snow",
+      "--amber-100",
+      "--amber-600",
+      "--bookbar-h",
+      "--border",
+      "--border-card",
+      "--border-strong",
+      "--bou-alt-1",
+      "--bou-alt-2",
+      "--bou-alt-3",
+      "--bou-alt-4",
+      "--bou-bronze",
+      "--bou-bronze-soft",
+      "--bou-ink",
+      "--bou-ink-2",
+      "--bou-ink-3",
+      "--bou-line",
+      "--bou-linen",
+      "--bou-sand",
+      "--bou-sand-2",
+      "--bou-stone",
+      "--btn-tracking",
+      "--btn-transform",
+      "--btn-weight",
+      "--cal-booked",
+      "--cal-booked-text",
+      "--cal-free",
+      "--cal-range",
+      "--cal-selected",
+      "--container",
+      "--danger",
+      "--danger-soft",
+      "--deco-band",
+      "--deco-band-h",
+      "--display-style",
+      "--display-tracking",
+      "--display-weight",
+      "--dur-base",
+      "--dur-fast",
+      "--dur-slow",
+      "--ease-out",
+      "--focus-ring",
+      "--font-body",
+      "--font-display",
+      "--font-label",
+      "--fs-body",
+      "--fs-display",
+      "--fs-h1",
+      "--fs-h2",
+      "--fs-h3",
+      "--fs-h4",
+      "--fs-label",
+      "--fs-lead",
+      "--fs-small",
+      "--green-100",
+      "--green-600",
+      "--gutter",
+      "--gutter-mobile",
+      "--hero-scrim",
+      "--hut-alt-1",
+      "--hut-alt-2",
+      "--hut-alt-3",
+      "--hut-alt-4",
+      "--hut-amber",
+      "--hut-amber-deep",
+      "--hut-coal",
+      "--hut-coal-0",
+      "--hut-coal-2",
+      "--hut-coal-3",
+      "--hut-cream",
+      "--hut-cream-2",
+      "--hut-cream-3",
+      "--hut-line",
+      "--hut-paper",
+      "--hut-paper-2",
+      "--hut-paper-card",
+      "--hut-paper-ink",
+      "--hut-paper-ink-2",
+      "--hut-paper-ink-3",
+      "--hut-paper-line",
+      "--label-tracking",
+      "--label-transform",
+      "--label-weight",
+      "--lh-body",
+      "--lh-heading",
+      "--lh-tight",
+      "--lon-alt-1",
+      "--lon-alt-2",
+      "--lon-alt-3",
+      "--lon-alt-4",
+      "--lon-ink",
+      "--lon-ink-2",
+      "--lon-ink-3",
+      "--lon-line",
+      "--lon-mint",
+      "--lon-mint-soft",
+      "--lon-rose",
+      "--lon-rose-deep",
+      "--lon-rose-soft",
+      "--lon-sand",
+      "--lon-sand-2",
+      "--lon-shell",
+      "--on-accent",
+      "--on-accent-2",
+      "--on-accent-alt",
+      "--on-inverse",
+      "--photo-filter",
+      "--photo-placeholder",
+      "--radius-btn",
+      "--radius-lg",
+      "--radius-md",
+      "--radius-photo",
+      "--radius-pill",
+      "--radius-sm",
+      "--ras-alt-1",
+      "--ras-alt-2",
+      "--ras-alt-3",
+      "--ras-alt-4",
+      "--ras-black",
+      "--ras-blue",
+      "--ras-blue-soft",
+      "--ras-grey",
+      "--ras-ink-2",
+      "--ras-ink-3",
+      "--ras-line",
+      "--ras-white",
+      "--red-100",
+      "--red-600",
+      "--shadow-card",
+      "--shadow-pop",
+      "--space-1",
+      "--space-10",
+      "--space-2",
+      "--space-3",
+      "--space-4",
+      "--space-5",
+      "--space-6",
+      "--space-7",
+      "--space-8",
+      "--space-9",
+      "--spi-alt-1",
+      "--spi-alt-2",
+      "--spi-alt-3",
+      "--spi-alt-4",
+      "--spi-line",
+      "--spi-navy",
+      "--spi-navy-2",
+      "--spi-navy-3",
+      "--spi-red",
+      "--spi-red-soft",
+      "--spi-sail",
+      "--spi-sand",
+      "--spi-white",
+      "--spi-yellow",
+      "--success",
+      "--success-soft",
+      "--surface-alt",
+      "--surface-card",
+      "--surface-inverse",
+      "--surface-page",
+      "--surface-sunken",
+      "--tap-min",
+      "--text-1",
+      "--text-2",
+      "--text-3",
+      "--warning",
+      "--warning-soft",
+      "--zom-alt-1",
+      "--zom-alt-2",
+      "--zom-alt-3",
+      "--zom-alt-4",
+      "--zom-cream",
+      "--zom-cream-2",
+      "--zom-ink",
+      "--zom-ink-2",
+      "--zom-ink-3",
+      "--zom-line",
+      "--zom-olive",
+      "--zom-olive-soft",
+      "--zom-paper",
+      "--zom-sun",
+      "--zom-win-2",
+      "--zom-win-accent",
+      "--zom-win-ice",
+      "--zom-win-ink",
+      "--zom-win-ink-2",
+      "--zom-win-ink-3",
+      "--zom-win-line",
+      "--zom-win-page"
+    ],
+    "tokenKinds": {
+      "--alp-pine": "color",
+      "--alp-pine-soft": "color",
+      "--alp-mist": "color",
+      "--alp-mist-2": "color",
+      "--alp-snow": "color",
+      "--alp-ink": "color",
+      "--alp-ink-2": "color",
+      "--alp-ink-3": "color",
+      "--alp-line": "color",
+      "--alp-alt-1": "color",
+      "--alp-alt-2": "color",
+      "--alp-alt-3": "color",
+      "--alp-alt-4": "color",
+      "--hut-amber": "color",
+      "--hut-amber-deep": "color",
+      "--hut-coal": "color",
+      "--hut-coal-2": "color",
+      "--hut-coal-3": "color",
+      "--hut-coal-0": "color",
+      "--hut-cream": "color",
+      "--hut-cream-2": "color",
+      "--hut-cream-3": "color",
+      "--hut-line": "color",
+      "--hut-paper": "color",
+      "--hut-paper-2": "color",
+      "--hut-paper-card": "color",
+      "--hut-paper-ink": "color",
+      "--hut-paper-ink-2": "color",
+      "--hut-paper-ink-3": "color",
+      "--hut-paper-line": "color",
+      "--hut-alt-1": "color",
+      "--hut-alt-2": "color",
+      "--hut-alt-3": "color",
+      "--hut-alt-4": "color",
+      "--ras-blue": "color",
+      "--ras-blue-soft": "color",
+      "--ras-white": "color",
+      "--ras-grey": "color",
+      "--ras-black": "color",
+      "--ras-ink-2": "color",
+      "--ras-ink-3": "color",
+      "--ras-line": "color",
+      "--ras-alt-1": "color",
+      "--ras-alt-2": "color",
+      "--ras-alt-3": "color",
+      "--ras-alt-4": "color",
+      "--zom-olive": "color",
+      "--zom-olive-soft": "color",
+      "--zom-sun": "color",
+      "--zom-cream": "color",
+      "--zom-cream-2": "color",
+      "--zom-paper": "color",
+      "--zom-ink": "color",
+      "--zom-ink-2": "color",
+      "--zom-ink-3": "color",
+      "--zom-line": "color",
+      "--zom-win-page": "color",
+      "--zom-win-2": "color",
+      "--zom-win-ink": "color",
+      "--zom-win-ink-2": "color",
+      "--zom-win-ink-3": "color",
+      "--zom-win-line": "color",
+      "--zom-win-accent": "color",
+      "--zom-win-ice": "color",
+      "--zom-alt-1": "color",
+      "--zom-alt-2": "color",
+      "--zom-alt-3": "color",
+      "--zom-alt-4": "color",
+      "--bou-bronze": "color",
+      "--bou-bronze-soft": "color",
+      "--bou-sand": "color",
+      "--bou-sand-2": "color",
+      "--bou-linen": "color",
+      "--bou-stone": "color",
+      "--bou-ink": "color",
+      "--bou-ink-2": "color",
+      "--bou-ink-3": "color",
+      "--bou-line": "color",
+      "--bou-alt-1": "color",
+      "--bou-alt-2": "color",
+      "--bou-alt-3": "color",
+      "--bou-alt-4": "color",
+      "--spi-navy": "color",
+      "--spi-navy-2": "color",
+      "--spi-navy-3": "color",
+      "--spi-sail": "color",
+      "--spi-sand": "color",
+      "--spi-white": "color",
+      "--spi-red": "color",
+      "--spi-red-soft": "color",
+      "--spi-yellow": "color",
+      "--spi-line": "color",
+      "--spi-alt-1": "color",
+      "--spi-alt-2": "color",
+      "--spi-alt-3": "color",
+      "--spi-alt-4": "color",
+      "--lon-rose": "color",
+      "--lon-rose-deep": "color",
+      "--lon-rose-soft": "color",
+      "--lon-sand": "color",
+      "--lon-sand-2": "color",
+      "--lon-shell": "color",
+      "--lon-mint": "color",
+      "--lon-mint-soft": "color",
+      "--lon-ink": "color",
+      "--lon-ink-2": "color",
+      "--lon-ink-3": "color",
+      "--lon-line": "color",
+      "--lon-alt-1": "color",
+      "--lon-alt-2": "color",
+      "--lon-alt-3": "color",
+      "--lon-alt-4": "color",
+      "--green-600": "color",
+      "--green-100": "color",
+      "--amber-600": "color",
+      "--amber-100": "color",
+      "--red-600": "color",
+      "--red-100": "color",
+      "--fs-display": "font",
+      "--fs-h1": "font",
+      "--fs-h2": "font",
+      "--fs-h3": "spacing",
+      "--fs-h4": "spacing",
+      "--fs-lead": "spacing",
+      "--fs-body": "spacing",
+      "--fs-small": "spacing",
+      "--fs-label": "spacing",
+      "--lh-tight": "font",
+      "--lh-heading": "font",
+      "--lh-body": "font",
+      "--space-1": "spacing",
+      "--space-2": "spacing",
+      "--space-3": "spacing",
+      "--space-4": "spacing",
+      "--space-5": "spacing",
+      "--space-6": "spacing",
+      "--space-7": "spacing",
+      "--space-8": "spacing",
+      "--space-9": "spacing",
+      "--space-10": "spacing",
+      "--tap-min": "spacing",
+      "--container": "spacing",
+      "--gutter": "spacing",
+      "--gutter-mobile": "spacing",
+      "--bookbar-h": "spacing",
+      "--ease-out": "other",
+      "--dur-fast": "other",
+      "--dur-base": "other",
+      "--dur-slow": "other",
+      "--font-display": "font",
+      "--font-body": "font",
+      "--font-label": "font",
+      "--display-weight": "font",
+      "--display-tracking": "font",
+      "--display-style": "other",
+      "--label-transform": "other",
+      "--label-tracking": "font",
+      "--label-weight": "font",
+      "--btn-transform": "other",
+      "--btn-tracking": "font",
+      "--btn-weight": "font",
+      "--surface-page": "color",
+      "--surface-alt": "color",
+      "--surface-card": "color",
+      "--surface-sunken": "color",
+      "--surface-inverse": "color",
+      "--on-inverse": "color",
+      "--text-1": "font",
+      "--text-2": "font",
+      "--text-3": "font",
+      "--border": "color",
+      "--border-strong": "color",
+      "--accent": "color",
+      "--on-accent": "color",
+      "--accent-text": "font",
+      "--accent-soft": "color",
+      "--accent-2": "color",
+      "--on-accent-2": "color",
+      "--accent-alt-1": "color",
+      "--accent-alt-2": "color",
+      "--accent-alt-3": "color",
+      "--accent-alt-4": "color",
+      "--on-accent-alt": "color",
+      "--cal-free": "color",
+      "--cal-selected": "color",
+      "--cal-range": "color",
+      "--cal-booked": "color",
+      "--cal-booked-text": "font",
+      "--radius-sm": "radius",
+      "--radius-md": "radius",
+      "--radius-lg": "radius",
+      "--radius-pill": "radius",
+      "--radius-photo": "radius",
+      "--radius-btn": "radius",
+      "--shadow-card": "shadow",
+      "--shadow-pop": "shadow",
+      "--border-card": "other",
+      "--photo-filter": "other",
+      "--hero-scrim": "other",
+      "--photo-placeholder": "other",
+      "--focus-ring": "color",
+      "--deco-band": "other",
+      "--deco-band-h": "spacing",
+      "--success": "color",
+      "--success-soft": "color",
+      "--warning": "color",
+      "--warning-soft": "color",
+      "--danger": "color",
+      "--danger-soft": "color"
+    },
+    "fontFamilies": [
+      "Archivo",
+      "Barlow",
+      "Barlow Condensed",
+      "Bodoni Moda",
+      "Hanken Grotesk",
+      "IBM Plex Mono",
+      "Instrument Serif",
+      "Karla",
+      "Manrope",
+      "Outfit",
+      "Shrikhand",
+      "Sora",
+      "Work Sans",
+      "Zilla Slab"
+    ]
+  }
+}
