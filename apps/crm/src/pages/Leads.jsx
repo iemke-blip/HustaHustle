@@ -18,6 +18,7 @@ export default function Leads() {
     supabase
       .from('owners')
       .select('id, name, email, phone, status, interest, source, country, region, utm_campaign, listing_platform, listing_new, listing_first_seen, updated_at, houses(name, existing_site_url), assigned:profiles!owners_assigned_to_fkey(full_name)')
+      .eq('is_test', false)
       .order('updated_at', { ascending: false })
       .limit(1000)
       .then(({ data, error }) => {

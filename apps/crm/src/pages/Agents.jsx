@@ -60,8 +60,15 @@ export default function Agents({ profile }) {
   const [signals, setSignals] = useState([])
   const [error, setError] = useState('')
   const [reject, setReject] = useState(null) // { id, reden }
+  const [testdata, setTestdata] = useState([])
+  const [cleanMsg, setCleanMsg] = useState('')
+  const isAdmin = profile.role === 'beheerder'
 
   const load = useCallback(async () => {
+    if (isAdmin) {
+      const { data } = await supabase.from('owners').select('id, name, email, status, houses(name)').eq('is_test', true).order('created_at')
+      setTestdata(data || [])
+    }
     const [a, r, t, s] = await Promise.all([
       supabase.from('agents').select('*').order('sort'),
       supabase.from('agent_runs').select('*').order('started_at', { ascending: false }).limit(40),
@@ -79,9 +86,15 @@ export default function Agents({ profile }) {
     setRuns(r.data || [])
     setTasks(t.data || [])
     setSignals((s.data || []).filter((x) => x.soort !== 'wacht_lang'))
-  }, [])
+  }, [isAdmin])
 
   useEffect(() => { load() }, [load])
+
+  async function cleanup(ids) {
+    const { data, error } = await supabase.rpc('testdata_opruimen', { p_ids: ids })
+    setCleanMsg(error ? `Opruimen lukte niet: ${error.message}` : `Opgeruimd: ${data.eigenaren} testrecord(s) en ${data.interne_kliks} eigen klik(s).`)
+    load()
+  }
 
   async function decide(t, besluit, reden) {
     await supabase.from('tasks').update({ done_at: new Date().toISOString() }).eq('id', t.id)
@@ -122,7 +135,7 @@ export default function Agents({ profile }) {
                   <tr key={t.id}>
                     <td>
                       {t.soort && <span className="badge">{SOORT[t.soort] || t.soort}</span>}{' '}
-                      {t.link ? <a href={t.link} target="_blank" rel="noreferrer">{t.title}</a> : t.title}
+                      {t.link ? <a href={t.link.replace('/p/#', '/p/?intern#')} target="_blank" rel="noreferrer">{t.title}</a> : t.title}
                       {t.toelichting && <div className="small muted">{t.toelichting}</div>}
                     </td>
                     <td className="small">{agentName(t.agent_id)}</td>
@@ -217,6 +230,31 @@ export default function Agents({ profile }) {
           </div>
         )}
       </section>
+
+      {isAdmin && testdata.length > 0 && (
+        <section>
+          <h2>Testdata</h2>
+          <p className="small muted">Deze records zijn als test gemarkeerd. Ze tellen nergens mee en staan niet in de leadlijst. Verwijderen kan niet ongedaan worden gemaakt.</p>
+          <div className="tablewrap">
+            <table>
+              <tbody>
+                {testdata.map((o) => (
+                  <tr key={o.id}>
+                    <td>{o.houses?.[0]?.name || o.name || o.email || 'Test'}</td>
+                    <td className="small muted">{o.email || '–'}</td>
+                    <td className="small">{o.status}</td>
+                    <td style={{ width: 120 }}><button className="link" onClick={() => cleanup([o.id])}>Verwijderen</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="row" style={{ marginTop: 12 }}>
+            <button className="danger" onClick={() => cleanup(null)}>Alle testdata verwijderen ({testdata.length})</button>
+          </div>
+        </section>
+      )}
+      {cleanMsg && <p className="notice">{cleanMsg}</p>}
 
       <section>
         <h2>Logboek</h2>

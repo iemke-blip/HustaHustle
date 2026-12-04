@@ -1,10 +1,17 @@
 // Voorbeeldsite per eigenaar: haalt via de previewlink (#token) de huisgegevens op uit
 // Supabase en toont ze in de gedeelde gastenwebsite-template (/voorbeeld/template/).
-// Elk bezoek wordt door preview_get gelogd in de tijdlijn van de lead.
+// Elk bezoek wordt door preview_get gelogd in de tijdlijn van de lead (behalve met ?intern).
 // Live klantsites (<naam>.huusta.com, live.html zet VH_MODE = 'live') gebruiken dezelfde renderer,
 // maar halen de inhoud op via site_get(<naam>) en tonen geen voorbeeldteksten.
 (function () {
   var LIVE = window.VH_MODE === 'live';
+  // Eigen controle (Iemke, agents): ?intern in de link, daarna onthoudt deze browser het.
+  // Dan telt een bezoek niet als "bekeken" door de lead.
+  var INTERN = false;
+  try {
+    if (/[?&]intern\b/.test(location.search)) localStorage.setItem('huusta_intern', '1');
+    INTERN = localStorage.getItem('huusta_intern') === '1';
+  } catch (e) { INTERN = /[?&]intern\b/.test(location.search); }
   var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
   var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
   var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
@@ -154,7 +161,7 @@
     if (!/^[0-9a-f]{24}$/.test(token)) { message('Geen geldige link', 'Controleer of je de hele link uit de mail of brief hebt gebruikt.'); return null; }
     var res = await fetch(SUPA + '/rest/v1/rpc/preview_get', {
       method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_token: token, p_version: 'nieuw' }),
+      body: JSON.stringify({ p_token: token, p_version: INTERN ? 'intern' : 'nieuw' }),
     });
     var h = res.ok ? await res.json() : null;
     if (!h) message('Deze link is verlopen', 'Voorbeeldsites blijven 30 dagen staan. Wil je hem nog eens zien? Laat het ons weten via huusta.com.');
