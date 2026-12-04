@@ -53,7 +53,7 @@ export default function HouseSite({ house, ownerId, profile, onChange }) {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
   const loadPreviews = async () => {
-    const { data } = await supabase.from('previews').select('id, token, expires_at, created_at, preview_views(viewed_at)').eq('house_id', house.id).order('created_at', { ascending: false })
+    const { data } = await supabase.from('previews').select('id, token, expires_at, created_at, preview_views(viewed_at, intern)').eq('house_id', house.id).order('created_at', { ascending: false })
     setPreviews(data || [])
   }
   useEffect(() => { loadPreviews() }, [house.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -120,16 +120,17 @@ export default function HouseSite({ house, ownerId, profile, onChange }) {
       <div className="stack" style={{ gap: 8, marginBottom: 16 }}>
         {active.length === 0 ? <p className="muted small">Nog geen geldige previewlink.</p> : active.map((p) => {
           const url = `${PREVIEW_BASE}#${p.token}`
+          const views = p.preview_views.filter((v) => !v.intern)
           return (
             <div key={p.id} className="small">
-              <a href={url} target="_blank" rel="noreferrer">{url}</a>
+              <a href={`${PREVIEW_BASE}?intern#${p.token}`} target="_blank" rel="noreferrer" title="Jouw eigen klik telt niet mee">{url}</a>
               <button type="button" className="link" onClick={() => navigator.clipboard?.writeText(url)}>Kopieer</button>
-              <div className="muted">Geldig tot {fmtDate(p.expires_at)} · {p.preview_views.length}× bekeken{p.preview_views.length > 0 && `, laatst ${fmtDate(p.preview_views.map((v) => v.viewed_at).sort().pop())}`}</div>
+              <div className="muted">Geldig tot {fmtDate(p.expires_at)} · {views.length}× bekeken door de lead{views.length > 0 && `, laatst ${fmtDate(views.map((v) => v.viewed_at).sort().pop())}`}</div>
             </div>
           )
         })}
         <div><button type="button" onClick={makePreview} disabled={busy}>{active.length ? 'Nieuwe previewlink' : 'Maak previewlink'}</button></div>
-        <p className="muted small">Elke keer dat iemand de link opent, komt dat in de tijdlijn. Let op: jouw eigen klik telt ook mee.</p>
+        <p className="muted small">Elke keer dat de lead de link opent, komt dat in de tijdlijn. Jouw eigen klik hier telt niet mee; kopieer de link voor in een mail.</p>
       </div>
 
       <form onSubmit={save} className="stack" style={{ gap: 12 }}>
