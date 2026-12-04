@@ -122,12 +122,12 @@ grant execute on function agent_signalen() to authenticated;
 update tasks t set done_at = now()
   from owners o where o.id = t.owner_id and o.is_test and t.done_at is null and t.agent_id is not null;
 
--- Keuzes Iemke 4 dec: Marktplaats-scan dagelijks 11:00; Marketing Manager erbij
+-- Keuzes Iemke 4 dec: Marktplaats-scan dagelijks 11:00; Marketing Manager dagelijks 09:17
 update agents set ritme = 'Dagelijks 11:00 (Mac moet aan staan)', run_tijd = '11:00', status = 'actief', updated_at = now()
  where id = 'marktplaats-scan' and run_tijd is null;
 insert into agents (id, naam, rol, ritme, run_tijd, status, thread_naam, playbook, rapport_map, sort) values
   ('marketing', 'Marketing Manager',
    'Volgt leads per bron en campagne, plant social posts (concept), stelt meer of minder advertentiebudget voor en maakt het maandrapport.',
-   'Wekelijks (voorstel: maandag 09:00)', null, 'in_aanbouw', 'Werk de marketing voor Huusta uit',
+   'Dagelijks 09:17', '09:17', 'actief', 'Werk de marketing voor Huusta uit',
    '/mnt/project-files/marketing-agent/playbook.md', '/mnt/project-files/marketing-agent/rapporten/', 25)
 on conflict (id) do nothing;
