@@ -58,7 +58,6 @@ h1{font-size:clamp(1.8rem,7.5vw,2.4rem);font-weight:800}
     <nav class="tabs" aria-label="Weergave"><a id="tab-site" href="/p/">Website</a><a href="#" class="on" aria-current="page">Vergelijk</a></nav>
   </div>
 
-  <span class="ex">Voorbeeld met verzonnen gegevens</span>
   <span class="kicker">Vergelijking voor</span>
   <h1 id="naam"></h1>
   <p class="help">We hebben jullie huidige website en het voorbeeld dat we voor jullie maakten met dezelfde meetlat beoordeeld. Niet om te oordelen, wel om te laten zien waar de kansen liggen.</p>
@@ -108,7 +107,7 @@ fetch(SUPA+'/rest/v1/rpc/preview_get',{method:'POST',headers:{apikey:KEY,'Conten
  var tn=document.getElementById('totNu'),tv=document.getElementById('totVb');if(tn)tn.textContent=nu;if(tv)tv.textContent=vb;
  document.getElementById('rows').innerHTML=D.rows.map(function(r){
   return '<div class="row"><div class="row-h"><b>'+esc(r[0])+'</b><span>'+(+r[2])+' → <em>'+(+r[3])+'</em></span></div>'+
-  '<div class="bar" role="img" aria-label="Nu '+(+r[2])+', voorbeeld '+(+r[3])+'"><i class="n" style="width:'+(+r[3])+'%"></i><i class="o" style="width:'+(+r[2])+'%"></i></div>'+
+  '<div class="bar" role="img" aria-label="Nu '+(+r[2])+', voorbeeld '+(+r[3])+'">'+((+r[3])>=(+r[2])?'<i class="n" style="width:'+(+r[3])+'%"></i><i class="o" style="width:'+(+r[2])+'%"></i>':'<i class="o" style="width:'+(+r[2])+'%"></i><i class="n" style="width:'+(+r[3])+'%"></i>')+'</div>'+
   '<p>'+esc(r[1])+(r[4]?'. '+esc(r[4]):'.')+'</p></div>'}).join('');
  document.getElementById('kansen').innerHTML=(D.kansen||[]).map(function(k){return '<li><div><b>'+esc(k[0])+'</b><br><span>'+esc(k[1])+'</span></div></li>'}).join('');
  var g=document.getElementById('gemeten');if(g&&D.gemeten){var d=new Date(D.gemeten);g.textContent=d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}
