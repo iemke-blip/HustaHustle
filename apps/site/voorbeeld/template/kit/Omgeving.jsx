@@ -30,6 +30,7 @@ function OmgevingScreen({ m, n, house, lang, setLang, onNav, empty }) {
           {empty && <ErrorMessage variant="info" title="Live data tijdelijk niet beschikbaar">Weer en webcam komen van externe bronnen. De rest van de pagina werkt gewoon.</ErrorMessage>}
         </div>
       </div>
+      <window.VHClimate m={m} lang={lang} style={{ marginTop: m ? 24 : 40 }} />
     </Container>
     <Section m={m}>
       <SectionHead m={m} kicker={u('Agenda')} title={u('Wat is er te doen')} />

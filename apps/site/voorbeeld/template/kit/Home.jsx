@@ -101,6 +101,7 @@ function Area({ m, lang, empty, onNav }) {
         {(window.VH_SITE.webcam && window.VH_SITE.webcam.src ? <WebcamCard src={window.VH_SITE.webcam.src} href={window.VH_SITE.webcam.href || window.VH_SITE.webcam.src} title={window.VH_SITE.webcam.title || X.cam} updated={window.VH_SITE.webcam.updated || 'live'} /> : <WebcamCard empty title={X.cam} />)}
       </div>
     </div>
+    <window.VHClimate m={m} lang={lang} style={{ marginTop: m ? 24 : 40 }} />
     <div style={{ marginTop: m ? 24 : 40 }}><window.VHAreaPhotos m={m} /></div>
     {m && <div style={{ marginTop: 20 }}><Button variant="secondary" full iconRight="arrow-right" onClick={() => onNav('omgeving')}>{t(lang, 'more')}</Button></div>}
   </Section>;

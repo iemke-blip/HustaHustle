@@ -34,6 +34,92 @@ function LiveWeather({ empty, style, lang }) {
   return <WeatherCard location={loc.label} empty={empty} snow={loc.mtn ? undefined : null} updated={failed ? X.sample : X.loading} style={style} />;
 }
 
+// Klimaat door het jaar: gemiddelden per maand voor de plek van het huis (10 jaar Open-Meteo/ERA5),
+// via de Huusta-worker (/api/klimaat, gecachet). Zonder coördinaten of bij een storing verschijnt er niets.
+const KL = {
+  nl: { t: 'Klimaat door het jaar', sub: (a, b) => 'Gemiddelden ' + a + '–' + b + ' op deze plek', mo: ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'], temp: 'Temperatuur overdag en ’s nachts', sun: 'Zonnige dagen', wet: 'Kans op regen of sneeuw', rain: 'Kans op regen', mm: 'Neerslag per maand', snow: 'Dagen met verse sneeuw', now: 'nu', note: s => 'Zonnige dag: gemiddeld minder dan 40% bewolking. ' + (s ? 'Kans op regen of sneeuw' : 'Kans op regen') + ': deel van de dagen met minstens 1 mm neerslag. ' + (s ? 'Dagen met verse sneeuw: minstens 1 cm sneeuwval. ' : '') + 'Bron: Open-Meteo (ERA5), afgerond. Een indicatie, geen belofte.' },
+  en: { t: 'Climate through the year', sub: (a, b) => 'Averages ' + a + '–' + b + ' at this spot', mo: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], temp: 'Temperature by day and night', sun: 'Sunny days', wet: 'Chance of rain or snow', rain: 'Chance of rain', mm: 'Precipitation per month', snow: 'Days with fresh snow', now: 'now', note: s => 'Sunny day: on average less than 40% cloud cover. ' + (s ? 'Chance of rain or snow' : 'Chance of rain') + ': share of days with at least 1 mm of precipitation. ' + (s ? 'Days with fresh snow: at least 1 cm of snowfall. ' : '') + 'Source: Open-Meteo (ERA5), rounded. A guide, not a promise.' },
+  de: { t: 'Klima im Jahresverlauf', sub: (a, b) => 'Durchschnitt ' + a + '–' + b + ' an diesem Ort', mo: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'], temp: 'Temperatur tagsüber und nachts', sun: 'Sonnige Tage', wet: 'Regen- oder Schneewahrscheinlichkeit', rain: 'Regenwahrscheinlichkeit', mm: 'Niederschlag pro Monat', snow: 'Tage mit Neuschnee', now: 'jetzt', note: s => 'Sonniger Tag: im Schnitt weniger als 40 % Bewölkung. ' + (s ? 'Regen- oder Schneewahrscheinlichkeit' : 'Regenwahrscheinlichkeit') + ': Anteil der Tage mit mindestens 1 mm Niederschlag. ' + (s ? 'Tage mit Neuschnee: mindestens 1 cm Schneefall. ' : '') + 'Quelle: Open-Meteo (ERA5), gerundet. Ein Richtwert, keine Garantie.' },
+};
+const KL_API = () => window.VH_CLIMATE_API || (/(^|\.)huusta\.com$/.test(location.hostname) ? '/api/klimaat' : 'https://huusta.com/api/klimaat');
+let klCache = null;
+function loadClimate() {
+  if (klCache) return klCache;
+  // Een site met eigen instellingen maar zonder ligging krijgt geen klimaat (niet terugvallen op Trattenbach).
+  const w = window.VH_SITE && !window.VH_SITE.weather ? null : W();
+  if (!w || !isFinite(w.lat) || !isFinite(w.lon) || (!w.lat && !w.lon)) return Promise.reject(new Error('geen ligging'));
+  klCache = fetch(KL_API() + '?lat=' + w.lat + '&lon=' + w.lon + (w.elev ? '&elev=' + w.elev : '')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { if (!d.maanden || d.maanden.some(x => !x)) throw new Error('onvolledig'); return d; });
+  klCache.catch(() => { klCache = null; });
+  return klCache;
+}
+const deg = n => Math.round(n) + '°';
+const one = (n, lang) => (Math.round(n * 10) / 10).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'nl-NL');
+function Climate({ m, lang = 'nl', style }) {
+  const L = KL[lang] || KL.nl;
+  const [d, setD] = React.useState(null);
+  React.useEffect(() => { let on = true; loadClimate().then(x => on && setD(x)).catch(() => {}); return () => { on = false; }; }, []);
+  if (!d) return null;
+  const M = d.maanden, cur = new Date().getMonth();
+  const hasSnow = M.reduce((a, x) => a + x.sneeuwDagen, 0) >= 0.5;
+  const wet = hasSnow ? L.wet : L.rain;
+  const lo = Math.min(...M.map(x => x.tmin)), hi = Math.max(...M.map(x => x.tmax)), span = Math.max(hi - lo, 1);
+  const box = { display: 'flex', flexDirection: 'column', gap: 16, padding: m ? 20 : 24, boxSizing: 'border-box', background: 'var(--surface-card)', color: 'var(--text-1)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)', ...style };
+  const muted = { color: 'var(--text-2)' };
+  const head = <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}><span style={{ fontWeight: 700, fontSize: 17 }}>{L.t} · {W().label}</span><span style={{ fontSize: 16, ...muted }}>{L.sub(d.van, d.tot)}</span></div>;
+  const note = <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, ...muted }}>{L.note(hasSnow)}</p>;
+  const I = ({ n }) => <span aria-hidden="true" style={{ color: 'var(--accent-text)', display: 'inline-flex' }}><NS.Icon name={n} size={18} /></span>;
+  const hl = i => i === cur ? { background: 'var(--accent-soft)', borderRadius: 'var(--radius-sm)' } : null;
+  const num = { fontVariantNumeric: 'tabular-nums' };
+  if (m) {
+    // Mobiel: één regel per maand.
+    const cols = '44px 1fr 44px 52px' + (hasSnow ? ' 44px' : '');
+    return <div style={box} role="region" aria-label={L.t}>{head}
+      <div style={{ display: 'grid', gridTemplateColumns: cols, gap: '0 8px', alignItems: 'center', fontSize: 15 }}>
+        <span></span><span style={{ fontSize: 13, ...muted }}>max / min</span>
+        <span title={L.sun} style={{ justifySelf: 'center' }}><I n="sun" /></span>
+        <span title={wet} style={{ justifySelf: 'center' }}><I n="cloud-rain" /></span>
+        {hasSnow && <span title={L.snow} style={{ justifySelf: 'center' }}><I n="snowflake" /></span>}
+        {M.map((x, i) => <React.Fragment key={i}>
+          <span style={{ padding: '8px 4px', fontWeight: i === cur ? 700 : 500, ...hl(i) }}>{L.mo[i]}</span>
+          <span style={{ ...num }}><strong>{deg(x.tmax)}</strong> <span style={muted}>{deg(x.tmin)}</span></span>
+          <span style={{ ...num, textAlign: 'center' }}>{x.zonnigeDagen}</span>
+          <span style={{ ...num, textAlign: 'center' }}>{x.kansNeerslag}%</span>
+          {hasSnow && <span style={{ ...num, textAlign: 'center' }}>{Math.round(x.sneeuwDagen)}</span>}
+        </React.Fragment>)}
+      </div>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 14, ...muted }}>
+        <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><I n="sun" />{L.sun}</span>
+        <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><I n="cloud-rain" />{wet}</span>
+        {hasSnow && <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><I n="snowflake" />{L.snow}</span>}
+      </div>
+      {note}
+    </div>;
+  }
+  // Desktop: temperatuurbalkjes (min tot max) en daaronder de andere waarden per maand.
+  const grid = { display: 'grid', gridTemplateColumns: '190px repeat(12, minmax(0, 1fr))', gap: '0 4px', alignItems: 'center' };
+  const rows = [['sun', L.sun, x => x.zonnigeDagen], ['cloud-rain', wet, x => x.kansNeerslag + '%'], ['droplets', L.mm, x => x.neerslagMm + ' mm'], hasSnow && ['snowflake', L.snow, x => one(x.sneeuwDagen, lang)]].filter(Boolean);
+  const H = 120;
+  return <div style={box} role="region" aria-label={L.t}>{head}
+    <div style={{ overflowX: 'auto' }}><div style={{ minWidth: 720 }}>
+      <div style={grid}>
+        <span></span>
+        {M.map((x, i) => <span key={i} style={{ textAlign: 'center', padding: '6px 0', fontWeight: i === cur ? 700 : 500, ...hl(i) }}>{L.mo[i]}</span>)}
+        <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', fontSize: 15 }}><I n="thermometer" />{L.temp}</span>
+        {M.map((x, i) => { const top = (hi - x.tmax) / span * H, h = Math.max((x.tmax - x.tmin) / span * H, 4); return <div key={i} title={L.mo[i] + ': ' + deg(x.tmax) + ' / ' + deg(x.tmin)} style={{ position: 'relative', height: H + 44, ...num, fontSize: 15 }}>
+          <span style={{ position: 'absolute', top: top, left: 0, right: 0, textAlign: 'center', fontWeight: 700 }}>{deg(x.tmax)}</span>
+          <span style={{ position: 'absolute', top: top + 22, height: h, left: '50%', width: 10, marginLeft: -5, borderRadius: 5, background: 'var(--accent)' }}></span>
+          <span style={{ position: 'absolute', top: top + 22 + h, left: 0, right: 0, textAlign: 'center', ...muted }}>{deg(x.tmin)}</span>
+        </div>; })}
+      </div>
+      {rows.map(([ic, label, f]) => <div key={label} style={{ ...grid, borderTop: '1px solid var(--border)' }}>
+        <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', fontSize: 15, padding: '10px 0' }}><I n={ic} />{label}</span>
+        {M.map((x, i) => <span key={i} style={{ textAlign: 'center', padding: '10px 0', fontSize: 15, ...num, ...hl(i) }}>{f(x)}</span>)}
+      </div>)}
+    </div></div>
+    {note}
+  </div>;
+}
+
 // Kaart: Leaflet 1.9.4 van cdnjs, tegels van OpenStreetMap.
 const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
 let leafletP = null;
@@ -74,5 +160,5 @@ function LiveMap({ ratio = '16/10', places }) {
   if (failed) return <Photo ratio={ratio} label={window.VH_I18N.ui('Kaart kon niet laden')} />;
   return <div ref={ref} role="region" aria-label="Kaart van de omgeving" style={{ aspectRatio: ratio, width: '100%', borderRadius: 'var(--radius-photo, var(--radius-lg))', overflow: 'hidden', background: 'var(--surface-sunken)', zIndex: 0, position: 'relative' }}></div>;
 }
-Object.assign(window, { VHLiveWeather: LiveWeather, VHLiveMap: LiveMap });
+Object.assign(window, { VHLiveWeather: LiveWeather, VHLiveMap: LiveMap, VHClimate: Climate });
 })();
