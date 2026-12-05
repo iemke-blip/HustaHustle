@@ -173,7 +173,12 @@
     if (!h) return;
 
     document.title = LIVE ? (h.name || 'Vakantiehuis') : (h.name || 'Voorbeeldsite') + ' (voorbeeld)';
-    if (LIVE && (h.content || {}).intro) {
+    // Hoofdfoto meteen laten laden (grootste element bovenaan; scheelt seconden op mobiel).
+    var pre = document.createElement('link');
+    pre.rel = 'preload'; pre.as = 'image'; pre.fetchPriority = 'high';
+    pre.href = SUPA + '/storage/v1/object/public/huisfotos/' + h.id + '/img/hero.jpg';
+    document.head.appendChild(pre);
+    if ((h.content || {}).intro) {
       var d = document.createElement('meta'); d.name = 'description'; d.content = String(h.content.intro).slice(0, 160);
       document.head.appendChild(d);
     }
@@ -184,12 +189,19 @@
     await loadScript(KIT + 'kit/data.js');
     await loadScript(KIT + 'kit/i18n.js');
     apply(build(h));
-    BABEL.forEach(function (n) {
-      var s = document.createElement('script');
-      s.type = 'text/babel'; s.src = KIT + 'kit/' + n + '.jsx';
-      document.body.appendChild(s);
-    });
-    window.Babel.transformScriptTags();
+    // Snel: de JSX is bij het bouwen al vertaald (kit.bundle.js, scripts/kit/compile.js).
+    // Ontbreekt die (lokaal testen), dan als vroeger vertalen in de browser met Babel.
+    try {
+      await loadScript(KIT + 'kit/kit.bundle.js');
+    } catch (e) {
+      await loadScript('https://unpkg.com/@babel/standalone@7.29.0/babel.min.js');
+      BABEL.forEach(function (n) {
+        var s = document.createElement('script');
+        s.type = 'text/babel'; s.src = KIT + 'kit/' + n + '.jsx';
+        document.body.appendChild(s);
+      });
+      window.Babel.transformScriptTags();
+    }
     if (!LIVE && (h.content || {}).vergelijker) vergelijkKnop();
   }
 
