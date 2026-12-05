@@ -66,3 +66,14 @@ React + Vite, zelfde opzet als het CRM. Eigenaren beheren hier teksten, foto's, 
 - Meekijken als medewerker: `https://mijn.huusta.com/#/?eigenaar=<owner-id>` (knop in het CRM).
 - AI-hulp: edge function `eigenaar-ai` (secret `ANTHROPIC_API_KEY`), max 40 opdrachten per eigenaar per dag, gebruik in `ai_usage`.
 - Rechten: migratie `20261202001000_beheer_eigenaren.sql` (eigenaar mag alleen inhoudsvelden van het eigen huis wijzigen).
+
+## Channex-koppeling (Airbnb, Booking.com)
+
+Huusta heeft één Channex-account (API). Elk huis is daar een property; elke verhuurbare eenheid (`house_units`: appartement, combinatie of hele huis) een room type met één rate plan. Eenheden die een fysiek deel (`parts`) delen, gaan samen dicht: is "boven klein" geboekt, dan sluiten "boven samen" en "hele huis" ook.
+
+- Edge function `supabase/functions/channex` (deploy met `--no-verify-jwt`). Acties vanuit mijn.huusta.com (scherm Kanalen en boekingen): `koppel`, `sync`, `kanalen` (Channex-iframe waarin de eigenaar zijn eigen Airbnb/Booking-account koppelt), `ophalen`, `status`.
+- Prijzen: dezelfde regels als op het scherm Prijzen (`prijs.js` staat in `apps/beheer/src/` en in de functie en moet gelijk blijven), maal `price_pct` van de eenheid. 500 dagen vooruit.
+- Boekingen: Channex stuurt een globale webhook naar de functie (header `x-huusta-secret`, afgeleid van de API-sleutel); de functie haalt de revisie op, slaat hem op in `bookings`, bevestigt (ack) en stuurt de beschikbaarheid opnieuw. Blokkades van de eigenaar staan ook in `bookings` (source `blokkade`).
+- Elke nacht (`.github/workflows/channex-nacht.yml`): gemiste boekingen ophalen en prijzen opnieuw sturen.
+- Secrets (GitHub, worden bij deploy naar Supabase gezet): `CHANNEX_API_KEY`, en `CHANNEX_BASE_URL` = `https://app.channex.io/api/v1` voor productie (leeg = staging).
+- Testen: `deno test -A supabase/functions/channex/test.ts` (rekenregels); met `CHANNEX_API_KEY=...` erbij ook de hele keten tegen Channex staging.
