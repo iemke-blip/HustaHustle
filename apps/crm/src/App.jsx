@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { supabase } from './supabase.js'
 import Login from './pages/Login.jsx'
 import Leads from './pages/Leads.jsx'
@@ -9,10 +9,12 @@ import Tasks from './pages/Tasks.jsx'
 import Search from './pages/Search.jsx'
 import Agencies from './pages/Agencies.jsx'
 import Agents from './pages/Agents.jsx'
+import Welkom from './pages/Welkom.jsx'
 
 export default function App() {
   const [session, setSession] = useState(undefined)
   const [profile, setProfile] = useState(null)
+  const location = useLocation()
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -29,6 +31,11 @@ export default function App() {
       .maybeSingle()
       .then(({ data }) => setProfile(data ?? false))
   }, [session])
+
+  // Inloglink voor medewerkers werkt ook zonder (of met een andere) sessie
+  if (location.pathname.startsWith('/welkom/')) {
+    return <Routes><Route path="/welkom/:token" element={<Welkom />} /></Routes>
+  }
 
   if (session === undefined) return <p className="center">Laden…</p>
   if (!session) return <Login />
