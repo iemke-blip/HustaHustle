@@ -30,7 +30,7 @@ export default function Login() {
       </label>
       {error && <p className="error">{error}</p>}
       <button disabled={busy}>{busy ? 'Bezig…' : 'Inloggen'}</button>
-      <p className="muted small">Een account krijg je van een beheerder.</p>
+      <p className="muted small">Een account of een nieuw wachtwoord krijg je via een inloglink van een beheerder.</p>
     </form>
   )
 }
