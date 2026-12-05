@@ -182,6 +182,8 @@
       var d = document.createElement('meta'); d.name = 'description'; d.content = String(h.content.intro).slice(0, 160);
       document.head.appendChild(d);
     }
+    // De <base> wijst naar de fotomap; het klimaatoverzicht moet naar onze eigen worker.
+    window.VH_CLIMATE_API = window.VH_CLIMATE_API || location.origin + '/api/klimaat';
     var base = document.createElement('base');
     base.href = SUPA + '/storage/v1/object/public/huisfotos/' + h.id + '/';
     document.head.prepend(base);
