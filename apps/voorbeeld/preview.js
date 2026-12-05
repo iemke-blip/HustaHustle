@@ -210,7 +210,7 @@
   // Knop naar de vergelijker (/p/vergelijk.html, zelfde token): huidige site naast het voorbeeld.
   function vergelijkKnop() {
     var a = document.createElement('a');
-    a.href = '/p/vergelijk.html' + (INTERN ? '?intern' : '') + location.hash;
+    a.href = location.origin + '/p/vergelijk.html' + (INTERN ? '?intern' : '') + location.hash; // absoluut: <base> wijst naar de fotomap
     a.textContent = 'Vergelijk met je huidige site';
     a.setAttribute('style', 'position:fixed;right:16px;bottom:16px;z-index:9999;background:#01292f;color:#fff;' +
       'font:600 15px/1 system-ui,sans-serif;padding:14px 18px;border-radius:999px;text-decoration:none;' +
