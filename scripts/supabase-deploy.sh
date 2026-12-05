@@ -39,4 +39,5 @@ done <<'LIJST'
 betaling --no-verify-jwt
 eigenaar-account --no-verify-jwt
 eigenaar-ai
+sales-agent --no-verify-jwt
 LIJST
