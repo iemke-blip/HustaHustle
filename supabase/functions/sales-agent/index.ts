@@ -6,6 +6,7 @@
 //   pagina {url}                   eigen site van een eigenaar ophalen: titel, tekst, foto's, interne links
 //   foto   {house_id, key, url, caption?}  foto van de eigen site in bucket huisfotos zetten voor de voorbeeldsite
 // Platforms (Airbnb, Booking, Marktplaats e.d.) worden geweigerd: geen scraping, alleen eigen sites.
+// Enige uitzondering: foto (zie daar) voor advertentiefoto's van Marktplaats-leads (akkoord Iemke 5 dec).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
@@ -139,10 +140,19 @@ async function foto(body: { house_id?: string; key?: string; url?: string; capti
   if (!key || !PHOTO_KEYS.includes(key)) return json({ error: `key moet een van ${PHOTO_KEYS.join(", ")} zijn` }, 400);
   const url = publicHttpUrl(body.url ?? "");
   if (!url) return json({ error: "Ongeldige url" }, 400);
-  if (isPlatform(url.hostname.toLowerCase())) return json({ error: "Foto's van platformen worden niet gebruikt" }, 403);
+  // Uitzondering (akkoord Iemke 5 dec): foto's uit de Marktplaats-advertentie van de eigenaar zelf,
+  // alleen voor de privé-voorbeeldsite van een lead met bron Marktplaats. Andere platforms blijven dicht.
+  const mpFoto = url.hostname === "images.marktplaats.com" && /^\/api\/v1\/hz-mp-pro-listing\/images\/[0-9a-f-]{36}$/.test(url.pathname);
+  if (isPlatform(url.hostname.toLowerCase()) && !mpFoto) return json({ error: "Foto's van platformen worden niet gebruikt" }, 403);
   const sb = db();
-  const { data: house, error: hErr } = await sb.from("houses").select("id, photos, existing_site_url").eq("id", house_id).single();
+  const { data: house, error: hErr } = await sb.from("houses").select("id, photos, existing_site_url, owner_id").eq("id", house_id).single();
   if (hErr || !house) return json({ error: "Huis niet gevonden" }, 404);
+  if (mpFoto) {
+    const { data: owner } = await sb.from("owners").select("source, listing_platform").eq("id", house.owner_id).single();
+    if (!owner || (owner.source !== "marktplaats" && owner.listing_platform !== "marktplaats")) {
+      return json({ error: "Marktplaats-foto's alleen voor leads van Marktplaats" }, 403);
+    }
+  }
   const res = await fetch(url, { headers: { "User-Agent": UA }, redirect: "follow" });
   if (!res.ok) return json({ error: `Foto gaf ${res.status}` }, 502);
   const type = res.headers.get("content-type") ?? "";
