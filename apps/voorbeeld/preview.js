@@ -190,6 +190,18 @@
       document.body.appendChild(s);
     });
     window.Babel.transformScriptTags();
+    if (!LIVE && (h.content || {}).vergelijker) vergelijkKnop();
+  }
+
+  // Knop naar de vergelijker (/p/vergelijk.html, zelfde token): huidige site naast het voorbeeld.
+  function vergelijkKnop() {
+    var a = document.createElement('a');
+    a.href = '/p/vergelijk.html' + (INTERN ? '?intern' : '') + location.hash;
+    a.textContent = 'Vergelijk met je huidige site';
+    a.setAttribute('style', 'position:fixed;right:16px;bottom:16px;z-index:9999;background:#01292f;color:#fff;' +
+      'font:600 15px/1 system-ui,sans-serif;padding:14px 18px;border-radius:999px;text-decoration:none;' +
+      'box-shadow:0 6px 20px rgba(0,0,0,.25)');
+    document.body.appendChild(a);
   }
 
   start().catch(function (e) { console.error(e); message('Er ging iets mis', 'Probeer het later nog eens.'); });
