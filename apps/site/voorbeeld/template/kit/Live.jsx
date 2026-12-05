@@ -41,7 +41,8 @@ const KL = {
   en: { t: 'Climate through the year', sub: (a, b) => 'Averages ' + a + '–' + b + ' at this spot', mo: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], temp: 'Temperature by day and night', sun: 'Sunny days', wet: 'Chance of rain or snow', rain: 'Chance of rain', mm: 'Precipitation per month', snow: 'Days with fresh snow', now: 'now', note: s => 'Sunny day: on average less than 40% cloud cover. ' + (s ? 'Chance of rain or snow' : 'Chance of rain') + ': share of days with at least 1 mm of precipitation. ' + (s ? 'Days with fresh snow: at least 1 cm of snowfall. ' : '') + 'Source: Open-Meteo (ERA5), rounded. A guide, not a promise.' },
   de: { t: 'Klima im Jahresverlauf', sub: (a, b) => 'Durchschnitt ' + a + '–' + b + ' an diesem Ort', mo: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'], temp: 'Temperatur tagsüber und nachts', sun: 'Sonnige Tage', wet: 'Regen- oder Schneewahrscheinlichkeit', rain: 'Regenwahrscheinlichkeit', mm: 'Niederschlag pro Monat', snow: 'Tage mit Neuschnee', now: 'jetzt', note: s => 'Sonniger Tag: im Schnitt weniger als 40 % Bewölkung. ' + (s ? 'Regen- oder Schneewahrscheinlichkeit' : 'Regenwahrscheinlichkeit') + ': Anteil der Tage mit mindestens 1 mm Niederschlag. ' + (s ? 'Tage mit Neuschnee: mindestens 1 cm Schneefall. ' : '') + 'Quelle: Open-Meteo (ERA5), gerundet. Ein Richtwert, keine Garantie.' },
 };
-const KL_API = () => window.VH_CLIMATE_API || (/(^|\.)huusta\.com$/.test(location.hostname) ? '/api/klimaat' : 'https://huusta.com/api/klimaat');
+// Absoluut pad: op /p/ wijst <base> naar de fotomap in Supabase.
+const KL_API = () => window.VH_CLIMATE_API || (/(^|\.)huusta\.com$/.test(location.hostname) ? location.origin + '/api/klimaat' : 'https://huusta.com/api/klimaat');
 let klCache = null;
 function loadClimate() {
   if (klCache) return klCache;
