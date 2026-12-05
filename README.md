@@ -55,6 +55,7 @@ Alles draait op één Cloudflare-worker (`hustahustle`, zie `wrangler.jsonc` en 
 | huusta.com | landingspagina, voorbeeldhuizen (`/voorbeeld/<id>/`) | `apps/site` |
 | huusta.com/p/#token | voorbeeldsite per eigenaar | `apps/voorbeeld` |
 | www.huusta.com | stuurt door naar huusta.com | |
+| <elk adres>/api/klimaat | klimaatoverzicht per maand voor de gastenwebsites (Open-Meteo-archief, 30 dagen gecachet) | `worker/klimaat.js` |
 
 De site wordt gemaakt in de projectmap `/mnt/project-files/hustahustle-site/`. Haal wijzigingen op met `scripts/sync-site.sh`, commit en push.
 
@@ -66,3 +67,8 @@ React + Vite, zelfde opzet als het CRM. Eigenaren beheren hier teksten, foto's, 
 - Meekijken als medewerker: `https://mijn.huusta.com/#/?eigenaar=<owner-id>` (knop in het CRM).
 - AI-hulp: edge function `eigenaar-ai` (secret `ANTHROPIC_API_KEY`), max 40 opdrachten per eigenaar per dag, gebruik in `ai_usage`.
 - Rechten: migratie `20261202001000_beheer_eigenaren.sql` (eigenaar mag alleen inhoudsvelden van het eigen huis wijzigen).
+
+
+## Klimaatoverzicht
+
+De weermodule van de template toont naast het weerbericht een klimaatoverzicht per maand (temperatuur, zonnige dagen, kans op regen/sneeuw, neerslag, dagen met verse sneeuw). De worker rekent dat uit 10 jaar Open-Meteo-archiefdata voor de ligging van het huis (`VH_SITE.weather`). De gratis Open-Meteo-API is alleen voor niet-commercieel gebruik; zet voor productie de Cloudflare-secret `OPEN_METEO_API_KEY` (betaald abonnement), dan gaat de vraag naar de commerciële API.
