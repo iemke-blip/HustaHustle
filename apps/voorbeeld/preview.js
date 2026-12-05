@@ -79,7 +79,12 @@
     site.unitCards = [];
     if (c.coords) {
       site.weather = { lat: c.coords[0], lon: c.coords[1], tz: pick(c.tz, 'Europe/Amsterdam'), label: pick(c.place, h.region || '') };
-    } else { delete site.weather; }
+      delete site.weatherQuery;
+    } else {
+      delete site.weather;
+      // Geen coördinaten: het klimaatoverzicht zoekt de ligging zelf op via plaats/regio/land.
+      site.weatherQuery = { plaats: pick(c.place, ''), regio: pick(h.region, ''), land: pick(h.country, ''), label: pick(c.place, h.region || '') };
+    }
 
     var price = c.price || {};
     var data = B.data;

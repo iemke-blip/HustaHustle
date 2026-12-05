@@ -47,8 +47,12 @@ function loadClimate() {
   if (klCache) return klCache;
   // Een site met eigen instellingen maar zonder ligging krijgt geen klimaat (niet terugvallen op Trattenbach).
   const w = window.VH_SITE && !window.VH_SITE.weather ? null : W();
-  if (!w || !isFinite(w.lat) || !isFinite(w.lon) || (!w.lat && !w.lon)) return Promise.reject(new Error('geen ligging'));
-  klCache = fetch(KL_API() + '?lat=' + w.lat + '&lon=' + w.lon + (w.elev ? '&elev=' + w.elev : '')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { if (!d.maanden || d.maanden.some(x => !x)) throw new Error('onvolledig'); return d; });
+  const n = !w && window.VH_SITE && window.VH_SITE.weatherQuery; // alleen plaats/regio/land bekend
+  let qs;
+  if (w && isFinite(w.lat) && isFinite(w.lon) && (w.lat || w.lon)) qs = '?lat=' + w.lat + '&lon=' + w.lon + (w.elev ? '&elev=' + w.elev : '');
+  else if (n && (n.plaats || n.regio)) qs = '?' + new URLSearchParams({ plaats: n.plaats || '', regio: n.regio || '', land: n.land || '' });
+  else return Promise.reject(new Error('geen ligging'));
+  klCache = fetch(KL_API() + qs).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { if (!d.maanden || d.maanden.some(x => !x)) throw new Error('onvolledig'); return d; });
   klCache.catch(() => { klCache = null; });
   return klCache;
 }
@@ -65,7 +69,7 @@ function Climate({ m, lang = 'nl', style }) {
   const lo = Math.min(...M.map(x => x.tmin)), hi = Math.max(...M.map(x => x.tmax)), span = Math.max(hi - lo, 1);
   const box = { display: 'flex', flexDirection: 'column', gap: 16, padding: m ? 20 : 24, boxSizing: 'border-box', background: 'var(--surface-card)', color: 'var(--text-1)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)', ...style };
   const muted = { color: 'var(--text-2)' };
-  const head = <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}><span style={{ fontWeight: 700, fontSize: 17 }}>{L.t} · {W().label}</span><span style={{ fontSize: 16, ...muted }}>{L.sub(d.van, d.tot)}</span></div>;
+  const head = <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}><span style={{ fontWeight: 700, fontSize: 17 }}>{L.t} · {window.VH_SITE && !window.VH_SITE.weather && window.VH_SITE.weatherQuery ? window.VH_SITE.weatherQuery.label : W().label}</span><span style={{ fontSize: 16, ...muted }}>{L.sub(d.van, d.tot)}</span></div>;
   const note = <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, ...muted }}>{L.note(hasSnow)}</p>;
   const I = ({ n }) => <span aria-hidden="true" style={{ color: 'var(--accent-text)', display: 'inline-flex' }}><NS.Icon name={n} size={18} /></span>;
   const hl = i => i === cur ? { background: 'var(--accent-soft)', borderRadius: 'var(--radius-sm)' } : null;
