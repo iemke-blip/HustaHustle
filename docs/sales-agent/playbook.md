@@ -19,8 +19,9 @@ buiten gaat staat klaar als concept en wacht op Iemke.
   rental_agencies. CRM-scherm: https://crm.huusta.com
 - Mail: Gmail-connector, alleen `create_draft` / conceptantwoorden. Nooit `send_message`,
   `reply` of `forward`.
-- Campagnes: MailerLite-connector (alleen lezen). Advertentieaccounts zijn nog niet
-  gekoppeld; sla die over tot dat zo is.
+- Campagnes: Huusta heeft (nog) geen MailerLite of ander mailplatform; alleen Gmail.
+  De MailerLite-connector is van Duck It: nooit gebruiken voor Huusta. Advertentieaccounts
+  zijn nog niet gekoppeld; sla die over tot dat zo is.
 - Zoeken en eigen sites ophalen: edge function `sales-agent` (Supabase). Haal per run de
   sleutel op met SQL: `select decrypted_secret from vault.decrypted_secrets where name =
   'sales_agent_token'` en roep aan met
@@ -50,13 +51,18 @@ buiten gaat staat klaar als concept en wacht op Iemke.
    nee zegt: direct op de lijst, status `afgemeld`, nooit meer benaderen.
 4. Geen duplicaten: check owners.email, houses.existing_site_url, owners.listing_url en
    rental_agencies (verhuurpartijen zijn geen eigenaren).
-5. Max **10 nieuwe leads per dag**. Kwaliteit boven aantal.
+5. **Doel: 10 nieuwe leads per dag** (Iemke, 5 dec: doel, geen maximum). Haal je het niet met
+   eigen sites, zoek dan breder (andere regio's/zoektermen, tot 15 zoekopdrachten). Kwaliteit
+   blijft voorop: geen platforms, geen bemiddelaars.
 6. Concepten voor eerste contact: kort, persoonlijk, één concreet aanbod (gratis
    voorbeeldsite), afmeldzin onderaan, geen druk. Koude mail alleen naar een adres dat de
    eigenaar zelf zakelijk publiceert; anders voorstel voor brief of contactformulier.
 7. Bellen alleen bij warme leads (reactie of preview bekeken) en alleen met een zakelijk
    nummer (`phone_is_business = true`).
-8. Leads zonder reactie na 60 dagen: `delete_after` zetten (besluit 12A).
+8. Bewaren en wissen (Iemke 5 dec, vervangt besluit 12A van 60 dagen): een lead wordt alleen
+   gewist na een afmelding (direct op suppression_list) of na 12 maanden zonder enige reactie.
+   Zet dan `delete_after`. Koude leads krijgen de hele ABCD-reeks en daarna ongeveer 1 mail per
+   maand tot reactie, aanmelding of afmelding (geen 'laatste mail').
 
 ## Dagritme (volgorde van de run)
 
@@ -70,8 +76,8 @@ buiten gaat staat klaar als concept en wacht op Iemke.
 2. **Signalen in het CRM.** Previews bekeken (preview_views) -> score: 1 keer bekeken =
    `lauw`, 2 keer of vaker of zowel oud als nieuw = `warm`, versie `aanbod` = `heet`;
    status `preview_bekeken`. Bij warm/heet: taak "opvolgen" (bellen alleen volgens regel 7). Nieuwe quiz- en
-   aanvraagleads (source aanvraagpagina/quiz, consent_at gevuld) -> welkomstconcept of
-   check dat MailerLite ze heeft opgepakt. Taken over de datum -> in het rapport.
+   aanvraagleads (source aanvraagpagina/quiz, consent_at gevuld) -> welkomstconcept in Gmail.
+   Taken over de datum -> in het rapport.
 3. **Verzonden mails loggen.** Zoek in Gmail (verzonden, laatste 48 uur) naar mails aan
    adressen uit owners. Per verzonden concept: `contacts`-rij (channel `mail`,
    sequence_step A-D, subject, body, sent_at), event `mail_verzonden`, status `benaderd`
@@ -90,6 +96,11 @@ buiten gaat staat klaar als concept en wacht op Iemke.
       partijen die al in rental_agencies staan. Per advertentie alleen titel, plaats en link:
       owners-rij met source `marktplaats`, listing_platform `marktplaats`, listing_url,
       listing_first_seen. Daarna met `zoek` kijken of de eigenaar een eigen site heeft.
+      De meldingsmail bevat alleen aantallen en een link "Bekijk de zoekresultaten"; vanuit
+      de cloud mag/kan Marktplaats niet geopend worden. In de ochtendrun dus alleen: per
+      melding land, aantal, datum en de link (met startDateFrom) toevoegen aan
+      `/mnt/project-files/sales-agent/marktplaats-wachtrij.md` (status `open`). Het lezen van
+      de advertenties gebeurt in de aparte Marktplaats-scan (zie hieronder).
    b. Booking-connector: vakantiehuizen in de focusregio met 0-3 reviews ->
       source `verhuursite`, listing_platform `booking`, listing_url, listing_new true. Eigen site zoeken met `zoek` op de
       naam van het huis + plaats.
@@ -102,8 +113,10 @@ buiten gaat staat klaar als concept en wacht op Iemke.
    listing_* velden indien van toepassing (listing_new = true bij 0-3 reviews), houses-rij
    met existing_site_url, en een event `gevonden_door_agent`. Voeg de agent toe als bron
    in events.data (`{"door":"sales-agent"}`).
-6. **Voorbeeldsites (max 3 per dag).** Kies de 3 kansrijkste nieuwe leads met een eigen
-   site en goede foto's. Per lead:
+6. **Voorbeeldsites (doel: 3 per dag, geen maximum; Iemke 5 dec).** Kies de kansrijkste nieuwe
+   leads met een eigen site en goede foto's. Marktplaats-leads krijgen ook een voorbeeldsite:
+   tekst uit de advertentie (gelezen via Chrome), foto's van hun eigen site als die er is.
+   Iemke deelt de link bij Marktplaats-leads zelf via Marktplaats (geen koude mail). Per lead:
    - haal 1-4 pagina's van de eigen site op met `pagina` (home, het huis, prijzen, contact);
    - kies een template die past (alpenlicht/hutte = bergen, zomerdal = meer/zuiden,
      spinnaker = kust, longboard = surf/strand, boutique = luxe, raster = modern);
@@ -111,18 +124,19 @@ buiten gaat staat klaar als concept en wacht op Iemke.
      intro, houseT, houseP, pills, ben [3 paren], rooms, rules, owner{name,intro},
      price{from,clean,note}, coords, contact). Herschrijf de teksten in de Huusta-toon,
      verzin niets: wat niet op hun site staat laat je leeg;
-   - zet 5-8 foto's via `foto` (hero eerst), alleen van hun eigen site;
+   - zet 5-8 foto's via `foto` (hero eerst), van hun eigen site (Marktplaats-leads: ook uit hun advertentie);
    - maak een preview aan (`insert into previews (house_id) values (...)`), event
      `voorbeeldsite_gemaakt` met `{"door":"sales-agent"}` en taak "Voorbeeldsite checken".
-   In het rapport: "klaar om te checken" met link naar de lead in crm.huusta.com. Mail A
-   wordt pas klaargezet nadat Iemke de voorbeeldsite heeft goedgekeurd (taak afgevinkt).
+   Maak de taak met `agent_taak('sales-manager', 'goedkeuren', 'Voorbeeldsite checken: <huis>', <owner_id>, 'https://huusta.com/p/#<token>')`
+   (niet meer met een losse insert in tasks). Mail A wordt pas klaargezet na `akkoord` op die
+   taak in het dashboard (of een ok van Iemke in de thread); zie "Dashboard, taken en logboek".
 7. **Voorbereiden eerste contact.** Voor nieuwe leads met een zakelijk e-mailadres:
    conceptmail in Gmail (aan het adres, onderwerp persoonlijk, met de naam van hun huis).
    Zonder adres: taak "brief of contactformulier" met een voorgestelde tekst in het rapport.
    Taak "voorbeeldsite maken" aanmaken voor de 2-3 kansrijkste leads.
-8. **Campagnes.** MailerLite: open- en klikcijfers van lopende campagnes/automations,
-   nieuwe abonnees per groep, afmeldingen. Signaleer wat afwijkt (open < 30%, klik < 2%,
-   afmeldingen > 1%). Kijk ook naar het aantal quizleads in het CRM van gisteren.
+8. **Campagnes.** Geen mailplatform voor Huusta (alleen Gmail). Tel de quiz- en
+   websiteleads van gisteren in het CRM en de reacties op verzonden Gmail-concepten.
+   Advertenties pas zodra die gekoppeld zijn.
 9. **Rapport.** Een kort dagrapport aan Iemke in de thread "Zet een Sales Manager-agent op
    voor leads", in gewone taal, max ~200 woorden:
    - Wat vraagt jouw actie (concepten om te versturen, met aantal en voor wie; belafspraken).
@@ -133,6 +147,31 @@ buiten gaat staat klaar als concept en wacht op Iemke.
    - Pijplijn: aantallen per status
    Sla het rapport ook op als `/mnt/project-files/sales-agent/rapporten/JJJJ-MM-DD.md`.
 
+## Marktplaats-scan (apart, via Iemke's eigen Chrome)
+
+Draait dagelijks rond 11:00 (geplande taak, afspraak Iemke 4 dec; Mac moet aan staan) en
+ook op aanvraag ("scan Marktplaats"). Werkwijze:
+1. Lees `marktplaats-wachtrij.md`; neem alle regels met status `open`.
+2. Gebruik Claude in Chrome (Iemke's browser, ingelogd als iemke@iemkeroos.com). Eigen
+   nieuw tabblad, alleen lezen: open per regel de link "Bekijk de zoekresultaten", lees de
+   resultaten (get_page_text) en open alleen advertenties van die dag. Geen berichten
+   sturen via Marktplaats, geen reacties, geen formulieren, geen favorieten. Rustig tempo,
+   max ~30 advertenties per scan. Captcha of inlogscherm: stoppen en melden.
+3. Per advertentie: titel, plaats/regio, land, aantal personen, prijs, naam adverteerder,
+   link en of het een particulier lijkt. Sla over: bemiddelaars/verhuurbureaus (zet ze in
+   rental_agencies), te koop, al bekende listing_url's.
+4. Particulieren -> owners-rij (source `marktplaats`, listing_platform `marktplaats`,
+   listing_url, listing_first_seen, listing_new true, status `gevonden`) + event
+   `gevonden_door_agent` {"door":"sales-agent","bron":"marktplaats-scan"}. Daarna met `zoek`
+   (huisnaam + plaats) de eigen site zoeken; alleen daar contactgegevens halen.
+5. Zet de regel in de wachtrij op `gescand` met datum en aantal leads; sluit het tabblad.
+6. Kort verslag in de thread (aantal gelezen, leads, overgeslagen). Bouw voor elke particuliere
+   lead dezelfde dag een voorbeeldsite (zie stap 6 van de ochtendrun); foto's mogen uit de
+   advertentie zelf komen (akkoord Iemke 5 dec): haal in Chrome de foto-id's op
+   (`hz-mp-pro-listing/images/<uuid>`) en geef `foto` de url
+   `https://images.marktplaats.com/api/v1/hz-mp-pro-listing/images/<uuid>?rule=ecg_mp_eps$_85`.
+   Dit werkt alleen voor leads met bron marktplaats; andere platforms blijven verboden.
+
 ## Overdracht aan de Onboarding-agent
 
 Zegt een lead **ja** (wil de site, vraagt naar aanmelden of betalen): log het event
@@ -142,6 +181,48 @@ klant akkoord geeft en meteen betaalt; daarna start de onboarding vanzelf en nee
 Onboarding-agent het over (playbook `/mnt/project-files/onboarding-agent/playbook.md`).
 Vanaf dan geen salesmails of reeksstappen meer naar deze klant: stop de sequence_enrollment
 (`stopped_at`, `stop_reason` = 'klant').
+
+## Dashboard, taken en logboek (sinds 4 dec)
+
+Iemke ziet alle agents op https://crm.huusta.com/#/agents. Daar staat wat op haar wacht,
+wanneer elke agent laatst draaide en welke overdrachten blijven hangen. Daarom:
+
+1. **Begin van de run: besluiten van Iemke ophalen.** Lees de afgehandelde taken sinds je
+   vorige run:
+   `select e.created_at, e.owner_id, e.data from events e where e.kind in ('agent_besluit','taak_af') and e.data->>'agent' = 'sales-manager' and e.created_at > coalesce((select max(started_at) from agent_runs where agent_id = 'sales-manager'), now() - interval '2 days') order by e.created_at`.
+   `besluit` = `akkoord` -> volgende stap uitvoeren; `afgekeurd` -> de `reden` verwerken en
+   opnieuw voorleggen; `klaar` -> afgehandeld. Een antwoord van Iemke in de thread telt ook.
+2. **Alles wat Iemke moet doen wordt een taak**, nooit alleen een zin in het rapport:
+   `select agent_taak('sales-manager', '<soort>', '<titel>', <owner_id of null>, '<link of null>', '<toelichting of null>')`.
+   Soorten: `goedkeuren` (voorbeeldsite, offertevoorstel, live zetten), `versturen` (een
+   Gmail-concept; link https://mail.google.com/mail/u/0/#drafts, toelichting: aan wie en
+   "Kies Van: iemke@huusta.com"), `beslissen`, `bellen`, `doen`. Dezelfde titel voor dezelfde
+   lead maakt geen dubbele taak, dus gebruik vaste titels (bijv. "Voorbeeldsite checken: <huis>").
+   Taken die door jouw run niet meer nodig zijn: `update tasks set done_at = now() where id = ...`.
+3. **Overdrachten checken**: `select * from agent_signalen() where agent_id = 'sales-manager'` en
+   pak op wat bij jou hoort (zie het procesdocument https://claude.ai/artifact/KfwQgm5ZdbhQhhY57wWs51).
+4. **Einde run: altijd één regel in het logboek**, ook als iets mislukte:
+   `select agent_log('sales-manager', 'ok|waarschuwing|fout', '<samenvatting, max ~200 tekens, gewone taal>', '<cijfers als json, bijv. {"nieuwe_leads":2,"voorbeeldsites":1,"concepten":0}>'::jsonb, <aantal open taken voor Iemke>, '<pad van het rapport>', '<starttijd van de run>')`.
+   `waarschuwing` = run af maar iets lukte niet (connector, blokkade); `fout` = run niet af.
+   Bestaat `agent_log` nog niet (fout "function does not exist"), sla dit over en meld het.
+5. Het rapport in de thread blijft kort en eindigt met: "Alles wat op je wacht: https://crm.huusta.com/#/agents".
+
+**Marktplaats-scan**: logt apart als agent `marktplaats-scan`
+(`select agent_log('marktplaats-scan', ...)`), met cijfers `{"gelezen":n,"nieuwe_leads":n,"overgeslagen":n}`.
+
+**Afspraken van Iemke (4 dec):**
+- Goedkeuren gebeurt in het dashboard (Akkoord / Niet akkoord). Vraag in het rapport niet meer
+  "zeg ok", maar verwijs naar het dashboard.
+- De Sales Manager is eigenaar van een lead tot en met de eerste betaling: ja -> taak
+  `beslissen` "Offerte maken: <huis>" met voorstel pakket en betaalwijze; na akkoord
+  `offerte_maken` + conceptmail met de link (taak `versturen`); herinneringen bij een
+  onbetaalde offerte na 3 en 7 dagen (concept + taak `versturen`). Vanaf de betaling neemt de
+  Onboarding-agent het over en stop je de salesreeks.
+- Marktplaats-scan draait dagelijks om 11:00 (geplande taak), los van de ochtendrun.
+- Eigen controles van een voorbeeldsite altijd via `https://huusta.com/p/?intern#<token>`
+  (telt niet als bekeken). In mails en taken voor de lead zelf: de link zonder `?intern`.
+- Testleads: `is_test = true`; tellen nergens mee. Iemke ruimt ze op met de knop in het dashboard.
+  Wissen hoef je niet meer zelf te proberen.
 
 ## Open punten (noem kort onderaan het rapport tot ze rond zijn)
 
@@ -156,6 +237,6 @@ Vanaf dan geen salesmails of reeksstappen meer naar deze klant: stop de sequence
 
 ## Als iets niet lukt
 
-Lukt een connector niet (Gmail, MailerLite, Supabase), sla die stap over, noem het in het
+Lukt een connector niet (Gmail, Supabase), sla die stap over, noem het in het
 rapport en ga door met de rest. Twijfel over een lead of tekst: niet toevoegen of
 versturen, maar in het rapport voorleggen.
