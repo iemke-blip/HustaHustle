@@ -12,8 +12,10 @@ cp -a apps/crm/dist dist/crm
 (cd apps/beheer && npm ci && npm run build)
 cp -a apps/beheer/dist dist/beheer
 cp -a apps/site dist/site
+# Template-JSX vooraf vertalen (snelle voorbeeld- en klantsites, geen Babel in de browser).
+(cd scripts/kit && npm ci --silent) && node scripts/kit/compile.js dist/site/voorbeeld/template/kit Chrome Live Share Extra Home Unit Booking Omgeving Guest App
 # Previewlinks: bron is apps/voorbeeld (README blijft buiten de site).
-mkdir -p dist/site/p && cp apps/voorbeeld/index.html apps/voorbeeld/preview.js apps/voorbeeld/base.js dist/site/p/
+mkdir -p dist/site/p && cp apps/voorbeeld/index.html apps/voorbeeld/vergelijk.html apps/voorbeeld/preview.js apps/voorbeeld/base.js dist/site/p/
 # Live klantsites (<naam>.huusta.com): dezelfde renderer, zonder noindex.
 mkdir -p dist/site/p/live && cp apps/voorbeeld/live.html dist/site/p/live/index.html
 # Offertepagina (huusta.com/offerte/#<token>): akkoord en eerste betaling via Mollie.

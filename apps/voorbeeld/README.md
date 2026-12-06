@@ -12,3 +12,7 @@
   hero, living, kitchen, bedroom, terrace, extra, owner, detail, sfeer1–3.
 
 Uitrollen: kopieer deze map naar `p/` op de site waar `/voorbeeld/template/` staat.
+
+- `vergelijk.html`: vergelijker met dezelfde token (`/p/vergelijk.html#<token>`). Leest `houses.content.vergelijker`
+  (`rows` [onderdeel, uitleg, nu, voorbeeld, bevinding], `kansen` [titel, tekst], `gemeten`). Bezoek telt als versie `vergelijk`.
+  De voorbeeldsite toont een knop erheen zodra die data er is.

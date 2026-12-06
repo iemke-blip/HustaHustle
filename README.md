@@ -55,6 +55,7 @@ Alles draait op één Cloudflare-worker (`hustahustle`, zie `wrangler.jsonc` en 
 | huusta.com | landingspagina, voorbeeldhuizen (`/voorbeeld/<id>/`) | `apps/site` |
 | huusta.com/p/#token | voorbeeldsite per eigenaar | `apps/voorbeeld` |
 | www.huusta.com | stuurt door naar huusta.com | |
+| <elk adres>/api/klimaat | klimaatoverzicht per maand voor de gastenwebsites (Open-Meteo-archief, 30 dagen gecachet) | `worker/klimaat.js` |
 
 De site wordt gemaakt in de projectmap `/mnt/project-files/hustahustle-site/`. Haal wijzigingen op met `scripts/sync-site.sh`, commit en push.
 
@@ -77,3 +78,7 @@ Huusta heeft één Channex-account (API). Elk huis is daar een property; elke ve
 - Elke nacht (`.github/workflows/channex-nacht.yml`): gemiste boekingen ophalen en prijzen opnieuw sturen.
 - Secrets (GitHub, worden bij deploy naar Supabase gezet): `CHANNEX_API_KEY`, en `CHANNEX_BASE_URL` = `https://app.channex.io/api/v1` voor productie (leeg = staging).
 - Testen: `deno test -A supabase/functions/channex/test.ts` (rekenregels); met `CHANNEX_API_KEY=...` erbij ook de hele keten tegen Channex staging.
+
+## Klimaatoverzicht
+
+De weermodule van de template toont naast het weerbericht een klimaatoverzicht per maand (temperatuur, zonnige dagen, kans op regen/sneeuw, neerslag, dagen met verse sneeuw). De worker rekent dat uit 10 jaar Open-Meteo-archiefdata voor de ligging van het huis (`VH_SITE.weather`). De gratis Open-Meteo-API is alleen voor niet-commercieel gebruik; zet voor productie de Cloudflare-secret `OPEN_METEO_API_KEY` (betaald abonnement), dan gaat de vraag naar de commerciële API.

@@ -5,10 +5,15 @@
 //   <naam>.huusta.com       -> live site van een klant: dist/site/p/live/ haalt de inhoud
 //                              op via site_get(<naam>); bestanden (template, scripts) uit dist/site
 //   huusta.com en de rest   -> dist/site (landingspagina, /voorbeeld/, /p/)
+//   /api/klimaat (elke host) -> klimaatoverzicht per maand voor de gastenwebsites (worker/klimaat.js)
+import { klimaat } from './klimaat.js'
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url)
     const host = url.hostname
+
+    if (url.pathname === '/api/klimaat') return klimaat(request, env, ctx)
 
     if (host.startsWith('www.')) {
       url.hostname = host.slice(4)

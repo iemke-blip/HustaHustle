@@ -45,4 +45,5 @@ betaling --no-verify-jwt
 eigenaar-account --no-verify-jwt
 eigenaar-ai
 channex --no-verify-jwt
+sales-agent --no-verify-jwt
 LIJST

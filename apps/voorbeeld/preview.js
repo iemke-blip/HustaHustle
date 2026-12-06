@@ -1,10 +1,17 @@
 // Voorbeeldsite per eigenaar: haalt via de previewlink (#token) de huisgegevens op uit
 // Supabase en toont ze in de gedeelde gastenwebsite-template (/voorbeeld/template/).
-// Elk bezoek wordt door preview_get gelogd in de tijdlijn van de lead.
+// Elk bezoek wordt door preview_get gelogd in de tijdlijn van de lead (behalve met ?intern).
 // Live klantsites (<naam>.huusta.com, live.html zet VH_MODE = 'live') gebruiken dezelfde renderer,
 // maar halen de inhoud op via site_get(<naam>) en tonen geen voorbeeldteksten.
 (function () {
   var LIVE = window.VH_MODE === 'live';
+  // Eigen controle (Iemke, agents): ?intern in de link, daarna onthoudt deze browser het.
+  // Dan telt een bezoek niet als "bekeken" door de lead.
+  var INTERN = false;
+  try {
+    if (/[?&]intern\b/.test(location.search)) localStorage.setItem('huusta_intern', '1');
+    INTERN = localStorage.getItem('huusta_intern') === '1';
+  } catch (e) { INTERN = /[?&]intern\b/.test(location.search); }
   var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
   var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
   var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
@@ -154,7 +161,7 @@
     if (!/^[0-9a-f]{24}$/.test(token)) { message('Geen geldige link', 'Controleer of je de hele link uit de mail of brief hebt gebruikt.'); return null; }
     var res = await fetch(SUPA + '/rest/v1/rpc/preview_get', {
       method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_token: token, p_version: 'nieuw' }),
+      body: JSON.stringify({ p_token: token, p_version: INTERN ? 'intern' : 'nieuw' }),
     });
     var h = res.ok ? await res.json() : null;
     if (!h) message('Deze link is verlopen', 'Voorbeeldsites blijven 30 dagen staan. Wil je hem nog eens zien? Laat het ons weten via huusta.com.');
@@ -166,10 +173,17 @@
     if (!h) return;
 
     document.title = LIVE ? (h.name || 'Vakantiehuis') : (h.name || 'Voorbeeldsite') + ' (voorbeeld)';
-    if (LIVE && (h.content || {}).intro) {
+    // Hoofdfoto meteen laten laden (grootste element bovenaan; scheelt seconden op mobiel).
+    var pre = document.createElement('link');
+    pre.rel = 'preload'; pre.as = 'image'; pre.fetchPriority = 'high';
+    pre.href = SUPA + '/storage/v1/object/public/huisfotos/' + h.id + '/img/hero.jpg';
+    document.head.appendChild(pre);
+    if ((h.content || {}).intro) {
       var d = document.createElement('meta'); d.name = 'description'; d.content = String(h.content.intro).slice(0, 160);
       document.head.appendChild(d);
     }
+    // De <base> wijst naar de fotomap; het klimaatoverzicht moet naar onze eigen worker.
+    window.VH_CLIMATE_API = window.VH_CLIMATE_API || location.origin + '/api/klimaat';
     var base = document.createElement('base');
     base.href = SUPA + '/storage/v1/object/public/huisfotos/' + h.id + '/';
     document.head.prepend(base);
@@ -177,12 +191,31 @@
     await loadScript(KIT + 'kit/data.js');
     await loadScript(KIT + 'kit/i18n.js');
     apply(build(h));
-    BABEL.forEach(function (n) {
-      var s = document.createElement('script');
-      s.type = 'text/babel'; s.src = KIT + 'kit/' + n + '.jsx';
-      document.body.appendChild(s);
-    });
-    window.Babel.transformScriptTags();
+    // Snel: de JSX is bij het bouwen al vertaald (kit.bundle.js, scripts/kit/compile.js).
+    // Ontbreekt die (lokaal testen), dan als vroeger vertalen in de browser met Babel.
+    try {
+      await loadScript(KIT + 'kit/kit.bundle.js');
+    } catch (e) {
+      await loadScript('https://unpkg.com/@babel/standalone@7.29.0/babel.min.js');
+      BABEL.forEach(function (n) {
+        var s = document.createElement('script');
+        s.type = 'text/babel'; s.src = KIT + 'kit/' + n + '.jsx';
+        document.body.appendChild(s);
+      });
+      window.Babel.transformScriptTags();
+    }
+    if (!LIVE && (h.content || {}).vergelijker) vergelijkKnop();
+  }
+
+  // Knop naar de vergelijker (/p/vergelijk.html, zelfde token): huidige site naast het voorbeeld.
+  function vergelijkKnop() {
+    var a = document.createElement('a');
+    a.href = location.origin + '/p/vergelijk.html' + (INTERN ? '?intern' : '') + location.hash; // absoluut: <base> wijst naar de fotomap
+    a.textContent = 'Vergelijk met je huidige site';
+    a.setAttribute('style', 'position:fixed;right:16px;bottom:16px;z-index:9999;background:#01292f;color:#fff;' +
+      'font:600 15px/1 system-ui,sans-serif;padding:14px 18px;border-radius:999px;text-decoration:none;' +
+      'box-shadow:0 6px 20px rgba(0,0,0,.25)');
+    document.body.appendChild(a);
   }
 
   start().catch(function (e) { console.error(e); message('Er ging iets mis', 'Probeer het later nog eens.'); });
