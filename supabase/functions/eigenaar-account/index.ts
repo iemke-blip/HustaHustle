@@ -106,6 +106,28 @@ Deno.serve(async (req) => {
       return json({ email: inv.email });
     }
 
+    // Medewerkers (CRM): eenmalige link uit staff_invites -> zelf wachtwoord kiezen.
+    if (body.actie === "medewerker_info" || body.actie === "medewerker_welkom") {
+      if (!/^[0-9a-f]{32}$/.test(body.token ?? "")) return json({ error: "Ongeldige link." }, 404);
+      const { data: inv } = await admin.from("staff_invites").select("token, user_id, expires_at, used_at")
+        .eq("token", body.token).maybeSingle();
+      if (!inv || inv.used_at || new Date(inv.expires_at) < new Date()) {
+        return json({ error: "Deze link is verlopen of al gebruikt. Vraag om een nieuwe." }, 404);
+      }
+      const { data: prof } = await admin.from("profiles").select("full_name, role").eq("id", inv.user_id).maybeSingle();
+      if (!prof || !["beheerder", "verkoper", "support"].includes(prof.role)) return json({ error: "Geen medewerkersaccount." }, 403);
+      const { data: u, error: ue } = await admin.auth.admin.getUserById(inv.user_id);
+      if (ue || !u?.user) return json({ error: "Account niet gevonden." }, 404);
+      if (body.actie === "medewerker_info") return json({ email: u.user.email, naam: prof.full_name });
+
+      const pw = body.wachtwoord ?? "";
+      if (pw.length < 10) return json({ error: "Kies een wachtwoord van minstens 10 tekens." }, 400);
+      const { error } = await admin.auth.admin.updateUserById(inv.user_id, { password: pw, email_confirm: true });
+      if (error) throw error;
+      await admin.from("staff_invites").update({ used_at: new Date().toISOString() }).eq("token", inv.token);
+      return json({ email: u.user.email });
+    }
+
     return json({ error: "Onbekende actie" }, 400);
   } catch (e) {
     console.error(e);
