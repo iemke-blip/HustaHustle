@@ -52,7 +52,7 @@
       .map(function (k) { return [k, have[k].caption || '']; });
     if (!site.grid.length) site.grid = [['hero', (have.hero && have.hero.caption) || '']]; // de template heeft minstens één foto nodig
     site.facts = pick(c.facts, guests ? [['users', 'Max. ' + guests + ' gasten']] : []);
-    site.benIcons = pick(c.benIcons, ['badge-check', 'map-pin', 'heart']);
+    site.benIcons = pick(c.benIcons, ['badge-check', 'map-pin', 'heart']).slice(0, (c.ben || []).length); // één icoon per voordeel
     site.pillIcons = (c.pills || []).map(function (_, i) { return (c.pillIcons || [])[i] || 'check'; });
     site.rooms = { main: pick(c.rooms, []) };
     site.roomsTitle = 'Indeling';

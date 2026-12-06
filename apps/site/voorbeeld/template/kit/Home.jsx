@@ -26,7 +26,9 @@ function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit }) {
   </div>;
 }
 function Benefits({ m, lang }) {
-  const items = vhS('benIcons', ['badge-check', 'mountain-snow', 'flame']).map((ic, i) => [ic, ...I.T(lang).ben[i]]);
+  const ben = I.T(lang).ben || [];
+  const items = vhS('benIcons', ['badge-check', 'mountain-snow', 'flame']).map((ic, i) => ben[i] && [ic, ...ben[i]]).filter(Boolean);
+  if (!items.length) return null;
   return <Container m={m} style={{ paddingTop: m ? 40 : 72 }}>
     <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: m ? 20 : 40 }}>
       {items.map(([ic, h, p]) => <div key={h} style={{ display: 'flex', gap: 16 }}>
