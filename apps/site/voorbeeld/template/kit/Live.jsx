@@ -41,14 +41,19 @@ const KL = {
   en: { t: 'Climate through the year', sub: (a, b) => 'Averages ' + a + '–' + b + ' at this spot', mo: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], temp: 'Temperature by day and night', sun: 'Sunny days', wet: 'Chance of rain or snow', rain: 'Chance of rain', mm: 'Precipitation per month', snow: 'Days with fresh snow', now: 'now', note: s => 'Sunny day: on average less than 40% cloud cover. ' + (s ? 'Chance of rain or snow' : 'Chance of rain') + ': share of days with at least 1 mm of precipitation. ' + (s ? 'Days with fresh snow: at least 1 cm of snowfall. ' : '') + 'Source: Open-Meteo (ERA5), rounded. A guide, not a promise.' },
   de: { t: 'Klima im Jahresverlauf', sub: (a, b) => 'Durchschnitt ' + a + '–' + b + ' an diesem Ort', mo: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'], temp: 'Temperatur tagsüber und nachts', sun: 'Sonnige Tage', wet: 'Regen- oder Schneewahrscheinlichkeit', rain: 'Regenwahrscheinlichkeit', mm: 'Niederschlag pro Monat', snow: 'Tage mit Neuschnee', now: 'jetzt', note: s => 'Sonniger Tag: im Schnitt weniger als 40 % Bewölkung. ' + (s ? 'Regen- oder Schneewahrscheinlichkeit' : 'Regenwahrscheinlichkeit') + ': Anteil der Tage mit mindestens 1 mm Niederschlag. ' + (s ? 'Tage mit Neuschnee: mindestens 1 cm Schneefall. ' : '') + 'Quelle: Open-Meteo (ERA5), gerundet. Ein Richtwert, keine Garantie.' },
 };
-const KL_API = () => window.VH_CLIMATE_API || (/(^|\.)huusta\.com$/.test(location.hostname) ? '/api/klimaat' : 'https://huusta.com/api/klimaat');
+// Absoluut pad: op /p/ wijst <base> naar de fotomap in Supabase.
+const KL_API = () => window.VH_CLIMATE_API || (/(^|\.)huusta\.com$/.test(location.hostname) ? location.origin + '/api/klimaat' : 'https://huusta.com/api/klimaat');
 let klCache = null;
 function loadClimate() {
   if (klCache) return klCache;
   // Een site met eigen instellingen maar zonder ligging krijgt geen klimaat (niet terugvallen op Trattenbach).
   const w = window.VH_SITE && !window.VH_SITE.weather ? null : W();
-  if (!w || !isFinite(w.lat) || !isFinite(w.lon) || (!w.lat && !w.lon)) return Promise.reject(new Error('geen ligging'));
-  klCache = fetch(KL_API() + '?lat=' + w.lat + '&lon=' + w.lon + (w.elev ? '&elev=' + w.elev : '')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { if (!d.maanden || d.maanden.some(x => !x)) throw new Error('onvolledig'); return d; });
+  const n = !w && window.VH_SITE && window.VH_SITE.weatherQuery; // alleen plaats/regio/land bekend
+  let qs;
+  if (w && isFinite(w.lat) && isFinite(w.lon) && (w.lat || w.lon)) qs = '?lat=' + w.lat + '&lon=' + w.lon + (w.elev ? '&elev=' + w.elev : '');
+  else if (n && (n.plaats || n.regio)) qs = '?' + new URLSearchParams({ plaats: n.plaats || '', regio: n.regio || '', land: n.land || '' });
+  else return Promise.reject(new Error('geen ligging'));
+  klCache = fetch(KL_API() + qs).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { if (!d.maanden || d.maanden.some(x => !x)) throw new Error('onvolledig'); return d; });
   klCache.catch(() => { klCache = null; });
   return klCache;
 }
@@ -65,7 +70,7 @@ function Climate({ m, lang = 'nl', style }) {
   const lo = Math.min(...M.map(x => x.tmin)), hi = Math.max(...M.map(x => x.tmax)), span = Math.max(hi - lo, 1);
   const box = { display: 'flex', flexDirection: 'column', gap: 16, padding: m ? 20 : 24, boxSizing: 'border-box', background: 'var(--surface-card)', color: 'var(--text-1)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)', ...style };
   const muted = { color: 'var(--text-2)' };
-  const head = <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}><span style={{ fontWeight: 700, fontSize: 17 }}>{L.t} · {W().label}</span><span style={{ fontSize: 16, ...muted }}>{L.sub(d.van, d.tot)}</span></div>;
+  const head = <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}><span style={{ fontWeight: 700, fontSize: 17 }}>{L.t} · {window.VH_SITE && !window.VH_SITE.weather && window.VH_SITE.weatherQuery ? window.VH_SITE.weatherQuery.label : W().label}</span><span style={{ fontSize: 16, ...muted }}>{L.sub(d.van, d.tot)}</span></div>;
   const note = <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, ...muted }}>{L.note(hasSnow)}</p>;
   const I = ({ n }) => <span aria-hidden="true" style={{ color: 'var(--accent-text)', display: 'inline-flex' }}><NS.Icon name={n} size={18} /></span>;
   const hl = i => i === cur ? { background: 'var(--accent-soft)', borderRadius: 'var(--radius-sm)' } : null;
