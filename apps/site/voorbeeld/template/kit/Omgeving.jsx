@@ -41,15 +41,16 @@ function OmgevingScreen({ m, n, house, lang, setLang, onNav, empty }) {
           {!m && <Icon name="chevron-right" />}
         </div>)}</div>}
     </Section>
-    <Section m={m} alt><SectionHead m={m} kicker={u('In beeld')} title={u('De omgeving')} /><window.VHAreaPhotos m={m} /></Section>
+    {(window.vhS('areaPics', [0]) || []).length > 0 && <Section m={m} alt><SectionHead m={m} kicker={u('In beeld')} title={u('De omgeving')} /><window.VHAreaPhotos m={m} /></Section>}
     <window.VHFood m={m} />
-    <Section m={m} alt>
+    {window.VHBlog && <window.VHBlog m={m} />}
+    {window.VH_DATA.tips.length > 0 && <Section m={m} alt>
       <SectionHead m={m} kicker={u('Tips van de eigenaar')} title={u('Wat wij zelf doen')} />
       <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: 16 }}>
         {window.VH_DATA.tips.map(([h, p]) =>
           <div key={h} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 24, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)' }}><h3 style={{ fontSize: 20 }}>{h}</h3><p style={{ fontSize: 16, color: 'var(--text-2)' }}>{p}</p></div>)}
       </div>
-    </Section>
+    </Section>}
     <VHFooter m={m} house={house} lang={lang} />
     {m && <StickyBookBar position="sticky" from={house.from} unit={window.VH_I18N.T(lang).nightS} cta={window.vhT(lang, 'price')} onCta={() => onNav('boeken')} />}
   </div>;

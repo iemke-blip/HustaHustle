@@ -9,10 +9,14 @@
 //          url = pagina van de eigen site: reviews uit schema.org (JSON-LD) worden vanzelf overgenomen;
 //          reviews = [{name, from, date, score, scale, text, source, stay}] die de agent zelf van de eigen site las (gastenboek);
 //          scores = [{score, scale, count, url}] totaalscore van Booking.com/Airbnb/Google, alleen met link naar de advertentie.
+//   omgeving {house_id, overschrijf?}  eten (food), omgeving (places) en vrije omgevingsfoto's (areaPics) bij het huis zetten,
+//          met echte adressen uit OpenStreetMap en foto's van Wikimedia Commons. Alleen lege velden, tenzij overschrijf=true.
+//          Duurt ~45 seconden (Nominatim: 1 verzoek per seconde).
 // Platforms (Airbnb, Booking, Marktplaats e.d.) worden geweigerd: geen scraping, alleen eigen sites.
 // Enige uitzondering: foto (zie daar) voor advertentiefoto's van Marktplaats-leads (akkoord Iemke 5 dec).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { zoekFotos, zoekOmgeving } from "./omgeving.ts";
 import { mergeReviews, mergeScores, normalizeReview, normalizeScore, reviewsFromJsonLd, type Review, type ReviewScore } from "./reviews.ts";
 
 const SKIP_DOMAINS = [
@@ -212,6 +216,52 @@ async function reviews(body: { house_id?: string; url?: string; reviews?: unknow
   return json({ ok: true, added: merged.added, total: merged.list.length, scores: reviewScores, skipped });
 }
 
+async function omgeving(body: { house_id?: string; overschrijf?: boolean }) {
+  const { house_id } = body;
+  if (!house_id || !/^[0-9a-f-]{36}$/.test(house_id)) return json({ error: "house_id ontbreekt" }, 400);
+  const sb = db();
+  const { data: house, error: hErr } = await sb.from("houses").select("id, content, region, country").eq("id", house_id).single();
+  if (hErr || !house) return json({ error: "Huis niet gevonden" }, 404);
+  const c = (house.content ?? {}) as Record<string, unknown>;
+  let coords = Array.isArray(c.coords) && c.coords.length === 2 ? (c.coords as number[]).map(Number) : null;
+  const patch: Record<string, unknown> = {};
+  if (!coords) {
+    // Ligging opzoeken op plaats, regio en land.
+    const q = [c.place, house.region, house.country].filter(Boolean).join(", ");
+    if (!q) return json({ error: "Geen coördinaten en geen plaats bekend" }, 400);
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q),
+      { headers: { "User-Agent": "HuustaOmgeving/1.0 (https://huusta.com; hallo@huusta.com)" } });
+    const hit = r.ok ? (await r.json())[0] : null;
+    if (!hit) return json({ error: "Plaats niet gevonden: " + q }, 404);
+    coords = [Math.round(Number(hit.lat) * 1000) / 1000, Math.round(Number(hit.lon) * 1000) / 1000];
+    patch.coords = coords;
+    await new Promise((ok) => setTimeout(ok, 1100));
+  }
+  const leeg = (k: string) => body.overschrijf || !Array.isArray(c[k]) || !(c[k] as unknown[]).length;
+  const res: Record<string, unknown> = {};
+  if (leeg("food") || leeg("places")) {
+    const o = await zoekOmgeving(coords[0], coords[1]);
+    if (leeg("food") && o.food.length) patch.food = o.food;
+    if (leeg("places") && o.places.length) patch.places = o.places;
+    res.food = o.food.reduce((t, g) => t + (g[2] as unknown[]).length, 0);
+    res.places = o.places.length;
+    if (o.fouten.length) res.fouten = o.fouten;
+  }
+  if (leeg("areaPics")) {
+    try {
+      const f = await zoekFotos(coords[0], coords[1]);
+      if (f.length) patch.areaPics = f;
+      res.areaPics = f.length;
+    } catch (e) { res.areaPics = "mislukt: " + String(e).slice(0, 80); }
+  }
+  if (Object.keys(patch).length) {
+    patch.omgevingBron = { datum: new Date().toISOString().slice(0, 10), bron: "OpenStreetMap (Nominatim), Wikimedia Commons" };
+    const { error } = await sb.rpc("house_content_merge", { p_house: house_id, p_patch: patch });
+    if (error) return json({ error: error.message }, 500);
+  }
+  return json({ ok: true, bijgewerkt: Object.keys(patch), ...res });
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Alleen POST" }, 405);
   const got = req.headers.get("x-agent-token") ?? "";
@@ -226,7 +276,8 @@ Deno.serve(async (req) => {
       case "pagina": return await pagina(body as never);
       case "foto": return await foto(body as never);
       case "reviews": return await reviews(body as never);
-      default: return json({ error: "Onbekende actie (zoek, pagina, foto, reviews)" }, 400);
+      case "omgeving": return await omgeving(body as never);
+      default: return json({ error: "Onbekende actie (zoek, pagina, foto, reviews, omgeving)" }, 400);
     }
   } catch (e) {
     return json({ error: String(e).slice(0, 300) }, 500);

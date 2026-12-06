@@ -177,7 +177,8 @@ function HomeScreen(p) {
     <Reviews {...p} />
     <Area {...p} />
     <window.VHFood m={m} compact onNav={p.onNav} />
-    <Agenda m={m} lang={p.lang} />
+    {window.VH_DATA.events.length > 0 && <Agenda m={m} lang={p.lang} />}
+    {window.VHBlog && <window.VHBlog m={m} />}
     <Owner m={m} house={house} lang={p.lang} />
     <Section m={m}><NewsletterBlock {...(I.data(p.lang) ? I.data(p.lang).news : {})} /></Section>
     <VHFooter m={m} house={house} lang={p.lang} />

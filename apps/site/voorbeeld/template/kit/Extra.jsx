@@ -12,16 +12,19 @@ const STORIES = [
   ['sfeer-vacht.jpg', 'Wijn en een vacht op het balkon', 'Na de laatste afdaling', 'Eerst de sauna, dan een glas op het balkon terwijl de zon achter de bergen zakt. Binnen knapt de houtkachel en staat de lange tafel klaar voor iedereen.'],
   ['sfeer-terras.jpg', 'Houten bank op het terras', 'Zomer in het dal', 'Buiten ontbijten op het terras, de Krimmler Watervallen op tien minuten, en ’s avonds is het zo stil dat je alleen de beek hoort.']
 ];
+const img = f => /^(https?:)?\/\//.test(f) || f.startsWith('img/') ? f : 'img/' + f;
 function Sfeer({ m }) {
+  const ST = vhS('stories', STORIES) || [];
+  if (!ST.length) return null;
   return <Section m={m} id="sfeer">
     <SectionHead m={m} kicker={u('Sfeer')} title={vhS('sfeerTitle', 'Zo voelt een week in Trattenbach')}>{vhS('sfeerIntro', 'Oud hout, bergzicht en ruimte om samen te zijn. Een paar momenten uit een week hier.')}</SectionHead>
     <div style={{ display: 'flex', flexDirection: 'column', gap: m ? 32 : 56 }}>
-      {vhS('stories', STORIES).map(([img, alt, h, p], i) => <div key={h} style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '1.2fr 1fr', gap: m ? 16 : 48, alignItems: 'center' }}>
-        <div style={{ order: m || i % 2 === 0 ? 0 : 1 }}><Photo src={'img/' + img} alt={alt} ratio="3/2" /></div>
+      {ST.map(([pic, alt, h, p], i) => <div key={h} style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '1.2fr 1fr', gap: m ? 16 : 48, alignItems: 'center' }}>
+        <div style={{ order: m || i % 2 === 0 ? 0 : 1 }}><Photo src={img(pic)} alt={alt} ratio="3/2" /></div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}><h3 style={{ fontSize: m ? 24 : 30 }}>{h}</h3><p style={{ fontSize: m ? 17 : 19, lineHeight: 1.6, color: 'var(--text-2)' }}>{p}</p></div>
       </div>)}
       <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(4,1fr)', gap: 8 }}>
-        {vhS('sfeerGrid', [['sfeer-wijn.jpg', 'Wijn op het balkon met bergzicht'], ['sfeer-hartje.jpg', 'Luik met hartje'], ['balkon.jpg', 'Balkon met uitzicht op het dal'], ['buiten-2.jpg', 'Het huis van buiten']]).map(([f, a]) => <Photo key={f} src={'img/' + f} alt={a} ratio="1/1" />)}
+        {vhS('sfeerGrid', [['sfeer-wijn.jpg', 'Wijn op het balkon met bergzicht'], ['sfeer-hartje.jpg', 'Luik met hartje'], ['balkon.jpg', 'Balkon met uitzicht op het dal'], ['buiten-2.jpg', 'Het huis van buiten']]).map(([f, a]) => <Photo key={f} src={img(f)} alt={a} ratio="1/1" />)}
       </div>
     </div>
   </Section>;
@@ -81,7 +84,7 @@ function Practical({ m }) {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
           <div>{RM[unit].map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--border)', fontSize: 16 }}><span style={{ color: 'var(--text-2)' }}>{k}</span><span style={{ fontWeight: 600, textAlign: 'right' }}>{v}</span></div>)}
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', fontSize: 16 }}><span style={{ color: 'var(--text-2)' }}>{u('Oppervlakte')}</span><span style={{ color: 'var(--text-2)' }}>{vhS('size', u('volgt'))}</span></div></div>
-          {(() => { const FP = vhS('floorplan', null); const fp = FP && (typeof FP === 'string' ? FP : FP[unit]); return fp ? <FloorPlan src={fp} unit={unit} m={m} /> : <Photo ratio="4/3" label={u('Plattegrond volgt')} />; })()}
+          {(() => { const FP = vhS('floorplan', null); const fp = FP && (typeof FP === 'string' ? FP : FP[unit]); return fp ? <FloorPlan src={fp} unit={unit} m={m} /> : Object.keys(RM).length > 1 ? <Photo ratio="4/3" label={u('Plattegrond volgt')} /> : null; })()}
         </div>
       </div>
     </div>
@@ -113,9 +116,48 @@ function FoodDrink({ m, compact }) {
   </div>;
 }
 function FoodSection({ m, compact, onNav }) {
+  if (!(vhS('food', FOOD0) || []).length) return null;
   return <Section m={m} id="eten">
     <SectionHead m={m} kicker={u('Eten, drinken en winkels')} title={compact ? vhS('foodTitle', 'Uit eten en après-ski') : u('Waar eet en drink je?')} action={compact && !m && onNav && <Button variant="secondary" iconRight="arrow-right" onClick={() => onNav('omgeving')}>{u('Alle adressen')}</Button>} />
     <FoodDrink m={m} compact={compact} />
+  </Section>;
+}
+
+/* ---------- Blog: verhalen en tips over de plek (vhS('blog', [{t, kicker, intro, img, alt, body: [alinea], list: [[naam, tekst]]}])) ---------- */
+function Blog({ m }) {
+  const B = vhS('blog', []) || [];
+  const [open, setOpen] = React.useState(null);
+  React.useEffect(() => { if (open === null) return; const k = e => { if (e.key === 'Escape') setOpen(null); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [open]);
+  if (!B.length) return null;
+  const A = open !== null && B[open];
+  return <Section m={m} alt id="blog">
+    <SectionHead m={m} kicker={u('Blog')} title={vhS('blogTitle', u('Verhalen en tips'))}>{vhS('blogIntro', '')}</SectionHead>
+    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(' + Math.min(3, B.length) + ',minmax(0,1fr))', gap: 20 }}>
+      {B.map((b, i) => <article key={b.t} style={{ display: 'flex', flexDirection: 'column', background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+        <Photo src={b.img ? img(b.img) : undefined} alt={b.alt || b.t} ratio="3/2" radius="0" label={u('Foto volgt')} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 20, flex: 1 }}>
+          {b.kicker && <span style={vhLabel}>{b.kicker}</span>}
+          <h3 style={{ fontSize: 22 }}>{b.t}</h3>
+          <p style={{ fontSize: 16, lineHeight: 1.55, color: 'var(--text-2)' }}>{b.intro}</p>
+          <div style={{ marginTop: 'auto' }}><Button variant="ghost" iconRight="arrow-right" onClick={() => { setOpen(i); if (window.vhTrack) window.vhTrack('blog_open', { t: b.t }); }}>{u('Lees verder')}</Button></div>
+        </div>
+      </article>)}
+    </div>
+    {A && <div role="dialog" aria-modal="true" aria-label={A.t} onClick={e => { if (e.target === e.currentTarget) setOpen(null); }} style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(14,14,12,.6)', display: 'flex', alignItems: m ? 'flex-end' : 'center', justifyContent: 'center', padding: m ? 0 : 24 }}>
+      <article style={{ boxSizing: 'border-box', width: m ? '100%' : 'min(760px, 100%)', maxHeight: m ? '90vh' : '88vh', overflowY: 'auto', background: 'var(--surface-card)', borderRadius: m ? '16px 16px 0 0' : 'var(--radius-lg)' }}>
+        {A.img && <Photo src={img(A.img)} alt={A.alt || A.t} ratio="16/9" radius="0" />}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: m ? 20 : 32 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>{A.kicker && <span style={vhLabel}>{A.kicker}</span>}<h2 style={{ fontSize: m ? 26 : 32 }}>{A.t}</h2></div>
+            <button onClick={() => setOpen(null)} aria-label={u('Sluiten')} style={{ flex: 'none', width: 44, height: 44, borderRadius: 22, border: '1px solid var(--border)', background: 'var(--surface-card)', display: 'grid', placeItems: 'center', cursor: 'pointer', color: 'var(--text-1)' }}><Icon name="x" size={20} /></button>
+          </div>
+          <p style={{ fontSize: 18, lineHeight: 1.6, fontWeight: 600 }}>{A.intro}</p>
+          {(A.body || []).map((p, j) => <p key={j} style={{ fontSize: 17, lineHeight: 1.65, color: 'var(--text-2)' }}>{p}</p>)}
+          {(A.list || []).length > 0 && <div>{A.list.map(([n, t]) => <div key={n} style={{ padding: '10px 0', borderTop: '1px solid var(--border)' }}><strong style={{ fontSize: 16 }}>{n}</strong><div style={{ fontSize: 15, color: 'var(--text-2)' }}>{t}</div></div>)}</div>}
+          {A.bron && <p style={{ fontSize: 14, color: 'var(--text-2)' }}>{A.bron}</p>}
+        </div>
+      </article>
+    </div>}
   </Section>;
 }
 
@@ -127,9 +169,10 @@ const AREA_PICS = [
   ['omg-gerlospass', 'Zomer langs de Gerlospas', 'Zairon', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Gerlospass_23.JPG']
 ];
 function AreaPhotos({ m }) {
+  if (!(vhS('areaPics', AREA_PICS) || []).length) return null;
   return <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(4,1fr)', gap: 10 }}>
     {vhS('areaPics', AREA_PICS).map(([f, cap, by, lic, url]) => <figure key={f} style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <Photo src={'img/omg/' + f + '.jpg'} alt={cap} ratio="4/3" />
+      <Photo src={/^(https?:)?\/\//.test(f) ? f : 'img/omg/' + f + '.jpg'} alt={cap} ratio="4/3" />
       <figcaption style={{ fontSize: 14, lineHeight: 1.35 }}><span style={{ display: 'block', fontWeight: 600 }}>{cap}</span>{url ? <a href={url} target="_blank" rel="noopener" style={{ color: 'var(--text-2)', fontSize: 12 }}>{u('Foto')}: {by} · {lic}</a> : <span style={{ color: 'var(--text-2)', fontSize: 12 }}>{by}</span>}</figcaption>
     </figure>)}
   </div>;
@@ -232,5 +275,5 @@ function PhotoOverlay({ m, onClose, house }) {
     </div>
   </div>;
 }
-Object.assign(window, { VHAreaPhotos: AreaPhotos, VHSfeer: Sfeer, VHPractical: Practical, VHFood: FoodSection, VH_ROOMS: ROOMS, VHRoomTour: RoomTour, VHFloorPlan: FloorPlan, VHPhotoOverlay: PhotoOverlay, vhRoomList: roomList, vhRoomUnits: roomUnits, VH_ROOM_PHOTOS: ROOM_PHOTOS, VH_AMEN: AMEN });
+Object.assign(window, { VHBlog: Blog, VHAreaPhotos: AreaPhotos, VHSfeer: Sfeer, VHPractical: Practical, VHFood: FoodSection, VH_ROOMS: ROOMS, VHRoomTour: RoomTour, VHFloorPlan: FloorPlan, VHPhotoOverlay: PhotoOverlay, vhRoomList: roomList, vhRoomUnits: roomUnits, VH_ROOM_PHOTOS: ROOM_PHOTOS, VH_AMEN: AMEN });
 })();
