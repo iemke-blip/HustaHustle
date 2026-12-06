@@ -130,7 +130,10 @@
     ov.contact = pick(c.contact, 'Telefoon en e-mail van de eigenaar');
     ov.reg = LIVE ? (reg ? 'Registratienummer ' + reg : '') : 'Voorbeeld van je nieuwe website, gemaakt door Huusta. Nog niet openbaar.';
     var note = pick(price.note, '');
-    return { site: site, data: data, ov: ov, note: note };
+    var out = { site: site, data: data, ov: ov, note: note };
+    // Lege blokken aanvullen met feiten en (op voorbeeldsites) uitleg hoe we ze vullen; zie aanvul.js.
+    if (window.VH_AANVUL) window.VH_AANVUL(h, c, out, LIVE);
+    return out;
   }
 
   // Gastenreviews uit houses.content (beheerd in mijn.huusta.com en het CRM, of door de sales-agent van de eigen site gehaald).
