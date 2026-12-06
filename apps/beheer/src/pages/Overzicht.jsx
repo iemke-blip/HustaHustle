@@ -15,6 +15,7 @@ function checks(h, refs) {
     ['Minstens 8 faciliteiten aangevinkt', amen >= 8, '/faciliteiten'],
     ['Ligging op de kaart (voor weer en kaart)', !!c.coords, '/omgeving'],
     ['Minstens 3 tips in de omgeving', (c.places || []).length >= 3, '/omgeving'],
+    ['Reviews van gasten of je score op Booking/Airbnb', (c.reviews || []).some((r) => !r.hidden && r.text) || (c.reviewScores || []).some((x) => x.score && x.count), '/reviews'],
     ['Webcam in de buurt', (c.webcams || []).some((w) => w.src), '/omgeving'],
     ['Basisprijs per nacht en schoonmaak', !!(p.base && p.clean !== undefined && p.clean !== ''), '/prijzen'],
     ['Drukke periodes (vakanties en evenementen)', (p.periods || []).length > 0, '/prijzen'],

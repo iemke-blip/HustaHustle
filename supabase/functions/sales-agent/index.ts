@@ -5,10 +5,15 @@
 //   zoek   {query, page}           Serper-zoekopdracht, zelfde filters als het CRM-zoekscherm (zoek-leads)
 //   pagina {url}                   eigen site van een eigenaar ophalen: titel, tekst, foto's, interne links
 //   foto   {house_id, key, url, caption?}  foto van de eigen site in bucket huisfotos zetten voor de voorbeeldsite
+//   reviews {house_id, url?, reviews?, scores?}  gastenreviews bij het huis zetten (houses.content.reviews / reviewScores):
+//          url = pagina van de eigen site: reviews uit schema.org (JSON-LD) worden vanzelf overgenomen;
+//          reviews = [{name, from, date, score, scale, text, source, stay}] die de agent zelf van de eigen site las (gastenboek);
+//          scores = [{score, scale, count, url}] totaalscore van Booking.com/Airbnb/Google, alleen met link naar de advertentie.
 // Platforms (Airbnb, Booking, Marktplaats e.d.) worden geweigerd: geen scraping, alleen eigen sites.
 // Enige uitzondering: foto (zie daar) voor advertentiefoto's van Marktplaats-leads (akkoord Iemke 5 dec).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { mergeReviews, mergeScores, normalizeReview, normalizeScore, reviewsFromJsonLd, type Review, type ReviewScore } from "./reviews.ts";
 
 const SKIP_DOMAINS = [
   "airbnb.", "booking.com", "vrbo.", "expedia.", "tripadvisor.", "holidu.", "hometogo.",
@@ -171,6 +176,42 @@ async function foto(body: { house_id?: string; key?: string; url?: string; capti
   return json({ ok: true, path, bytes: buf.length });
 }
 
+async function reviews(body: { house_id?: string; url?: string; reviews?: unknown[]; scores?: unknown[] }) {
+  const { house_id } = body;
+  if (!house_id || !/^[0-9a-f-]{36}$/.test(house_id)) return json({ error: "house_id ontbreekt" }, 400);
+  const sb = db();
+  const { data: house, error: hErr } = await sb.from("houses").select("id, content").eq("id", house_id).single();
+  if (hErr || !house) return json({ error: "Huis niet gevonden" }, 404);
+  const incoming: Review[] = [];
+  const skipped: string[] = [];
+  if (body.url) {
+    const url = publicHttpUrl(body.url);
+    if (!url) return json({ error: "Ongeldige url" }, 400);
+    if (isPlatform(url.hostname.replace(/^www\./, "").toLowerCase())) {
+      return json({ error: "Reviews van platformen (Airbnb, Booking e.d.) worden niet overgenomen; geef alleen de totaalscore met link mee via scores" }, 403);
+    }
+    const res = await fetch(url, { headers: { "User-Agent": UA, "Accept": "text/html" }, redirect: "follow" });
+    if (!res.ok) return json({ error: `Site gaf ${res.status}` }, 502);
+    incoming.push(...reviewsFromJsonLd((await res.text()).slice(0, 1_500_000), res.url));
+  }
+  for (const r of body.reviews ?? []) {
+    const n = r && typeof r === "object" ? normalizeReview(r as Record<string, unknown>, "Eigen site") : null;
+    if (n) incoming.push(n); else skipped.push(String((r as { text?: string })?.text ?? "").slice(0, 40));
+  }
+  const scores: ReviewScore[] = [];
+  for (const s of body.scores ?? []) {
+    const n = s && typeof s === "object" ? normalizeScore(s as Record<string, unknown>) : null;
+    if (n) scores.push(n); else skipped.push("score: " + JSON.stringify(s).slice(0, 60));
+  }
+  // Laatste stand lezen en alleen de reviewvelden bijwerken (de eigenaar kan tegelijk in mijn.huusta.com werken).
+  const content = (house.content ?? {}) as Record<string, unknown>;
+  const merged = mergeReviews((content.reviews as Review[]) ?? [], incoming);
+  const reviewScores = mergeScores((content.reviewScores as ReviewScore[]) ?? [], scores);
+  const { error } = await sb.rpc("house_reviews_set", { p_house: house_id, p_reviews: merged.list, p_scores: reviewScores });
+  if (error) return json({ error: error.message }, 500);
+  return json({ ok: true, added: merged.added, total: merged.list.length, scores: reviewScores, skipped });
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Alleen POST" }, 405);
   const got = req.headers.get("x-agent-token") ?? "";
@@ -184,7 +225,8 @@ Deno.serve(async (req) => {
       case "zoek": return await zoek(body as never);
       case "pagina": return await pagina(body as never);
       case "foto": return await foto(body as never);
-      default: return json({ error: "Onbekende actie (zoek, pagina, foto)" }, 400);
+      case "reviews": return await reviews(body as never);
+      default: return json({ error: "Onbekende actie (zoek, pagina, foto, reviews)" }, 400);
     }
   } catch (e) {
     return json({ error: String(e).slice(0, 300) }, 500);

@@ -72,3 +72,14 @@ React + Vite, zelfde opzet als het CRM. Eigenaren beheren hier teksten, foto's, 
 ## Klimaatoverzicht
 
 De weermodule van de template toont naast het weerbericht een klimaatoverzicht per maand (temperatuur, zonnige dagen, kans op regen/sneeuw, neerslag, dagen met verse sneeuw). De worker rekent dat uit 10 jaar Open-Meteo-archiefdata voor de ligging van het huis (`VH_SITE.weather`). De gratis Open-Meteo-API is alleen voor niet-commercieel gebruik; zet voor productie de Cloudflare-secret `OPEN_METEO_API_KEY` (betaald abonnement), dan gaat de vraag naar de commerciële API.
+
+
+## Gastenreviews
+
+De gastenwebsite toont onder "Wat gasten zeggen" de reviews uit `houses.content.reviews` en per platform de totaalscore uit `houses.content.reviewScores` (met link naar de advertentie). De hoogste score (meeste reviews) staat ook als badge in de hero. Verborgen reviews tellen nergens mee. Onder de reviews staat automatisch waar ze vandaan komen en hoe de score berekend is (regels ACM: bron noemen, ook kritische reviews tonen).
+
+- **Voorbeeldsites:** de sales-agent neemt reviews van de eigen site van de eigenaar mee (actie `reviews` van edge function `sales-agent`: schema.org-reviews vanzelf, gastenboektekst letterlijk). Totaalscore van Booking.com/Airbnb/Google mag mee, alleen met link naar de advertentie.
+- **Niet toegestaan:** reviewteksten van Airbnb of Booking.com kopiëren of die platforms scrapen (voorwaarden platforms). De functie weigert dat.
+- **Beheer:** eigenaar in mijn.huusta.com, scherm Reviews (toevoegen, verbergen met reden, platformscores). Het CRM toont per huis een samenvatting met een link naar dat scherm.
+- **Vergelijker:** reviews tellen bij Vertrouwen +30. Komen ze na het meten bij, dan rekent `vergelijk.html` ze vanzelf mee (tenzij `vergelijker.reviewsMeegeteld` al `true` is).
+- **Later:** reviews van Airbnb en Booking.com voor live klanten via de Channex Reviews-API (na de Channex-koppeling, eerst voorwaarden checken).

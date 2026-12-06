@@ -47,7 +47,9 @@
     site.storageKey = (LIVE ? 'vh-site-' : 'vh-preview-') + h.id;
     site.adminHref = '';
     site.hero = 'img/hero.jpg';
-    site.reviewCount = 0; site.score = undefined; site.scoreSource = undefined;
+    var rv = reviews(c);
+    site.reviewCount = rv.badge ? rv.badge.count : 0; site.score = rv.badge && rv.badge.score; site.scoreSource = rv.badge && rv.badge.source;
+    site.reviewScores = rv.scores; site.reviewNote = rv.note;
     site.grid = ['living', 'kitchen', 'bedroom', 'terrace', 'extra'].filter(function (k) { return have[k]; })
       .map(function (k) { return [k, have[k].caption || '']; });
     if (!site.grid.length) site.grid = [['hero', (have.hero && have.hero.caption) || '']]; // de template heeft minstens één foto nodig
@@ -93,7 +95,7 @@
     data.owner = { name: pick(o.name, ''), photo: have.owner ? 'img/owner.jpg' : '', title: pick(o.title, o.name ? 'Hoi, wij zijn ' + o.name : ''),
       intro: pick(o.intro, ''), cv: (o.cv || []) };
     data.socials = [];
-    data.reviews = []; data.events = []; data.places = []; data.tips = pick(c.tips, []);
+    data.reviews = rv.list; data.events = []; data.places = []; data.tips = pick(c.tips, []);
     // Wat de eigenaar in de beheeromgeving (mijn.huusta.com) invult: omgeving, agenda en webcam.
     var ICON = { 'Eten en drinken': 'utensils', 'Skiën': 'mountain-snow', 'Wandelen en fietsen': 'footprints', 'Met kinderen': 'baby',
       'Cultuur': 'landmark', 'Boodschappen': 'shopping-basket', 'Water': 'waves' };
@@ -124,6 +126,40 @@
     ov.reg = LIVE ? (reg ? 'Registratienummer ' + reg : '') : 'Voorbeeld van je nieuwe website, gemaakt door Huusta. Nog niet openbaar.';
     var note = pick(price.note, '');
     return { site: site, data: data, ov: ov, note: note };
+  }
+
+  // Gastenreviews uit houses.content (beheerd in mijn.huusta.com en het CRM, of door de sales-agent van de eigen site gehaald).
+  //   content.reviews      [{name, from, date:'JJJJ-MM', score, scale, text, source, url, stay, hidden}]
+  //   content.reviewScores [{source, score, scale, count, url}]  totaalscore per platform (Booking, Airbnb, Google), met link
+  // Verborgen reviews tellen nergens mee. Onder de reviews staat altijd waar ze vandaan komen (regels ACM).
+  var MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+  function reviews(c) {
+    var num = function (v) { var n = Number(String(v == null ? '' : v).replace(',', '.')); return v === '' || v == null || isNaN(n) ? undefined : n; };
+    var list = (c.reviews || []).filter(function (r) { return r && !r.hidden && r.text && String(r.text).trim(); })
+      .sort(function (a, b) { return String(b.date || '') < String(a.date || '') ? -1 : 1; })
+      .map(function (r) {
+        var d = /^(\d{4})-(\d{2})/.exec(r.date || '');
+        var sc = num(r.score), scale = num(r.scale) || 10;
+        return { name: r.name || 'Gast', origin: r.from || '', date: d ? MAANDEN[Number(d[2]) - 1] + ' ' + d[1] : (r.date || ''),
+          score: sc, scale: scale, source: r.source || 'Eigen gasten', stay: r.stay || '', text: String(r.text).trim() };
+      });
+    var scores = (c.reviewScores || []).map(function (s) {
+      return { source: s.source, score: num(s.score), scale: num(s.scale) || 10, count: Math.round(num(s.count) || 0), url: s.url || '' };
+    }).filter(function (s) { return s.source && s.score && s.count; });
+    // Eigen reviews met een cijfer tellen als eigen score (omgerekend naar 10), als er geen platform met meer reviews is.
+    var eigen = list.filter(function (r) { return typeof r.score === 'number'; });
+    var all = scores.slice();
+    if (eigen.length) {
+      var gem = eigen.reduce(function (t, r) { return t + r.score * 10 / r.scale; }, 0) / eigen.length;
+      all.push({ source: 'deze site', score: Math.round(gem * 10) / 10, scale: 10, count: eigen.length });
+    }
+    var badge = all.sort(function (a, b) { return b.count - a.count; })[0];
+    var bronnen = list.map(function (r) { return r.source; }).concat(scores.map(function (s) { return s.source; }))
+      .filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    var note = bronnen.length ? 'Waar deze reviews vandaan komen: ' + bronnen.join(', ') + '. We tonen alle reviews van echte gasten, ook kritische, ' +
+      'met de nieuwste eerst. Scores van Booking.com, Airbnb en Google zijn het gemiddelde op dat platform; klik erop om alle reviews daar te lezen.' +
+      (eigen.length ? ' De score van deze site is het gemiddelde van de reviews hierboven.' : '') : '';
+    return { list: list, scores: scores, badge: badge, note: note };
   }
 
   function apply(cfg) {

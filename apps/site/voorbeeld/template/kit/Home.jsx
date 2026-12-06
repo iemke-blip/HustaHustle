@@ -81,12 +81,34 @@ function Availability({ m, n, house, lang, empty, onNav, unit, setUnit }) {
   </Section>;
 }
 function Reviews({ m, empty, lang }) {
-  const R = window.VH_DATA.reviews;
+  const R = (window.VH_DATA.reviews || []).filter(r => r && r.text);
+  const S = (vhS('reviewScores', []) || []).filter(s => s && s.score && s.count);
+  const note = vhS('reviewNote', '');
   const X = I.T(lang);
+  const [all, setAll] = React.useState(false);
+  const [open, setOpen] = React.useState({});
+  const shown = all ? R : R.slice(0, 6);
+  const more = { nl: ['Toon alle ', ' reviews', 'Lees meer', 'Bekijk op '], de: ['Alle ', ' Bewertungen zeigen', 'Weiterlesen', 'Ansehen auf '], en: ['Show all ', ' reviews', 'Read more', 'View on '] }[lang] || ['Toon alle ', ' reviews', 'Lees meer', 'Bekijk op '];
+  const card = (r, i) => {
+    const long = r.text.length > 380 && !open[i];
+    const text = long ? <>{r.text.slice(0, 360).replace(/\s+\S*$/, '').replace(/[\s.,;:!?]+$/, '')}… <a onClick={() => setOpen({ ...open, [i]: true })} style={{ cursor: 'pointer', color: 'var(--accent-text)', fontWeight: 600 }}>{more[2]}</a></> : r.text;
+    if (typeof r.score === 'number') return <ReviewCard key={i} name={r.name} origin={r.origin} date={r.date} score={r.score} scale={r.scale || 10} source={r.source} stay={r.stay} text={text} />;
+    return <article key={i} style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 24, background: 'var(--surface-card)', color: 'var(--text-1)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)' }}>
+      <span style={{ ...vhLabel }}>{r.source}</span>
+      <p style={{ margin: 0, fontSize: 17, lineHeight: 1.55, textWrap: 'pretty' }}>{text}</p>
+      <footer style={{ marginTop: 'auto', lineHeight: 1.3 }}><b style={{ fontSize: 16 }}>{r.name || ''}{r.origin ? ', ' + r.origin : ''}</b><br /><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{r.stay ? r.stay + ' · ' : ''}{r.date || ''}</span></footer>
+    </article>;
+  };
   return <Section m={m} id="reviews">
     <SectionHead m={m} kicker={t(lang, 'reviews')} title={X.revT} />
-    {!(R && R.length) ? <ErrorMessage variant="info" title={X.revNone}>{X.revNoneP}</ErrorMessage>
-      : <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: 16 }}>{R.map(r => <ReviewCard key={r.name} {...r} />)}</div>}
+    {S.length > 0 && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>{S.map(s => {
+      const badge = <ReviewScoreBadge score={s.score} scale={s.scale || 10} count={s.count} source={s.source} />;
+      return s.url ? <a key={s.source} href={s.url} target="_blank" rel="noopener nofollow" title={more[3] + s.source} style={{ textDecoration: 'none', color: 'inherit' }}>{badge}</a> : <span key={s.source}>{badge}</span>;
+    })}</div>}
+    {!R.length ? (!S.length && <ErrorMessage variant="info" title={X.revNone}>{X.revNoneP}</ErrorMessage>)
+      : <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: 16, alignItems: 'start' }}>{shown.map(card)}</div>}
+    {R.length > 6 && !all && <div style={{ marginTop: 20 }}><Button variant="secondary" onClick={() => setAll(true)}>{more[0] + R.length + more[1]}</Button></div>}
+    {note && (R.length > 0 || S.length > 0) && <p style={{ marginTop: 20, fontSize: 15, color: 'var(--text-2)', maxWidth: 760 }}>{note}</p>}
   </Section>;
 }
 function Area({ m, lang, empty, onNav }) {
