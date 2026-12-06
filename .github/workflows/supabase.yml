@@ -18,3 +18,5 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           MOLLIE_API_KEY: ${{ secrets.MOLLIE_API_KEY }}
+          CHANNEX_API_KEY: ${{ secrets.CHANNEX_API_KEY }}
+          CHANNEX_BASE_URL: ${{ secrets.CHANNEX_BASE_URL }}

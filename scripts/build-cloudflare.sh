@@ -5,6 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf dist && mkdir -p dist
+# De prijsregels staan in de beheeromgeving en in de Channex-koppeling; ze moeten gelijk zijn.
+cmp -s apps/beheer/src/prijs.js supabase/functions/channex/prijs.js || echo "WAARSCHUWING: apps/beheer/src/prijs.js en supabase/functions/channex/prijs.js verschillen" >&2
 (cd apps/crm && npm ci && npm run build)
 cp -a apps/crm/dist dist/crm
 (cd apps/beheer && npm ci && npm run build)

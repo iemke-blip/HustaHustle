@@ -22,14 +22,13 @@ export function useConcept(pickFields = []) {
 
   async function save(extra = {}) {
     setStatus('Opslaan…'); setError('')
-    const { data: vers, error: e1 } = await supabase.from('houses').select('content').eq('id', house.id).single()
-    if (e1) { setError(e1.message); setStatus(''); return false }
-    const content = { ...(vers.content || {}) }
+    // De server voegt alleen de gewijzigde onderdelen samen, zodat opslaan op een ander scherm niets overschrijft.
+    const content = {}
     for (const k of dirty) if (!k.startsWith('@')) content[k] = c[k]
     Object.assign(content, extra)
-    const patch = { content, updated_at: new Date().toISOString() }
-    for (const k of dirty) if (k.startsWith('@')) patch[k.slice(1)] = velden[k.slice(1)]
-    const { data, error } = await supabase.from('houses').update(patch).eq('id', house.id).select('*').single()
+    const velden2 = {}
+    for (const k of dirty) if (k.startsWith('@')) velden2[k.slice(1)] = velden[k.slice(1)]
+    const { data, error } = await supabase.rpc('huis_bijwerken', { p_house_id: house.id, p_content: content, p_velden: velden2 })
     if (error) { setError(error.message); setStatus(''); return false }
     setHouse(data); setC(data.content || {}); setDirty(new Set()); setStatus('Opgeslagen')
     return true

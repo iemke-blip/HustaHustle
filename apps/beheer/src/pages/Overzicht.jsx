@@ -20,6 +20,7 @@ function checks(h, refs) {
     ['Basisprijs per nacht en schoonmaak', !!(p.base && p.clean !== undefined && p.clean !== ''), '/prijzen'],
     ['Drukke periodes (vakanties en evenementen)', (p.periods || []).length > 0, '/prijzen'],
     ['Vergelijkbare huizen op Booking.com (3 of meer)', refs >= 3, '/prijzen'],
+    ['Airbnb en Booking.com gekoppeld', !!h.channex_property_id, '/kanalen'],
     ['Teksten in het Engels en Duits', !!(c.i18n && c.i18n.en && c.i18n.de), '/teksten'],
   ]
 }

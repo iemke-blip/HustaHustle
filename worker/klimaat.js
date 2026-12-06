@@ -1,4 +1,6 @@
 // Klimaatoverzicht per maand voor de gastenwebsites: GET /api/klimaat?lat=..&lon=..[&elev=..]
+// Zonder coördinaten kan het ook op naam: /api/klimaat?plaats=..&regio=..&land=.. (zoekt de ligging op via
+// OpenStreetMap Nominatim; een land alleen is te grof en geeft geen klimaat).
 // Haalt 10 volle jaren dagwaarden op uit het Open-Meteo-archief (ERA5) en rekent per maand gemiddelden uit.
 // Het antwoord wordt 30 dagen bewaard in de Cloudflare-cache, dus Open-Meteo krijgt per huis zelden een vraag.
 // Met de Cloudflare-secret OPEN_METEO_API_KEY gaat de vraag naar de betaalde (commerciële) Open-Meteo-API.
@@ -11,6 +13,7 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods
 export async function klimaat(request, env, ctx) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
   const q = new URL(request.url).searchParams
+  if (!q.get('lat') && (q.get('plaats') || q.get('regio'))) return opNaam(q, env, ctx)
   const lat = Number(q.get('lat')), lon = Number(q.get('lon'))
   const elev = q.get('elev') === null || q.get('elev') === '' ? null : Number(q.get('elev'))
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180 || (elev !== null && (!isFinite(elev) || elev < -500 || elev > 9000))) {
@@ -70,6 +73,45 @@ export function perMaand(d) {
     }
   })
 }
+
+// Ligging opzoeken op plaats/regio/land en daarna het gewone klimaat teruggeven (ook 30 dagen gecachet).
+async function opNaam(q, env, ctx) {
+  const schoon = x => (x || '').trim().slice(0, 80)
+  const plaats = schoon(q.get('plaats')), land = schoon(q.get('land'))
+  let regio = schoon(q.get('regio'))
+  const haakjes = /\(([^)]+)\)/.exec(regio) // "Provence (Vaucluse)" -> "Vaucluse"
+  if (haakjes) regio = haakjes[1].trim()
+  regio = ALIAS[regio.toLowerCase()] || regio
+  const key = new URL('https://huusta.com/api/klimaat')
+  key.searchParams.set('plaats', plaats.toLowerCase()); key.searchParams.set('regio', regio.toLowerCase()); key.searchParams.set('land', land.toLowerCase())
+  const cache = caches.default
+  const hit = await cache.match(key.toString())
+  if (hit) return hit
+  const pogingen = plaats
+    ? [{ q: [plaats, regio, land].filter(Boolean).join(', ') }, { q: [plaats, land].filter(Boolean).join(', ') }]
+    : [{ state: regio, country: land }, { county: regio, country: land }, { q: [regio, land].filter(Boolean).join(', ') }]
+  let gevonden = null
+  for (const p of pogingen) {
+    const u = new URL('https://nominatim.openstreetmap.org/search')
+    u.search = new URLSearchParams({ ...Object.fromEntries(Object.entries(p).filter(([, v]) => v)), format: 'json', limit: '1', 'accept-language': 'nl' })
+    const r = await fetch(u, { headers: { 'user-agent': 'huusta-klimaat/1.0 (https://huusta.com)' } })
+    if (!r.ok) continue
+    const [hit1] = await r.json()
+    if (hit1 && hit1.addresstype !== 'country') { gevonden = hit1; break }
+  }
+  if (!gevonden) return json({ error: 'ligging niet gevonden' }, 404, 'public, max-age=86400')
+  const url = new URL('https://huusta.com/api/klimaat')
+  url.searchParams.set('lat', Number(gevonden.lat)); url.searchParams.set('lon', Number(gevonden.lon))
+  const res = await klimaat(new Request(url), env, ctx)
+  if (!res.ok) return res
+  const body = await res.json()
+  body.ligging = { lat: Number(gevonden.lat), lon: Number(gevonden.lon), naam: gevonden.display_name, bij: plaats ? 'plaats' : 'regio' }
+  const antwoord = json(body, 200, 'public, max-age=' + BEWAAR)
+  ctx.waitUntil(cache.put(key.toString(), antwoord.clone()))
+  return antwoord
+}
+// Nederlandse of afwijkende regionamen die Nominatim anders verkeerd vindt.
+const ALIAS = { 'le marche': 'Marche', 'marken': 'Marche' }
 
 function json(body, status, cacheControl) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cacheControl, ...CORS } })

@@ -54,7 +54,7 @@
       .map(function (k) { return [k, have[k].caption || '']; });
     if (!site.grid.length) site.grid = [['hero', (have.hero && have.hero.caption) || '']]; // de template heeft minstens één foto nodig
     site.facts = pick(c.facts, guests ? [['users', 'Max. ' + guests + ' gasten']] : []);
-    site.benIcons = pick(c.benIcons, ['badge-check', 'map-pin', 'heart']);
+    site.benIcons = pick(c.benIcons, ['badge-check', 'map-pin', 'heart']).slice(0, (c.ben || []).length); // één icoon per voordeel
     site.pillIcons = (c.pills || []).map(function (_, i) { return (c.pillIcons || [])[i] || 'check'; });
     site.rooms = { main: pick(c.rooms, []) };
     site.roomsTitle = 'Indeling';
@@ -81,7 +81,12 @@
     site.unitCards = [];
     if (c.coords) {
       site.weather = { lat: c.coords[0], lon: c.coords[1], tz: pick(c.tz, 'Europe/Amsterdam'), label: pick(c.place, h.region || '') };
-    } else { delete site.weather; }
+      delete site.weatherQuery;
+    } else {
+      delete site.weather;
+      // Geen coördinaten: het klimaatoverzicht zoekt de ligging zelf op via plaats/regio/land.
+      site.weatherQuery = { plaats: pick(c.place, ''), regio: pick(h.region, ''), land: pick(h.country, ''), label: pick(c.place, h.region || '') };
+    }
 
     var price = c.price || {};
     var data = B.data;
