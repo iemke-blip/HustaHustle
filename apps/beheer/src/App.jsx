@@ -12,10 +12,11 @@ import Omgeving from './pages/Omgeving.jsx'
 import Prijzen from './pages/Prijzen.jsx'
 import Promotie from './pages/Promotie.jsx'
 import Kanalen from './pages/Kanalen.jsx'
+import Reviews from './pages/Reviews.jsx'
 
 const NAV = [
   ['/', 'Overzicht'], ['/teksten', 'Teksten'], ['/fotos', 'Foto’s'], ['/faciliteiten', 'Faciliteiten'],
-  ['/omgeving', 'Omgeving, weer en webcam'], ['/prijzen', 'Prijzen'], ['/kanalen', 'Kanalen en boekingen'], ['/promotie', 'Promotie'],
+  ['/omgeving', 'Omgeving, weer en webcam'], ['/reviews', 'Reviews'], ['/prijzen', 'Prijzen'], ['/kanalen', 'Kanalen en boekingen'], ['/promotie', 'Promotie'],
 ]
 
 export default function App() {
@@ -105,6 +106,7 @@ function Beheer({ session }) {
             <Route path="/fotos" element={<Fotos />} />
             <Route path="/faciliteiten" element={<Faciliteiten />} />
             <Route path="/omgeving" element={<Omgeving />} />
+            <Route path="/reviews" element={<Reviews />} />
             <Route path="/prijzen" element={<Prijzen />} />
             <Route path="/kanalen" element={<Kanalen />} />
             <Route path="/promotie" element={<Promotie />} />

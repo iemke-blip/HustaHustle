@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PREVIEW_BASE, supabase } from '../supabase.js'
 import { fmtDate } from '../labels.js'
+import { BEHEER_BASE } from './BeheerToegang.jsx'
 
 export const TEMPLATES = [
   ['alpenlicht', 'Alpenlicht (berg, licht)'], ['hutte', 'Hütte (hut, warm, donker)'], ['raster', 'Raster (modern)'],
@@ -61,7 +62,11 @@ export default function HouseSite({ house, ownerId, profile, onChange }) {
   async function save(e) {
     e?.preventDefault()
     setBusy(true); setError(''); setMsg('')
-    const { error } = await supabase.from('houses').update({ template: f.template, content: toContent(f), photos, updated_at: new Date().toISOString() }).eq('id', house.id)
+    // Laatste stand ophalen en alleen de velden van dit formulier overschrijven; de rest van content
+    // (reviews, vergelijker, omgeving, prijzen uit de beheeromgeving) blijft staan.
+    const { data: vers } = await supabase.from('houses').select('content').eq('id', house.id).single()
+    const content = { ...((vers && vers.content) || house.content || {}), ...toContent(f) }
+    const { error } = await supabase.from('houses').update({ template: f.template, content, photos, updated_at: new Date().toISOString() }).eq('id', house.id)
     if (error) setError(error.message)
     else {
       await supabase.from('events').insert({ owner_id: ownerId, actor: profile.id, kind: 'gewijzigd', data: { voorbeeldsite: 'inhoud bijgewerkt' } })
@@ -163,6 +168,8 @@ export default function HouseSite({ house, ownerId, profile, onChange }) {
         <div className="row" style={{ gap: 12 }}><button disabled={busy}>Opslaan</button>{msg && <span className="muted small">{msg}</span>}</div>
       </form>
 
+      <Reviews house={house} ownerId={ownerId} />
+
       <h3 style={{ marginTop: 24 }}>Foto's</h3>
       <p className="muted small">Gebruik alleen foto's van de eigenaar zelf (bijv. van hun eigen site). Liggend werkt het best.</p>
       <div className="photogrid">
@@ -182,5 +189,32 @@ export default function HouseSite({ house, ownerId, profile, onChange }) {
         })}
       </div>
     </section>
+  )
+}
+
+// Gastenreviews van dit huis (houses.content.reviews / reviewScores). Beheren gaat in de beheeromgeving,
+// waar medewerkers kunnen meekijken; zo is er één scherm met de regels erbij.
+function Reviews({ house, ownerId }) {
+  const c = house.content || {}
+  const all = c.reviews || []
+  const shown = all.filter((r) => !r.hidden && r.text)
+  const scores = (c.reviewScores || []).filter((s) => s.score && s.count)
+  const fmt = (n) => String(n).replace('.', ',')
+  return (
+    <div style={{ marginTop: 24 }}>
+      <h3>Reviews</h3>
+      <p className="small">
+        {shown.length} zichtbaar{all.length > shown.length ? `, ${all.length - shown.length} verborgen` : ''}
+        {scores.map((s) => <span key={s.source}> · {s.source} {fmt(s.score)}/{s.scale || 10} ({s.count})</span>)}
+        {' · '}<a href={`${BEHEER_BASE}/#/reviews?eigenaar=${ownerId}`} target="_blank" rel="noreferrer">Reviews beheren</a>
+      </p>
+      {shown.slice(0, 3).map((r, i) => (
+        <blockquote key={r.id || i} className="small" style={{ margin: '6px 0', paddingLeft: 10, borderLeft: '3px solid #ddd' }}>
+          {r.score != null && r.score !== '' ? <b>{fmt(r.score)}/{r.scale || 10} </b> : null}“{String(r.text).slice(0, 220)}{String(r.text).length > 220 ? '…' : ''}”
+          <span className="muted"> {r.name}{r.from ? `, ${r.from}` : ''} · {r.source}{r.date ? ` · ${r.date}` : ''}</span>
+        </blockquote>
+      ))}
+      {!shown.length && !scores.length && <p className="muted small">Nog geen reviews. De sales-agent neemt reviews van de eigen site mee; de eigenaar kan ze ook zelf toevoegen.</p>}
+    </div>
   )
 }

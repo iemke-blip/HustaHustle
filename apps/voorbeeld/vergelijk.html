@@ -101,6 +101,12 @@ fetch(SUPA+'/rest/v1/rpc/preview_get',{method:'POST',headers:{apikey:KEY,'Conten
  if(!h){fout('Deze link is verlopen','Laat het ons weten via huusta.com als je hem nog eens wilt zien.');return}
  var D=(h.content||{}).vergelijker;
  if(!D||!D.rows||!D.rows.length){fout('De vergelijking komt eraan','We zijn nog aan het meten. Bekijk alvast je voorbeeldsite.');return}
+ // Reviews tellen mee bij Vertrouwen (+30, zelfde meetlat als de huidige site). Stonden ze bij het meten nog niet
+ // in het voorbeeld (geen reviewsMeegeteld), dan tellen we ze hier alsnog mee zodra het voorbeeld ze toont.
+ var C=h.content||{},heeftRv=(C.reviews||[]).some(function(r){return r&&!r.hidden&&r.text})||(C.reviewScores||[]).some(function(s){return s&&s.score&&s.count});
+ if(heeftRv&&!D.reviewsMeegeteld){D.rows=D.rows.map(function(r){if(String(r[0]).toLowerCase()!=='vertrouwen')return r;var x=r.slice();x[3]=Math.min(100,(+x[3])+30);
+  x[4]=(x[4]?String(x[4]).replace(/\.?\s*$/,'')+'. ':'')+'Het voorbeeld toont nu ook jullie gastenreviews';return x});
+  D.kansen=(D.kansen||[]).filter(function(k){return !/review/i.test(k[0])})}
  document.title='Vergelijking: '+(h.name||'jouw website');
  document.getElementById('naam').textContent=h.name||'';
  var nu=0,vb=0;D.rows.forEach(function(r){nu+=+r[2];vb+=+r[3]});nu=Math.round(nu/D.rows.length);vb=Math.round(vb/D.rows.length);

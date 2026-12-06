@@ -76,6 +76,8 @@ button.link.danger { color: #b42318; }
 .rij label { flex: 1 1 140px; }
 .rij label.wide { flex: 2 1 280px; }
 .rij label.check { flex: 0 0 auto; padding-bottom: 10px; }
+.review { display: grid; gap: 10px; padding: 14px; background: var(--hh-sand); border-radius: var(--r-md); }
+.review.verborgen { opacity: .6; }
 .rij-acties { display: flex; gap: 4px; padding-bottom: 6px; }
 
 .meter { height: 10px; background: var(--hh-sand-2); border-radius: 99px; overflow: hidden; }

@@ -35,9 +35,13 @@ buiten gaat staat klaar als concept en wacht op Iemke.
     mailadressen van een eigen site. Weigert platforms.
   - `{"action":"foto","house_id":"...","key":"hero|living|kitchen|bedroom|terrace|extra|owner|detail|sfeer1|sfeer2|sfeer3","url":"..."}`:
     zet een foto van de eigen site in de bucket voor de voorbeeldsite.
+  - `{"action":"reviews","house_id":"...","url":"...","reviews":[...],"scores":[...]}`: zet gastenreviews bij het
+    huis (zie stap 6). Weigert platform-urls en reviewteksten met bron Airbnb/Booking/Google; dubbele worden overgeslagen.
+    Werkt pas na merge van de reviews-PR (6 dec); daarvoor "Onbekende actie".
   WebSearch is de terugvaloptie als Serper faalt.
 - Booking-connector (officieel): `accommodations_search` om per regio vakantiehuizen met
   weinig reviews te vinden. Alleen naam, plaats en link gebruiken; geen contact via Booking.
+  Voor een voorbeeldsite mag ook de reviewscore en het aantal reviews van die advertentie mee (actie `reviews`, `scores`).
 
 ## Harde regels (AVG en platforms)
 
@@ -125,6 +129,14 @@ buiten gaat staat klaar als concept en wacht op Iemke.
      price{from,clean,note}, coords, contact). Herschrijf de teksten in de Huusta-toon,
      verzin niets: wat niet op hun site staat laat je leeg;
    - zet 5-8 foto's via `foto` (hero eerst), van hun eigen site (Marktplaats-leads: ook uit hun advertentie);
+   - **reviews (sinds 6 dec):** zoek op de eigen site naar reviews, gastenboek of "wat gasten zeggen" (vaak een
+     aparte pagina; kijk in de links van `pagina`). Roep `reviews` aan met `{"house_id":..., "url":<die pagina>}`:
+     reviews in schema.org-gegevens gaan dan vanzelf mee. Staan ze alleen als gewone tekst op de pagina, geef ze
+     letterlijk mee in `reviews` (`[{name, from, date, score, scale, text, source:"Eigen site"|"Gastenboek", stay}]`),
+     nooit ingekort of herschreven, ook de kritische. Totaalscore van hun advertentie op Booking.com (via de
+     Booking.com-connector), Airbnb of Google mag mee in `scores` (`[{score, scale, count, url}]`, url = hun advertentie),
+     maar NOOIT losse reviewteksten van Airbnb, Booking.com of Google overnemen en die platforms nooit scrapen.
+     Geen reviews gevonden: niets verzinnen, de site toont dan "Nog geen reviews";
    - maak een preview aan (`insert into previews (house_id) values (...)`), event
      `voorbeeldsite_gemaakt` met `{"door":"sales-agent"}` en taak "Voorbeeldsite checken".
    Maak de taak met `agent_taak('sales-manager', 'goedkeuren', 'Voorbeeldsite checken: <huis>', <owner_id>, 'https://huusta.com/p/#<token>')`
@@ -146,6 +158,25 @@ buiten gaat staat klaar als concept en wacht op Iemke.
    - Campagnes in één regel
    - Pijplijn: aantallen per status
    Sla het rapport ook op als `/mnt/project-files/sales-agent/rapporten/JJJJ-MM-DD.md`.
+
+## Vergelijker per lead (sinds 5 dec, wens Iemke)
+Per lead met een eigen site lever je twee dingen op: de voorbeeldsite en een vergelijker
+(`https://huusta.com/p/vergelijk.html#<token>`, zelfde token; de voorbeeldsite toont dan een knop erheen).
+1. Meet met `bash /mnt/project-files/sales-agent/vergelijk.sh <huidige site> <token>` (Lighthouse, mobiel).
+   Mobiel = gemiddelde van perf en a11y; Vindbaarheid = seo (al zonder noindex-straf). Beide kanten dezelfde meetlat.
+2. Scoor Boeken, Vertrouwen, Huis en omgeving, Uitstraling (0-100) met deze lijst, voor beide sites gelijk:
+   - Boeken: alleen mail/formulier 25-35; prijzen en beschikbaarheid zichtbaar 40-50; kalender met prijs per datum 80; direct betalen 90+.
+   - Vertrouwen: reviews/gastenboek op de site +30, eigenaar stelt zich voor +20, foto's van elke ruimte +20, registratienummer/voorwaarden +10.
+     Het voorbeeld toont de reviews die je in stap 6 meenam (eigen site, gastenboek, platformscores met link):
+     geef het voorbeeld dan ook de +30 en zet `"reviewsMeegeteld": true` in de vergelijker. Geen reviews gevonden:
+     geen +30, laat `reviewsMeegeteld` weg en noem "reviews tonen" als kans. Komen er later reviews bij (eigenaar of
+     Iemke vult ze in), dan telt de vergelijker de +30 vanzelf mee.
+   - Huis en omgeving: indeling per ruimte, kaart, weer/klimaat, tips in de buurt (elk ~20).
+   - Uitstraling: grote foto's, rust, eenheid, actueel ontwerp.
+3. Zet `houses.content.vergelijker` = {"gemeten":"JJJJ-MM-DD","rows":[[onderdeel, uitleg, nu, voorbeeld, bevinding] x6 in vaste volgorde
+   Boeken, Vindbaarheid, Mobiel, Vertrouwen, Huis en omgeving, Uitstraling],"kansen":[[titel, tekst] x3],"reviewsMeegeteld":true|weglaten}. Toon: vriendelijk, nooit afkraken.
+4. Sla over als de eigenaar al een sterke site heeft (bijv. direct boeken en snel): dan geen vergelijker, wel melden in het rapport.
+   Leads zonder eigen site (Marktplaats) krijgen geen vergelijker.
 
 ## Marktplaats-scan (apart, via Iemke's eigen Chrome)
 
