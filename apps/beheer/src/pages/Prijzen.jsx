@@ -1,27 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase.js'
 import { AiKnop, Card, Rijen, SaveBar, eur, useConcept, useHuis } from '../lib.jsx'
+import { iso, prijsVoor } from '../prijs.js'
 
 const SOORTEN = ['schoolvakantie', 'feestdag', 'evenement', 'beurs of congres', 'sport']
 const DAG = 86400000
-const iso = (d) => d.toISOString().slice(0, 10)
-const num = (v, d = 0) => (v === '' || v == null || isNaN(Number(v)) ? d : Number(v))
-
-// Prijs per nacht volgens de regels van de eigenaar. Dezelfde regels gaan later naar het boekingssysteem en de kanalen.
-export function prijsVoor(datum, p, vandaag = iso(new Date())) {
-  const s = (p.seasons || []).find((x) => x.from && x.to && datum >= x.from && datum <= x.to && num(x.price))
-  let prijs = s ? num(s.price) : num(p.base)
-  if (!prijs) return null
-  const dow = new Date(datum + 'T12:00:00').getDay()
-  if (dow === 5 || dow === 6) prijs *= 1 + num(p.weekend_pct) / 100
-  const ups = (p.periods || []).filter((x) => x.from && datum >= x.from && datum <= (x.to || x.from)).map((x) => num(x.uplift))
-  if (ups.length) prijs *= 1 + Math.max(...ups) / 100
-  const dagen = Math.round((new Date(datum) - new Date(vandaag)) / DAG)
-  if (p.lastminute?.days && dagen <= num(p.lastminute.days)) prijs *= 1 - num(p.lastminute.pct) / 100
-  else if (p.early?.days && dagen >= num(p.early.days)) prijs *= 1 - num(p.early.pct) / 100
-  if (p.floor && prijs < num(p.floor)) prijs = num(p.floor)
-  return Math.round(prijs)
-}
 
 function Kalender({ p }) {
   const maanden = useMemo(() => {
@@ -110,7 +93,7 @@ export default function Prijzen() {
   return (
     <div className="stack">
       <h1>Prijzen</h1>
-      <p className="muted">Stel je prijzen één keer in; ze passen zich vanzelf aan op weekenden, vakanties en evenementen. Straks gaan dezelfde prijzen naar Airbnb en Booking.com zodra die gekoppeld zijn.</p>
+      <p className="muted">Stel je prijzen één keer in; ze passen zich vanzelf aan op weekenden, vakanties en evenementen. Zijn Airbnb en Booking.com gekoppeld (scherm Kanalen), dan gaan dezelfde prijzen daar automatisch heen.</p>
 
       <Card title="Basis">
         <div className="grid3">

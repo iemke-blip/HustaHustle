@@ -28,6 +28,11 @@ done
 if [ -n "${MOLLIE_API_KEY:-}" ]; then
   supabase secrets set --project-ref "$REF" MOLLIE_API_KEY="$MOLLIE_API_KEY" >/dev/null && echo "Secret MOLLIE_API_KEY bijgewerkt"
 fi
+for naam in CHANNEX_API_KEY CHANNEX_BASE_URL; do
+  if [ -n "${!naam:-}" ]; then
+    supabase secrets set --project-ref "$REF" "$naam=${!naam}" >/dev/null && echo "Secret $naam bijgewerkt"
+  fi
+done
 
 # Edge functions: "naam [vlag]". Openbare functies (klanten, Mollie) met --no-verify-jwt.
 # Een functie waarvan de map (nog) niet in main staat wordt overgeslagen.
@@ -39,5 +44,6 @@ done <<'LIJST'
 betaling --no-verify-jwt
 eigenaar-account --no-verify-jwt
 eigenaar-ai
+channex --no-verify-jwt
 sales-agent --no-verify-jwt
 LIJST
