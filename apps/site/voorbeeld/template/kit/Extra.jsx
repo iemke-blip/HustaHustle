@@ -16,6 +16,10 @@ const img = f => /^(https?:)?\/\//.test(f) || f.startsWith('img/') ? f : 'img/' 
 function Sfeer({ m }) {
   const ST = vhS('stories', STORIES) || [];
   if (!ST.length) return null;
+  // Raster onder de verhalen: geen foto's die al bij een verhaal staan, en alleen een vol raster (2 of 4; op mobiel 2 per rij).
+  const used = ST.map(x => img(x[0]));
+  let SG = (vhS('sfeerGrid', [['sfeer-wijn.jpg', 'Wijn op het balkon met bergzicht'], ['sfeer-hartje.jpg', 'Luik met hartje'], ['balkon.jpg', 'Balkon met uitzicht op het dal'], ['buiten-2.jpg', 'Het huis van buiten']]) || []).filter(([f]) => !used.includes(img(f)));
+  SG = SG.slice(0, SG.length >= 4 ? 4 : SG.length >= 2 ? 2 : 0);
   return <Section m={m} id="sfeer">
     <SectionHead m={m} kicker={u('Sfeer')} title={vhS('sfeerTitle', 'Zo voelt een week in Trattenbach')}>{vhS('sfeerIntro', 'Oud hout, bergzicht en ruimte om samen te zijn. Een paar momenten uit een week hier.')}</SectionHead>
     <div style={{ display: 'flex', flexDirection: 'column', gap: m ? 32 : 56 }}>
@@ -23,9 +27,9 @@ function Sfeer({ m }) {
         <div style={{ order: m || i % 2 === 0 ? 0 : 1 }}><Photo src={img(pic)} alt={alt} ratio="3/2" /></div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}><h3 style={{ fontSize: m ? 24 : 30 }}>{h}</h3><p style={{ fontSize: m ? 17 : 19, lineHeight: 1.6, color: 'var(--text-2)' }}>{p}</p></div>
       </div>)}
-      <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(4,1fr)', gap: 8 }}>
-        {vhS('sfeerGrid', [['sfeer-wijn.jpg', 'Wijn op het balkon met bergzicht'], ['sfeer-hartje.jpg', 'Luik met hartje'], ['balkon.jpg', 'Balkon met uitzicht op het dal'], ['buiten-2.jpg', 'Het huis van buiten']]).map(([f, a]) => <Photo key={f} src={img(f)} alt={a} ratio="1/1" />)}
-      </div>
+      {SG.length >= 2 && <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(' + SG.length + ',1fr)', gap: 8 }}>
+        {SG.map(([f, a]) => <Photo key={f} src={img(f)} alt={a} ratio="1/1" />)}
+      </div>}
     </div>
   </Section>;
 }
@@ -53,6 +57,7 @@ function Practical({ m }) {
   const RM = vhS('rooms', ROOMS), AM = vhS('amen', AMEN);
   const [unit, setUnit] = React.useState(Object.keys(RM)[0]);
   const [open, setOpen] = React.useState(m ? 'Slapen' : null);
+  const [tour, setTour] = React.useState(false);
   const facts = vhS('facts', [['users', 'Max. 10 gasten'], ['bed-double', '22 bedden'], ['bath', '6 badkamers'], ['heater', 'Sauna'], ['mountain-snow', '15 min naar de piste'], ['wifi', 'Wifi: snelheid volgt']]);
   const st = s => s === 'ja' ? { c: 'var(--accent-text)', i: 'check', t: u('Aanwezig') } : { c: 'var(--text-2)', i: 'circle-help', t: u('Volgt') };
   return <Section m={m} alt id="praktisch">
@@ -84,12 +89,27 @@ function Practical({ m }) {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
           <div>{RM[unit].map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--border)', fontSize: 16 }}><span style={{ color: 'var(--text-2)' }}>{k}</span><span style={{ fontWeight: 600, textAlign: 'right' }}>{v}</span></div>)}
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', fontSize: 16 }}><span style={{ color: 'var(--text-2)' }}>{u('Oppervlakte')}</span><span style={{ color: 'var(--text-2)' }}>{vhS('size', u('volgt'))}</span></div></div>
-          {(() => { const FP = vhS('floorplan', null); const fp = FP && (typeof FP === 'string' ? FP : FP[unit]); return fp ? <FloorPlan src={fp} unit={unit} m={m} /> : Object.keys(RM).length > 1 ? <Photo ratio="4/3" label={u('Plattegrond volgt')} /> : null; })()}
+          {(() => { const FP = vhS('floorplan', null); const fp = FP && (typeof FP === 'string' ? FP : FP[unit]); return fp ? <FloorPlan src={fp} unit={unit} m={m} /> : Object.keys(RM).length > 1 ? <Photo ratio="4/3" label={u('Plattegrond volgt')} /> : <FloorPlanExample m={m} onRooms={() => setTour(true)} />; })()}
+          {roomList(unit).length > 0 && <Button variant="secondary" icon="images" onClick={() => setTour(true)}>{u('Kamer voor kamer')}</Button>}
         </div>
       </div>
     </div>
+    {tour && <PhotoOverlay m={m} onClose={() => setTour(false)} />}
     {AM.some(c => c[2].some(x => x[2] !== 'ja')) && <p style={{ fontSize: 15, color: 'var(--text-2)', marginTop: 16 }}>{u('“Volgt” betekent: de eigenaar vult dit nog in. Vraag gerust na als iets voor jullie belangrijk is.')}</p>}
   </Section>;
+}
+
+// Nog geen plattegrond van dit huis: een gemarkeerde voorbeeldplattegrond met uitleg hoe we hem maken (vhS('floorplanExample'), vhS('floorplanNote')).
+function FloorPlanExample({ m, onRooms }) {
+  const ex = vhS('floorplanExample', null);
+  if (!ex) return null;
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div style={{ position: 'relative', borderRadius: 'var(--radius-sm)', border: '1.5px dashed var(--border)', background: '#fff', overflow: 'hidden', maxHeight: 360 }}>
+      <img src={ex} alt={u('Voorbeeld van een plattegrond')} loading="lazy" style={{ display: 'block', width: '100%', opacity: .55 }} />
+      <span style={{ position: 'absolute', top: 10, left: 10, padding: '4px 10px', borderRadius: 'var(--radius-pill)', background: 'var(--accent)', color: 'var(--on-accent)', fontSize: 14, fontWeight: 700 }}>{u('Voorbeeld')}</span>
+    </div>
+    <p style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--text-2)' }}>{vhS('floorplanNote', '')}</p>
+  </div>;
 }
 
 /* ---------- Eten, drinken en winkels ---------- */
