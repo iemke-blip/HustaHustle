@@ -59,6 +59,26 @@
         .map(function (k) { return [k + '.jpg', have[k].caption || N]; });
     }
 
+    /* ---------- Indeling: kamer voor kamer en plattegrond ---------- */
+    // Eigen foto's bij de ruimtes (woonkamer, keuken, eerste slaapkamer, buiten); de overige ruimtes uit 'rooms' tonen "foto volgt".
+    if (!c.roomPhotos) {
+      var eerste = function (re, d) { var r = rooms.filter(function (x) { return re.test(x[0] || ''); })[0]; return r ? r[0] : d; };
+      var RP = [];
+      if (have.living) RP.push([eerste(/woon|living|salon/i, 'Woonkamer'), ['img/living.jpg']]);
+      if (have.kitchen) RP.push([eerste(/keuken|kitchen/i, 'Keuken'), ['img/kitchen.jpg']]);
+      if (have.bedroom) RP.push([eerste(/slaap|bedroom|chambre/i, 'Slaapkamer'), ['img/bedroom.jpg']]);
+      var buiten = ['terrace', 'hero'].filter(function (k) { return have[k]; }).map(function (k) { return 'img/' + k + '.jpg'; });
+      if (buiten.length) RP.push(['Buiten', buiten]);
+      if (have.extra) RP.push([have.extra.caption || 'Extra', ['img/extra.jpg']]);
+      site.roomPhotos = { main: RP };
+    }
+    if (c.floorplan) site.floorplan = c.floorplan;
+    else if (!live) {
+      site.floorplanExample = location.origin + '/voorbeeld/' + VB + '/img/plattegrond-nl.svg';
+      site.floorplanNote = 'Voorbeeld van een plattegrond (van een van onze voorbeeldhuizen). Voor jouw huis maken we hem met RoomSketcher, ' +
+        'van een schets, de maten of een filmpje met je telefoon. Gasten klikken dan op een ruimte en zien de foto’s van die kamer.';
+    }
+
     /* ---------- Inventaris: alles wat je wilt weten ---------- */
     var slaap = rooms.filter(function (r) { return /slaap|kamer|bedroom|chambre/i.test(r[0] || '') && !/bad|woon/i.test(r[0] || ''); }).length;
     var badM = /(\d+)\s*badkamers?/.exec(txt);
