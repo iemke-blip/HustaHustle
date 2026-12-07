@@ -33,10 +33,14 @@
 
   // Zet de gegevens uit de database om naar de instellingen die de template leest.
   // Alles wat we (nog) niet weten wordt leeg gemaakt, zodat er nooit inhoud van een ander huis verschijnt.
-  function build(h) {
+  // L = taal (nl, en, de). Vaste teksten en uitleg bestaan in alle drie; eigen teksten van de eigenaar staan in
+  // content (meestal NL) en per taal optioneel in content.i18n.<taal> (zelfde sleutels), dat gaat dan voor.
+  function build(h, L) {
+    L = L || 'nl';
+    var t = function (nl, en, de) { return L === 'en' ? en : L === 'de' ? de : nl; };
     var reg = (h.content || {}).reg;
     var B = JSON.parse(JSON.stringify(window.VH_BASE));
-    var c = h.content || {};
+    var c = Object.assign({}, h.content || {}, L !== 'nl' && h.content && h.content.i18n ? h.content.i18n[L] : null);
     var pick = function (v, d) { return v === undefined || v === null || v === '' ? d : v; };
     var have = {}; (h.photos || []).forEach(function (p) { have[p.key] = p; });
     var guests = pick(c.guests, h.sleeps || 0);
@@ -47,26 +51,26 @@
     site.storageKey = (LIVE ? 'vh-site-' : 'vh-preview-') + h.id;
     site.adminHref = 'https://mijn.huusta.com'; // beheeromgeving voor eigenaren
     site.hero = 'img/hero.jpg';
-    var rv = reviews(c);
+    var rv = reviews(c, L);
     site.reviewCount = rv.badge ? rv.badge.count : 0; site.score = rv.badge && rv.badge.score; site.scoreSource = rv.badge && rv.badge.source;
     site.reviewScores = rv.scores; site.reviewNote = rv.note;
     site.grid = ['living', 'kitchen', 'bedroom', 'terrace', 'extra'].filter(function (k) { return have[k]; })
       .map(function (k) { return [k, have[k].caption || '']; });
     if (!site.grid.length) site.grid = [['hero', (have.hero && have.hero.caption) || '']]; // de template heeft minstens één foto nodig
-    site.facts = pick(c.facts, guests ? [['users', 'Max. ' + guests + ' gasten']] : []);
+    site.facts = pick(c.facts, guests ? [['users', 'Max. ' + guests + t(' gasten', ' guests', ' Gäste')]] : []);
     site.benIcons = pick(c.benIcons, ['badge-check', 'map-pin', 'heart']).slice(0, (c.ben || []).length); // één icoon per voordeel
     site.pillIcons = (c.pills || []).map(function (_, i) { return (c.pillIcons || [])[i] || 'check'; });
     site.rooms = { main: pick(c.rooms, []) };
-    site.roomsTitle = 'Indeling';
+    site.roomsTitle = t('Indeling', 'Layout', 'Aufteilung');
     site.size = pick(c.size, '');
-    site.sfeerTitle = pick(c.sfeerTitle, 'Zo voelt een week in ' + (h.name || 'dit huis'));
+    site.sfeerTitle = pick(c.sfeerTitle, t('Zo voelt een week in ', 'A week at ', 'Eine Woche in ') + (h.name || t('dit huis', 'this house', 'diesem Haus')));
     site.sfeerIntro = pick(c.sfeerIntro, '');
     site.stories = pick(c.stories, []);
     site.sfeerGrid = ['detail', 'sfeer1', 'sfeer2', 'sfeer3'].filter(function (k) { return have[k]; })
       .map(function (k) { return [k + '.jpg', have[k].caption || '']; });
     site.food = pick(c.food, []);
-    site.foodTitle = pick(c.foodTitle, 'Uit eten');
-    site.foodSource = 'De eigenaar zet hier eigen favorieten en tips bij.';
+    site.foodTitle = pick(c.foodTitle, t('Uit eten', 'Eating out', 'Essen gehen'));
+    site.foodSource = t('De eigenaar zet hier eigen favorieten en tips bij.', 'The owner adds their own favourites and tips here.', 'Der Eigentümer ergänzt hier eigene Lieblingsadressen und Tipps.');
     site.areaPics = [];
     site.tips = undefined;
     site.cats = ['Alles'];
@@ -74,7 +78,7 @@
     site.rules = pick(c.rules, []);
     site.guestTip = pick(c.guestTip, '');
     site.wifi = ['', ''];
-    site.maxNote = guests ? 'Maximaal ' + guests + ' gasten, kinderen meegeteld.' : '';
+    site.maxNote = guests ? t('Maximaal ' + guests + ' gasten, kinderen meegeteld.', 'Maximum ' + guests + ' guests, including children.', 'Höchstens ' + guests + ' Gäste, Kinder mitgezählt.') : '';
     site.peakLabel = pick((c.price || {}).peak, '');
     site.bookingNo = LIVE ? '' : 'VOORBEELD';
     delete site.floorplan; delete site.roomPhotos; delete site.unitCards;
@@ -97,7 +101,7 @@
     };
     data.units.main = { max: guests, beds: '', bath: '', extra: '', from: pick(price.from, 0), top: pick(price.top, pick(price.from, 0)), clean: pick(price.clean, 0) };
     var o = c.owner || {};
-    data.owner = { name: pick(o.name, ''), photo: have.owner ? 'img/owner.jpg' : '', title: pick(o.title, o.name ? 'Hoi, wij zijn ' + o.name : ''),
+    data.owner = { name: pick(o.name, ''), photo: have.owner ? 'img/owner.jpg' : '', title: pick(o.title, o.name ? t('Hoi, wij zijn ', 'Hi, we are ', 'Hallo, wir sind ') + o.name : ''),
       intro: pick(o.intro, ''), cv: (o.cv || []) };
     data.socials = [];
     data.reviews = rv.list; data.events = []; data.places = []; data.tips = pick(c.tips, []);
@@ -124,13 +128,16 @@
     ov.houseT = pick(c.houseT, h.name || '');
     ov.houseP = pick(c.houseP, '');
     ov.pills = pick(c.pills, []);
-    ov.areaT = pick(c.areaT, 'De omgeving');
-    ov.agendaT = pick(c.agendaT, 'Agenda in de buurt');
-    ov.cam = pick(c.cam, 'Webcam in de buurt');
-    ov.contact = pick(c.contact, 'Telefoon en e-mail van de eigenaar');
-    ov.reg = LIVE ? (reg ? 'Registratienummer ' + reg : '') : 'Voorbeeld van je nieuwe website, gemaakt door Huusta. Nog niet openbaar.';
+    ov.areaT = pick(c.areaT, t('De omgeving', 'The area', 'Die Umgebung'));
+    ov.agendaT = pick(c.agendaT, t('Agenda in de buurt', 'Events nearby', 'Veranstaltungen in der Nähe'));
+    ov.cam = pick(c.cam, t('Webcam in de buurt', 'Webcam nearby', 'Webcam in der Nähe'));
+    ov.contact = pick(c.contact, t('Telefoon en e-mail van de eigenaar', 'Owner’s phone and email', 'Telefon und E-Mail des Eigentümers'));
+    ov.reg = LIVE ? (reg ? t('Registratienummer ', 'Registration number ', 'Registrierungsnummer ') + reg : '')
+      : t('Voorbeeld van je nieuwe website, gemaakt door Huusta. Nog niet openbaar.', 'Preview of your new website, made by Huusta. Not public yet.', 'Vorschau Ihrer neuen Website, erstellt von Huusta. Noch nicht öffentlich.');
+    // Datums en aantallen in de zoekbalk en kalender: in andere talen die van de template zelf.
+    if (L !== 'nl') ['cin', 'cout', 'guests', 'feb', 'mar'].forEach(function (k) { delete ov[k]; });
     var note = pick(price.note, '');
-    var out = { site: site, data: data, ov: ov, note: note };
+    var out = { site: site, data: data, ov: ov, note: note, lang: L };
     // Lege blokken aanvullen met feiten en (op voorbeeldsites) uitleg hoe we ze vullen; zie aanvul.js.
     if (window.VH_AANVUL) window.VH_AANVUL(h, c, out, LIVE);
     return out;
@@ -140,16 +147,21 @@
   //   content.reviews      [{name, from, date:'JJJJ-MM', score, scale, text, source, url, stay, hidden}]
   //   content.reviewScores [{source, score, scale, count, url}]  totaalscore per platform (Booking, Airbnb, Google), met link
   // Verborgen reviews tellen nergens mee. Onder de reviews staat altijd waar ze vandaan komen (regels ACM).
-  var MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
-  function reviews(c) {
+  var MAANDEN = {
+    nl: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'] };
+  function reviews(c, L) {
+    L = L || 'nl';
+    var t = function (nl, en, de) { return L === 'en' ? en : L === 'de' ? de : nl; };
     var num = function (v) { var n = Number(String(v == null ? '' : v).replace(',', '.')); return v === '' || v == null || isNaN(n) ? undefined : n; };
     var list = (c.reviews || []).filter(function (r) { return r && !r.hidden && r.text && String(r.text).trim(); })
       .sort(function (a, b) { return String(b.date || '') < String(a.date || '') ? -1 : 1; })
       .map(function (r) {
         var d = /^(\d{4})-(\d{2})/.exec(r.date || '');
         var sc = num(r.score), scale = num(r.scale) || 10;
-        return { name: r.name || 'Gast', origin: r.from || '', date: d ? MAANDEN[Number(d[2]) - 1] + ' ' + d[1] : (r.date || ''),
-          score: sc, scale: scale, source: r.source || 'Eigen gasten', stay: r.stay || '', text: String(r.text).trim() };
+        return { name: r.name || t('Gast', 'Guest', 'Gast'), origin: r.from || '', date: d ? MAANDEN[L][Number(d[2]) - 1] + ' ' + d[1] : (r.date || ''),
+          score: sc, scale: scale, source: r.source || t('Eigen gasten', 'Own guests', 'Eigene Gäste'), stay: r.stay || '', text: String(r.text).trim() };
       });
     var scores = (c.reviewScores || []).map(function (s) {
       return { source: s.source, score: num(s.score), scale: num(s.scale) || 10, count: Math.round(num(s.count) || 0), url: s.url || '' };
@@ -159,26 +171,31 @@
     var all = scores.slice();
     if (eigen.length) {
       var gem = eigen.reduce(function (t, r) { return t + r.score * 10 / r.scale; }, 0) / eigen.length;
-      all.push({ source: 'deze site', score: Math.round(gem * 10) / 10, scale: 10, count: eigen.length });
+      all.push({ source: t('deze site', 'this site', 'diese Website'), score: Math.round(gem * 10) / 10, scale: 10, count: eigen.length });
     }
     var badge = all.sort(function (a, b) { return b.count - a.count; })[0];
     var bronnen = list.map(function (r) { return r.source; }).concat(scores.map(function (s) { return s.source; }))
       .filter(function (x, i, a) { return x && a.indexOf(x) === i; });
-    var note = bronnen.length ? 'Waar deze reviews vandaan komen: ' + bronnen.join(', ') + '. We tonen alle reviews van echte gasten, ook kritische, ' +
-      'met de nieuwste eerst. Scores van Booking.com, Airbnb en Google zijn het gemiddelde op dat platform; klik erop om alle reviews daar te lezen.' +
-      (eigen.length ? ' De score van deze site is het gemiddelde van de reviews hierboven.' : '') : '';
+    var note = bronnen.length ? t('Waar deze reviews vandaan komen: ', 'Where these reviews come from: ', 'Woher diese Bewertungen stammen: ') + bronnen.join(', ') +
+      t('. We tonen alle reviews van echte gasten, ook kritische, met de nieuwste eerst. Scores van Booking.com, Airbnb en Google zijn het gemiddelde op dat platform; klik erop om alle reviews daar te lezen.',
+        '. We show all reviews from real guests, including critical ones, newest first. Scores from Booking.com, Airbnb and Google are the average on that platform; click one to read all reviews there.',
+        '. Wir zeigen alle Bewertungen echter Gäste, auch kritische, die neuesten zuerst. Punktzahlen von Booking.com, Airbnb und Google sind der Durchschnitt auf der jeweiligen Plattform; klicken Sie darauf, um dort alle Bewertungen zu lesen.') +
+      (eigen.length ? t(' De score van deze site is het gemiddelde van de reviews hierboven.', ' The score for this site is the average of the reviews above.', ' Die Punktzahl dieser Website ist der Durchschnitt der Bewertungen oben.') : '') : '';
     return { list: list, scores: scores, badge: badge, note: note };
   }
 
-  function apply(cfg) {
-    window.VH_SITE = cfg.site;
-    window.VH_DATA = Object.assign(window.VH_DATA || {}, cfg.data);
-    var I = window.VH_I18N, T0 = I.T, setL = I.setLang;
-    I.T = function (l) { return Object.assign({}, T0('nl'), cfg.ov, { note: function () { return cfg.note; } }); };
-    I.data = function () { return null; };
-    // Voorbeelden zijn voorlopig alleen Nederlands.
+  // cfgs = { nl, en, de }: per taal de uitkomst van build(). De taalknop wisselt tussen deze drie.
+  function apply(cfgs) {
+    var cur = function (l) { return cfgs[l] || cfgs.nl; };
+    window.VH_SITE = Object.assign({}, cfgs.nl.site); // kopie: wisselen mag de NL-instellingen niet overschrijven
+    window.VH_DATA = Object.assign(window.VH_DATA || {}, cfgs.nl.data);
+    var I = window.VH_I18N, T0 = I.T, D0 = I.data, setL = I.setLang;
+    I.T = function (l) { var cfg = cur(l); return Object.assign({}, T0(cfg.lang), cfg.ov, { note: function () { return cfg.note; } }); };
+    // Alleen de nieuwsbrief-teksten van de template per taal; omgeving, agenda en eigenaar komen uit cfg.
+    I.data = function (l) { var d = l === 'en' || l === 'de' ? D0(l) : null; return d ? { news: d.news } : null; };
+    // Standaard Nederlands (eigenaren en leads zijn Nederlands); de gekozen taal onthoudt de template zelf.
     I.pickLang = function () { return 'nl'; };
-    I.setLang = function () { setL('nl'); Object.assign(window.VH_SITE, cfg.site); Object.assign(window.VH_DATA, cfg.data); };
+    I.setLang = function (l) { var cfg = cur(l); setL(cfg.lang); Object.assign(window.VH_SITE, cfg.site); Object.assign(window.VH_DATA, cfg.data); };
   }
 
   // Subdomein van huusta.com, of ?site=<naam> om lokaal te testen.
@@ -234,7 +251,7 @@
 
     await loadScript(KIT + 'kit/data.js');
     await loadScript(KIT + 'kit/i18n.js');
-    apply(build(h));
+    apply({ nl: build(h, 'nl'), en: build(h, 'en'), de: build(h, 'de') });
     // Snel: de JSX is bij het bouwen al vertaald (kit.bundle.js, scripts/kit/compile.js).
     // Ontbreekt die (lokaal testen), dan als vroeger vertalen in de browser met Babel.
     try {
