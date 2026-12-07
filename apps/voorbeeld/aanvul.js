@@ -35,6 +35,9 @@
     'vegetarisch': ['vegetarian', 'vegetarisch'], 'ijs': ['ice cream', 'Eis'], 'koffie': ['coffee', 'Kaffee'], 'gebak': ['cakes', 'Kuchen'],
     'paella': ['paella', 'Paella'], 'Portugees': ['Portuguese', 'portugiesisch'], 'Grieks': ['Greek', 'griechisch'], 'Mexicaans': ['Mexican', 'mexikanisch'],
     'kebab': ['kebab', 'Kebab'], 'Beierse keuken': ['Bavarian', 'bayerisch'],
+    'Frankrijk': ['France', 'Frankreich'], 'Italië': ['Italy', 'Italien'], 'Spanje': ['Spain', 'Spanien'], 'Oostenrijk': ['Austria', 'Österreich'],
+    'Zweden': ['Sweden', 'Schweden'], 'Portugal': ['Portugal', 'Portugal'], 'Kroatië': ['Croatia', 'Kroatien'], 'Duitsland': ['Germany', 'Deutschland'],
+    'Zwitserland': ['Switzerland', 'Schweiz'], 'Griekenland': ['Greece', 'Griechenland'], 'Noorwegen': ['Norway', 'Norwegen'],
   };
   // Vertaalt een regel als "Bakker, streekkeuken · Saint-Cyprien · 1,2 km" deel voor deel; plaatsnamen blijven staan.
   function woord(L, v) {
