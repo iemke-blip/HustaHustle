@@ -31,6 +31,26 @@
     });
   }
 
+  // Eigen teksten van de eigenaar, verbeterd in de stijl van de template en vertaald (sales-agent, playbook stap 6):
+  //   content.i18n = { stijl, datum, src: {veld: origineel}, nl: {...}, en: {...}, de: {...} }
+  // met platte velden intro, houseT, houseP, ben, pills, size, rooms, rules, ownerIntro, ownerTitle, priceNote.
+  // Een veld wordt alleen vervangen als het origineel sindsdien niet is veranderd (de eigenaar past het anders zelf aan
+  // in mijn.huusta.com; dan geldt zijn eigen tekst). Het origineel blijft altijd bewaard in content zelf.
+  var TEKSTVELDEN = ['intro', 'houseT', 'houseP', 'ben', 'pills', 'size', 'rooms', 'rules', 'ownerIntro', 'ownerTitle', 'priceNote'];
+  function teksten(c0, L) {
+    var I = c0.i18n, T = I && I[L];
+    if (!T || !I.src) return c0;
+    var c = Object.assign({}, c0, { owner: Object.assign({}, c0.owner), price: Object.assign({}, c0.price) });
+    var get = function (o, k) { return k === 'ownerIntro' ? (o.owner || {}).intro : k === 'ownerTitle' ? (o.owner || {}).title : k === 'priceNote' ? (o.price || {}).note : o[k]; };
+    var zelfde = function (a, b) { return JSON.stringify(a == null ? '' : a) === JSON.stringify(b == null ? '' : b); };
+    TEKSTVELDEN.forEach(function (k) {
+      var v = T[k];
+      if (v == null || v === '' || (Array.isArray(v) && !v.length) || !zelfde(get(c0, k), I.src[k])) return;
+      if (k === 'ownerIntro') c.owner.intro = v; else if (k === 'ownerTitle') c.owner.title = v; else if (k === 'priceNote') c.price.note = v; else c[k] = v;
+    });
+    return c;
+  }
+
   // Zet de gegevens uit de database om naar de instellingen die de template leest.
   // Alles wat we (nog) niet weten wordt leeg gemaakt, zodat er nooit inhoud van een ander huis verschijnt.
   // L = taal (nl, en, de). Vaste teksten en uitleg bestaan in alle drie; eigen teksten van de eigenaar staan in
@@ -40,7 +60,7 @@
     var t = function (nl, en, de) { return L === 'en' ? en : L === 'de' ? de : nl; };
     var reg = (h.content || {}).reg;
     var B = JSON.parse(JSON.stringify(window.VH_BASE));
-    var c = Object.assign({}, h.content || {}, L !== 'nl' && h.content && h.content.i18n ? h.content.i18n[L] : null);
+    var c = teksten(h.content || {}, L);
     var pick = function (v, d) { return v === undefined || v === null || v === '' ? d : v; };
     var have = {}; (h.photos || []).forEach(function (p) { have[p.key] = p; });
     var guests = pick(c.guests, h.sleeps || 0);
@@ -94,10 +114,11 @@
 
     var price = c.price || {};
     var data = B.data;
+    var land = window.VH_WOORD ? window.VH_WOORD(L, h.country || '') : h.country || '';
     data.houses.main = {
-      name: h.name || 'Jouw vakantiehuis', place: pick(c.place, h.region || ''), region: pick(h.region, ''), alt: pick(c.alt, h.country || ''),
+      name: h.name || t('Jouw vakantiehuis', 'Your holiday home', 'Ihr Ferienhaus'), place: pick(c.place, h.region || ''), region: pick(h.region, ''), alt: pick(c.alt, land),
       guests: guests, from: pick(price.from, 0), photos: (h.photos || []).length, owner: pick((c.owner || {}).name, ''),
-      address: pick(c.place, h.region || '') + (h.country ? ', ' + h.country : ''), coords: c.coords || [0, 0], units: null,
+      address: pick(c.place, h.region || '') + (land ? ', ' + land : ''), coords: c.coords || [0, 0], units: null,
     };
     data.units.main = { max: guests, beds: '', bath: '', extra: '', from: pick(price.from, 0), top: pick(price.top, pick(price.from, 0)), clean: pick(price.clean, 0) };
     var o = c.owner || {};
