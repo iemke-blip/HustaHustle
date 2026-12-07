@@ -57,7 +57,7 @@ function SiteFooter({ m, house, lang }) {
         <div key={h} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><strong style={{ fontSize: 16 }}>{h}</strong>{ls.map(l => <a key={l} style={{ color: 'inherit', opacity: .85, fontSize: 16, textDecoration: 'none', padding: '4px 0' }}>{l}</a>)}</div>)}
     </Container>
     <Container m={m} style={{ marginTop: 48, paddingTop: 20, borderTop: '1px solid color-mix(in srgb, currentColor 22%, transparent)', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 16, opacity: .8 }}>
-      <span>© 2026 {house.name} · {X.reg}</span><span><a href="https://hustahustle.netlify.app" target="_blank" rel="noopener" style={{ color: "inherit" }}>{X.by}</a> · <a href={window.vhS('adminHref', 'eigenaar.html')} style={{ color: "inherit" }}>{X.admin}</a></span>
+      <span>© 2026 {house.name} · {X.reg}</span><span><a href="https://huusta.com" target="_blank" rel="noopener" style={{ color: "inherit" }}>{X.by}</a> · <a href={window.vhS('adminHref', 'eigenaar.html')} style={{ color: "inherit" }}>{X.admin}</a></span>
     </Container>
   </footer></>;
 }
