@@ -45,7 +45,7 @@
     site.tpl = h.template || 'alpenlicht';
     site.season = pick(c.season, 'zomer');
     site.storageKey = (LIVE ? 'vh-site-' : 'vh-preview-') + h.id;
-    site.adminHref = '';
+    site.adminHref = 'https://mijn.huusta.com'; // beheeromgeving voor eigenaren
     site.hero = 'img/hero.jpg';
     var rv = reviews(c);
     site.reviewCount = rv.badge ? rv.badge.count : 0; site.score = rv.badge && rv.badge.score; site.scoreSource = rv.badge && rv.badge.source;
