@@ -11,12 +11,12 @@
 //          scores = [{score, scale, count, url}] totaalscore van Booking.com/Airbnb/Google, alleen met link naar de advertentie.
 //   omgeving {house_id, overschrijf?}  eten (food), omgeving (places) en vrije omgevingsfoto's (areaPics) bij het huis zetten,
 //          met echte adressen uit OpenStreetMap en foto's van Wikimedia Commons. Alleen lege velden, tenzij overschrijf=true.
-//          Duurt ~45 seconden (Nominatim: 1 verzoek per seconde).
+//          Eén Overpass-verzoek (met reserveservers), meestal 5 tot 30 seconden.
 // Platforms (Airbnb, Booking, Marktplaats e.d.) worden geweigerd: geen scraping, alleen eigen sites.
 // Enige uitzondering: foto (zie daar) voor advertentiefoto's van Marktplaats-leads (akkoord Iemke 5 dec).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { zoekFotos, zoekOmgeving } from "./omgeving.ts";
+import { zoekFotos, zoekLigging, zoekOmgeving } from "./omgeving.ts";
 import { mergeReviews, mergeScores, normalizeReview, normalizeScore, reviewsFromJsonLd, type Review, type ReviewScore } from "./reviews.ts";
 
 const SKIP_DOMAINS = [
@@ -229,13 +229,10 @@ async function omgeving(body: { house_id?: string; overschrijf?: boolean }) {
     // Ligging opzoeken op plaats, regio en land.
     const q = [c.place, house.region, house.country].filter(Boolean).join(", ");
     if (!q) return json({ error: "Geen coördinaten en geen plaats bekend" }, 400);
-    const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q),
-      { headers: { "User-Agent": "HuustaOmgeving/1.0 (https://huusta.com; hallo@huusta.com)" } });
-    const hit = r.ok ? (await r.json())[0] : null;
+    const hit = await zoekLigging(q);
     if (!hit) return json({ error: "Plaats niet gevonden: " + q }, 404);
-    coords = [Math.round(Number(hit.lat) * 1000) / 1000, Math.round(Number(hit.lon) * 1000) / 1000];
+    coords = hit;
     patch.coords = coords;
-    await new Promise((ok) => setTimeout(ok, 1100));
   }
   const leeg = (k: string) => body.overschrijf || !Array.isArray(c[k]) || !(c[k] as unknown[]).length;
   const res: Record<string, unknown> = {};
@@ -255,7 +252,7 @@ async function omgeving(body: { house_id?: string; overschrijf?: boolean }) {
     } catch (e) { res.areaPics = "mislukt: " + String(e).slice(0, 80); }
   }
   if (Object.keys(patch).length) {
-    patch.omgevingBron = { datum: new Date().toISOString().slice(0, 10), bron: "OpenStreetMap (Nominatim), Wikimedia Commons" };
+    patch.omgevingBron = { datum: new Date().toISOString().slice(0, 10), bron: "OpenStreetMap (Overpass), Wikimedia Commons" };
     const { error } = await sb.rpc("house_content_merge", { p_house: house_id, p_patch: patch });
     if (error) return json({ error: error.message }, 500);
   }
