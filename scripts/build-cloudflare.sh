@@ -22,3 +22,5 @@ mkdir -p dist/site/p/live && cp apps/voorbeeld/live.html dist/site/p/live/index.
 mkdir -p dist/site/offerte && cp apps/offerte/index.html dist/site/offerte/index.html
 # De landingspagina direct op / (de ../../-paden vallen daar terug op de root).
 cp apps/site/ui_kits/hustahustle-landing/index.html dist/site/index.html
+# SEO: FAQ-schema uit de vragen op de pagina.
+node scripts/seo.js dist/site/index.html dist/site/ui_kits/hustahustle-landing/index.html
