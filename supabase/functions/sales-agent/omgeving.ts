@@ -149,7 +149,10 @@ const RUIS = /^(lavoir|calvaire|croix|kreuz|wegkreuz|bildstock|marterl|fontaine|
 
 export async function zoekOmgeving(lat: number, lon: number, fetcher: typeof fetch = fetch) {
   const fouten: string[] = [];
-  const raw = verdeel(await overpass(overpassQuery(lat, lon), fetcher, fouten), lat, lon);
+  const elements = await overpass(overpassQuery(lat, lon), fetcher, fouten);
+  const raw = verdeel(elements, lat, lon);
+  // Dorpen en steden binnen 12 km: helpen bij het kiezen van omgevingsfoto's die echt van hier zijn.
+  const plaatsen = elements.filter((e) => e.tags?.place && e.tags?.name && km(lat, lon, Number(e.lat), Number(e.lon)) <= 12).map((e) => String(e.tags.name));
   const seen = new Set<string>();
   const pak = (g: string, n: number) => (raw[g] || []).sort((a, b) => a.km - b.km)
     .filter((p) => !(RUIS.test(p.name) || /camping|maxi zoo/i.test(p.name) || /^[a-z]/.test(p.name)) && !seen.has(p.name.toLowerCase()) && seen.add(p.name.toLowerCase())).slice(0, n);
@@ -170,7 +173,7 @@ export async function zoekOmgeving(lat: number, lon: number, fetcher: typeof fet
   const rest = (raw['Restaurants'] || []).find((p) => (food[0]?.[2] as string[][] | undefined)?.[0]?.[0] === p.name);
   if (rest) places.push({ name: rest.name, cat: 'Eten en drinken', icon: 'utensils', category: 'Restaurant' + (rest.town ? ' · ' + rest.town : ''), ...reis(rest.km), why: '', coords: [rest.lat, rest.lon] });
   places.sort((a, b) => parseFloat(a.distance.replace(',', '.')) * (a.distance.endsWith(' m') ? 0.001 : 1) - parseFloat(b.distance.replace(',', '.')) * (b.distance.endsWith(' m') ? 0.001 : 1));
-  return { food, places, fouten };
+  return { food, places, fouten, plaatsen };
 }
 
 // Ligging van een plaats (als het huis nog geen coördinaten heeft): Photon (OSM-geocoder van Komoot), anders Open-Meteo.
@@ -193,24 +196,56 @@ export async function zoekLigging(q: string, fetcher: typeof fetch = fetch): Pro
 const tekst = (html?: string) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
 
 // Vrije foto's van Wikimedia Commons binnen ~10 km: alleen CC0/CC BY/CC BY-SA/publiek domein, liggend, groot genoeg.
-export async function zoekFotos(lat: number, lon: number, n = 4, fetcher: typeof fetch = fetch) {
+// Alleen foto's die echt de plek laten zien (dorp, kerk, strand, berg, uitzicht). Niet: ruimte-/satelliet-/luchtfoto's
+// (ISS-foto's hebben de coördinaten van het punt eronder), mensen en optredens, close-ups van planten/eten/dieren, wegen en
+// techniek. Iemke 8 dec: "ISS foto's?" bij Bretagne.
+const FOTO_NEE = new RegExp('\\b(' + [
+  String.raw`\bISS\d*\b`, 'international space station', 'nasa', 'astronaut', String.raw`\bexpedition \d`, 'from space', 'outer space', 'satellite', 'sentinel-?\\d',
+  'landsat', 'earth observ', 'remote sensing', 'aerial', 'luchtfoto', 'luftbild', 'luftaufnahme', 'vue a[ée]rienne', 'vista a[ée]rea', 'drone', 'night lights',
+  'aurora', 'portrait', 'people', 'persons?', 'selfie', 'concert', 'musicians?', 'bands?', 'performers?', 'singers?', 'wedding', 'groups? of', 'men\\b', 'women\\b',
+  'children', 'family', 'fruits?', 'flowers?', 'insects?', 'butterfl', 'birds?', 'plants?', 'mushroom', 'fungi', 'food', 'dishes', 'macro', 'animals?',
+  'cattle', 'cows?', 'horses?', 'dogs?', 'cats?', 'water supply', 'wasserversorgung', 'motorway', 'autopista', 'autoroute', 'autobahn', String.raw`\bap-? ?7\b`,
+  'road signs?', 'power lines?', 'construction', 'parking', 'interior', 'vehicles?', 'cars?', 'trucks?', 'buses', 'trains?', 'locomotive', 'maps?', 'carte',
+  'karte', 'logo', 'plan', 'blason', 'wappen', 'coat of arms', 'diagram', 'document', 'screenshot',
+].map((x) => x.replace('butterfl', 'butterfl\\w*')).join('|') + ')\\b', 'i');
+const FOTO_JA = /(church|[ée]glise|kirche|iglesia|chiesa|kerk|chapel|chapelle|kapelle|ermita|cappella|abbey|abbaye|kloster|monast|castle|ch[âa]teau|schloss|burg|castillo|castello|tower|tour|turm|torre|beach|plage|playa|spiaggia|strand|lake|lac\b|see\b|lago|meer|river|rivi[eè]re|fluss|r[ií]o|fiume|waterfall|cascade|wasserfall|cascata|mountain|montagne|berg|monta[ñn]a|montagna|peak|gipfel|pic\b|alm\b|h[üu]tte|valley|vall[ée]e|tal\b|valle|view|vue|blick|vista|panorama|landscape|paysage|landschaft|paisaje|paesaggio|village|dorf|pueblo|borgo|old town|altstadt|vieille ville|casco|centro storico|harbou?r|port\b|hafen|puerto|porto|marina|bridge|pont\b|br[üu]cke|puente|ponte|square|platz|plaza|piazza|market|march[ée]|mercado|mercato|coast|c[ôo]te|costa|k[üu]ste|cliff|falaise|acantilado|bay|baie|bah[ií]a|forest|for[êe]t|wald|bosque|bosco|ski|town hall|mairie|rathaus|ayuntamiento|municipio|street|rue\b|stra[sß]e|calle|via\b|sunset|sunrise|winter|snow|neige|schnee|garden|jardin|garten|park)/i;
+
+export async function zoekFotos(lat: number, lon: number, n = 4, fetcher: typeof fetch = fetch, plaatsen: string[] = []) {
   const u = new URL('https://commons.wikimedia.org/w/api.php');
   u.search = new URLSearchParams({ action: 'query', format: 'json', generator: 'geosearch', ggscoord: lat + '|' + lon, ggsradius: '10000',
     ggsnamespace: '6', ggslimit: '50', prop: 'imageinfo', iiprop: 'url|extmetadata|size|mime', iiurlwidth: '900' }).toString();
   const res = await fetcher(u, { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error('Commons ' + res.status);
   const d = await res.json() as { query?: { pages?: Record<string, any> } };
-  const out: string[][] = [];
+  const namen = plaatsen.map((x) => String(x || '').split(/[,(]/)[0].trim().toLowerCase()).filter((x) => x.length >= 3);
+  const kandidaten: Array<{ rij: string[]; score: number; i: number }> = [];
   const pages = Object.values(d.query?.pages || {}).sort((a: any, b: any) => (a.index ?? 0) - (b.index ?? 0));
-  for (const p of pages) {
-    const ii = (p.imageinfo || [])[0]; if (!ii || ii.mime !== 'image/jpeg' || ii.width < 1200 || ii.width < ii.height) continue;
+  const makers = new Map<string, number>();
+  pages.forEach((p: any, i) => {
+    const ii = (p.imageinfo || [])[0]; if (!ii || ii.mime !== 'image/jpeg' || ii.width < 1200 || ii.width < ii.height) return;
     const m = ii.extmetadata || {};
     const lic = tekst(m.LicenseShortName?.value);
-    if (!/^(CC0|CC BY(-SA)? [\d.]+|Public domain|CC BY-SA [\d.]+ \w+)/i.test(lic)) continue;
-    const titel = String(p.title).replace(/^File:/, '').replace(/\.[a-z]+$/i, '').replace(/[_-]+/g, ' ').replace(/\s*\d{3,}.*$/, '').trim();
-    if (/^(IMG|DSC|P\d|Image|Photo)\b/i.test(titel) || /(map|carte|karte|logo|plan|blason|wappen|coat of arms)/i.test(titel)) continue;
+    if (!/^(CC0|CC BY(-SA)? [\d.]+|Public domain|CC BY-SA [\d.]+ \w+)/i.test(lic)) return;
+    const titel = String(p.title).replace(/^File:/, '').replace(/\.[a-z]+$/i, '').replace(/_+/g, ' ').replace(/\s*\(?\d{3,}.*$/, '')
+      .replace(/\s*-?\s*panoramio\s*(\(\d+\))?$/i, '').replace(/\s+-\s+(january|february|march|april|may|june|july|august|september|october|november|december)\b.*$/i, '')
+      .replace(/\s+-\s+/g, ' – ').replace(/[\s(,.–-]+$/, '').replace(/\s+/g, ' ').trim();
+    if (titel.length < 4 || /^(IMG|DSC|DSCN|P\d|Image|Photo|Foto|WW)\b/i.test(titel)) return;
+    const cats = tekst(m.Categories?.value).replace(/\|/g, ' ');
+    const alles = [titel, cats, tekst(m.ImageDescription?.value), tekst(m.ObjectName?.value), tekst(m.Artist?.value), tekst(m.Credit?.value)].join(' ');
+    if (FOTO_NEE.test(alles)) return;
+    const plek = namen.some((x) => alles.toLowerCase().includes(x));
+    if (!plek && !FOTO_JA.test(titel + ' ' + cats)) return; // geen herkenbare plek of bezienswaardigheid: overslaan
     const maker = tekst(m.Artist?.value).slice(0, 60) || 'onbekend';
-    out.push([ii.thumburl, titel.slice(0, 80), maker, lic, ii.descriptionurl]);
+    kandidaten.push({ rij: [ii.thumburl, titel.slice(0, 80), maker, lic, ii.descriptionurl], score: (plek ? 2 : 0) + (FOTO_JA.test(titel) ? 1 : 0), i });
+  });
+  // Beste eerst, dichtbij eerst; hoogstens twee foto's van dezelfde maker, geen dubbele titels.
+  const out: string[][] = [];
+  const titels = new Set<string>();
+  for (const k of kandidaten.sort((a, b) => b.score - a.score || a.i - b.i)) {
+    const t = k.rij[1].toLowerCase().replace(/\s*\(\d+\)$/, '');
+    if (titels.has(t) || (makers.get(k.rij[2]) || 0) >= 2) continue;
+    titels.add(t); makers.set(k.rij[2], (makers.get(k.rij[2]) || 0) + 1);
+    out.push(k.rij);
     if (out.length >= n) break;
   }
   return out;
