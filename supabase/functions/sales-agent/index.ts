@@ -9,7 +9,7 @@
 //          url = pagina van de eigen site: reviews uit schema.org (JSON-LD) worden vanzelf overgenomen;
 //          reviews = [{name, from, date, score, scale, text, source, stay}] die de agent zelf van de eigen site las (gastenboek);
 //          scores = [{score, scale, count, url}] totaalscore van Booking.com/Airbnb/Google, alleen met link naar de advertentie.
-//   omgeving {house_id, overschrijf?}  eten (food), omgeving (places) en vrije omgevingsfoto's (areaPics) bij het huis zetten,
+//   omgeving {house_id, overschrijf?, velden?}  eten (food), omgeving (places) en vrije omgevingsfoto's (areaPics) bij het huis zetten,
 //          met echte adressen uit OpenStreetMap en foto's van Wikimedia Commons. Alleen lege velden, tenzij overschrijf=true.
 //          Eén Overpass-verzoek (met reserveservers), meestal 5 tot 30 seconden.
 // Platforms (Airbnb, Booking, Marktplaats e.d.) worden geweigerd: geen scraping, alleen eigen sites.
@@ -216,7 +216,7 @@ async function reviews(body: { house_id?: string; url?: string; reviews?: unknow
   return json({ ok: true, added: merged.added, total: merged.list.length, scores: reviewScores, skipped });
 }
 
-async function omgeving(body: { house_id?: string; overschrijf?: boolean }) {
+async function omgeving(body: { house_id?: string; overschrijf?: boolean; velden?: string[] }) {
   const { house_id } = body;
   if (!house_id || !/^[0-9a-f-]{36}$/.test(house_id)) return json({ error: "house_id ontbreekt" }, 400);
   const sb = db();
@@ -234,10 +234,14 @@ async function omgeving(body: { house_id?: string; overschrijf?: boolean }) {
     coords = hit;
     patch.coords = coords;
   }
-  const leeg = (k: string) => body.overschrijf || !Array.isArray(c[k]) || !(c[k] as unknown[]).length;
+  // velden: alleen deze onderdelen (opnieuw) doen, bijv. ["areaPics"] om alleen de foto's te vervangen. Met overschrijf.
+  const alleen = Array.isArray(body.velden) && body.velden.length ? body.velden : null;
+  const leeg = (k: string) => (!alleen || alleen.includes(k)) && (body.overschrijf || !Array.isArray(c[k]) || !(c[k] as unknown[]).length);
   const res: Record<string, unknown> = {};
+  let plaatsen: string[] = [String(c.place || ""), String(house.region || "")];
   if (leeg("food") || leeg("places")) {
     const o = await zoekOmgeving(coords[0], coords[1]);
+    plaatsen = plaatsen.concat(o.plaatsen);
     if (leeg("food") && o.food.length) patch.food = o.food;
     if (leeg("places") && o.places.length) patch.places = o.places;
     res.food = o.food.reduce((t, g) => t + (g[2] as unknown[]).length, 0);
@@ -246,8 +250,8 @@ async function omgeving(body: { house_id?: string; overschrijf?: boolean }) {
   }
   if (leeg("areaPics")) {
     try {
-      const f = await zoekFotos(coords[0], coords[1]);
-      if (f.length) patch.areaPics = f;
+      const f = await zoekFotos(coords[0], coords[1], 4, fetch, plaatsen);
+      if (f.length || body.overschrijf) patch.areaPics = f; // bij overschrijven: liever geen foto's dan foute
       res.areaPics = f.length;
     } catch (e) { res.areaPics = "mislukt: " + String(e).slice(0, 80); }
   }
