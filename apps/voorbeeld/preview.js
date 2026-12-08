@@ -121,6 +121,28 @@
       address: pick(c.place, h.region || '') + (land ? ', ' + land : ''), coords: c.coords || [0, 0], units: null,
     };
     data.units.main = { max: guests, beds: '', bath: '', extra: '', from: pick(price.from, 0), top: pick(price.top, pick(price.from, 0)), clean: pick(price.clean, 0) };
+    // Meerdere verhuurbare eenheden (appartementen/kamers) in één huis, zoals Trattenbach 21:
+    //   content.units [{name, max, beds, bath, extra, intro, from, top, clean, rooms:[[ruimte, tekst]], photo:'<foto-key>', photos:['<key>']}]
+    // Vanaf 2 eenheden: kaarten op de home, een keuze in zoekbalk/kalender en een pagina per eenheid.
+    var UN = (c.units || []).filter(function (u) { return u && u.name; });
+    if (UN.length > 1) {
+      var cap = function (k) { return (have[k] && have[k].caption) || ''; };
+      data.units = {};
+      site.unitPhotos = {};
+      UN.forEach(function (u) {
+        var ks = (u.photos || []).filter(function (k) { return have[k]; });
+        if (u.photo && have[u.photo] && ks.indexOf(u.photo) < 0) ks.unshift(u.photo);
+        data.units[u.name] = { max: Number(u.max) || 0, beds: u.beds || '', bath: u.bath || '', extra: u.extra || '', intro: u.intro || '', where: u.where || '',
+          from: Number(pick(u.from, pick(price.from, 0))) || 0, top: Number(pick(u.top, pick(u.from, pick(price.top, pick(price.from, 0))))) || 0, clean: Number(pick(u.clean, pick(price.clean, 0))) || 0,
+          photos: ks.map(function (k) { return ['img/' + k + '.jpg', cap(k)]; }) };
+        site.unitPhotos[u.name] = ks.length ? 'img/' + ks[0] + '.jpg' : 'img/hero.jpg';
+        if (u.rooms && u.rooms.length) site.rooms[u.name] = u.rooms;
+      });
+      data.houses.main.units = UN.map(function (u) { return u.name; });
+      site.unitCards = data.houses.main.units;
+      site.unit = UN[0].name;
+      site.unitMoreText = pick(c.unitsMore, '');
+    }
     var o = c.owner || {};
     data.owner = { name: pick(o.name, ''), photo: have.owner ? 'img/owner.jpg' : '', title: pick(o.title, eigenaarTitel(o, t)),
       intro: pick(o.intro, ''), cv: (o.cv || []) };
