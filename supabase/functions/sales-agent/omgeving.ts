@@ -2,12 +2,11 @@
 //   food     [[groep, icoon, [[naam, omschrijving, plaats · afstand]]]]   blok "Eten, drinken en winkels"
 //   places   [{name, cat, icon, category, distance, time, mode, why, coords}] blok "Omgeving" + kaart
 //   areaPics [[url, onderschrift, maker, licentie, bronpagina]]           blok "Omgeving in beeld"
-// Bronnen: OpenStreetMap via Nominatim (echte adressen, max 1 verzoek per seconde, met eigen user-agent)
+// Bronnen: OpenStreetMap via de Overpass API (één verzoek per huis, met reserveservers en eigen user-agent)
 // en Wikimedia Commons (alleen vrije licenties, altijd met naam van de maker). Niets wordt verzonnen.
 // Werkt in Deno (edge function) en in Node 22 (--experimental-strip-types) voor tests.
 
 const UA = "HuustaOmgeving/1.0 (https://huusta.com; hallo@huusta.com)";
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export type Plek = { name: string; lat: number; lon: number; km: number; type: string; cuisine?: string; town?: string };
 
@@ -41,46 +40,108 @@ const TYPE: Record<string, string> = {
 };
 const keuken = (c?: string) => (c || '').split(/[;,]/).map((x) => KEUKEN[x.trim()] || '').filter(Boolean).slice(0, 2).join(', ');
 
-async function nominatim(q: string, lat: number, lon: number, r: number, fetcher: typeof fetch): Promise<Plek[]> {
-  const dLat = r / 111, dLon = r / (111 * Math.cos(lat * Math.PI / 180));
-  const u = new URL('https://nominatim.openstreetmap.org/search');
-  u.search = new URLSearchParams({ q, format: 'jsonv2', limit: '40', bounded: '1', extratags: '1', addressdetails: '1', 'accept-language': 'nl',
-    viewbox: [lon - dLon, lat + dLat, lon + dLon, lat - dLat].map((x) => x.toFixed(4)).join(',') }).toString();
-  const res = await fetcher(u, { headers: { 'User-Agent': UA } });
-  if (!res.ok) throw new Error('Nominatim ' + res.status);
-  const list = await res.json() as Array<Record<string, any>>;
-  return list.filter((x) => x.name && String(x.name).length < 60).map((x) => {
-    const a = x.address || {};
-    return { name: String(x.name), lat: Number(x.lat), lon: Number(x.lon), km: km(lat, lon, Number(x.lat), Number(x.lon)), type: String(x.type),
-      cuisine: (x.extratags || {}).cuisine, town: a.village || a.town || a.city || a.hamlet || a.municipality || '' };
+// Overpass API (OpenStreetMap-database) in plaats van Nominatim: Nominatim is een adres-zoeker en weigert sinds 6 dec 2026
+// de edge function (403) bij ~27 categorie-zoekopdrachten per huis. Overpass is gemaakt voor "alle X rond een punt": één
+// verzoek per huis. Publieke servers vallen soms uit, dus we proberen er een paar na elkaar.
+export const OVERPASS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+];
+
+// Per blok: [groep, icoon, [[OSM-filter, type], ...], straal km]. Alleen plekken met een naam.
+type Filter = [string, string];
+const ETEN: Array<[string, string, Filter[], number]> = [
+  ['Restaurants', 'utensils', [['amenity=restaurant', 'restaurant']], 12],
+  ['Cafés en bars', 'coffee', [['amenity=cafe', 'cafe'], ['amenity=bar', 'bar'], ['amenity=pub', 'pub'], ['amenity=biergarten', 'biergarten']], 10],
+  ['Boodschappen en markt', 'shopping-basket', [['shop=supermarket', 'supermarket'], ['shop=bakery', 'bakery'], ['amenity=marketplace', 'marketplace'],
+    ['shop=butcher', 'butcher'], ['shop=wine', 'wine'], ['shop=farm', 'farm']], 12],
+];
+const DOEN: Array<[string, string, Filter[], number]> = [
+  ['Cultuur', 'landmark', [['tourism=museum', 'museum'], ['historic=castle', 'castle'], ['historic=monastery', 'monastery'], ['amenity=monastery', 'monastery'],
+    ['historic=ruins', 'ruins'], ['historic=archaeological_site', 'archaeological_site']], 25],
+  ['Natuur en uitzicht', 'mountain', [['tourism=viewpoint', 'viewpoint'], ['leisure=nature_reserve', 'nature_reserve'], ['natural=waterfall', 'waterfall'],
+    ['natural=cave_entrance', 'cave_entrance'], ['natural=peak', 'peak']], 20],
+  ['Water', 'waves', [['natural=beach', 'beach'], ['leisure=bathing_place', 'bathing_place'], ['leisure=swimming_pool', 'swimming_pool'],
+    ['leisure=water_park', 'water_park'], ['leisure=marina', 'marina']], 20],
+  ['Met kinderen', 'baby', [['tourism=zoo', 'zoo'], ['tourism=theme_park', 'theme_park'], ['leisure=water_park', 'water_park'], ['tourism=aquarium', 'aquarium']], 35],
+  ['Sport', 'bike', [['leisure=golf_course', 'golf_course'], ['landuse=winter_sports', 'winter_sports'], ['aerialway=station', 'station']], 30],
+  ['Bezienswaardig', 'map-pin', [['tourism=attraction', 'attraction']], 15],
+];
+const PLAATS = 'village|town|city|hamlet';
+
+// Bouwt één Overpass-query voor alle blokken plus de dorpen en steden in de buurt (voor "plaats · afstand").
+export function overpassQuery(lat: number, lon: number): string {
+  const filters = new Map<string, number>(); // filter -> grootste straal
+  for (const [, , fs, r] of [...ETEN, ...DOEN]) for (const [f] of fs) filters.set(f, Math.max(filters.get(f) || 0, r));
+  // Een vierkant (bbox) is voor Overpass veel sneller dan around; de echte afstand filtert verdeel() daarna.
+  const bbox = (r: number) => {
+    const dLat = r / 111, dLon = r / (111 * Math.cos(lat * Math.PI / 180));
+    return [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map((x) => x.toFixed(4)).join(',');
+  };
+  const delen = [...filters].map(([f, r]) => {
+    const [k, v] = f.split('=');
+    return `nwr["${k}"="${v}"]["name"](${bbox(r)});`;
   });
+  return `[out:json][timeout:60];(${delen.join('')});out center tags qt;node["place"~"^(${PLAATS})$"]["name"](${bbox(25)});out tags qt;`;
 }
 
-// Zoekopdrachten (Nominatim "special phrases") per blok. r = straal in km.
-const ETEN: Array<[string, string, string[], number]> = [
-  ['Restaurants', 'utensils', ['restaurant'], 12],
-  ['Cafés en bars', 'coffee', ['cafe', 'bar', 'pub'], 10],
-  ['Boodschappen en markt', 'shopping-basket', ['supermarket', 'bakery', 'marketplace', 'butcher', 'wine shop'], 12],
-];
-const DOEN: Array<[string, string, string[], number]> = [
-  ['Cultuur', 'landmark', ['museum', 'castle', 'monastery', 'ruins', 'archaeological site'], 25],
-  ['Natuur en uitzicht', 'mountain', ['viewpoint', 'nature reserve', 'waterfall', 'cave', 'peak'], 20],
-  ['Water', 'waves', ['beach', 'bathing place', 'swimming pool', 'marina'], 20],
-  ['Met kinderen', 'baby', ['zoo', 'theme park', 'water park', 'aquarium'], 35],
-  ['Sport', 'bike', ['golf course', 'winter sports', 'aerialway station'], 30],
-  ['Bezienswaardig', 'map-pin', ['attraction'], 15],
-];
+// Probeert de servers op volgorde, met een tweede ronde na een korte pauze. Blijft binnen ~110 s (edge function max 150 s).
+async function overpass(query: string, fetcher: typeof fetch, fouten: string[]): Promise<Array<Record<string, any>>> {
+  const eind = Date.now() + 110000;
+  for (let ronde = 0; ronde < 2; ronde++) {
+    if (ronde) await new Promise((r) => setTimeout(r, 4000));
+    for (const url of OVERPASS) {
+      const over = eind - Date.now();
+      if (over < 8000) break;
+      try {
+        const res = await fetcher(url, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(query), signal: AbortSignal.timeout(Math.min(45000, over)) });
+        const txt = await res.text();
+        if (!res.ok || !txt.trimStart().startsWith('{')) throw new Error(res.status + ' ' + txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/.*ODbL\.?/, '').slice(0, 90));
+        const d = JSON.parse(txt) as { elements?: Array<Record<string, any>>; remark?: string };
+        if (d.remark && /error|timed out/i.test(d.remark)) throw new Error(d.remark.slice(0, 90));
+        return d.elements || [];
+      } catch (e) { fouten.push(new URL(url).host + ': ' + String(e).slice(0, 110)); }
+    }
+  }
+  throw new Error('Geen Overpass-server bereikbaar: ' + fouten.join(' | '));
+}
+
+// Zet Overpass-elementen om naar plekken per blok.
+export function verdeel(elements: Array<Record<string, any>>, lat: number, lon: number): Record<string, Plek[]> {
+  const dorpen = elements.filter((e) => e.type === 'node' && e.tags?.place && new RegExp(`^(${PLAATS})$`).test(e.tags.place))
+    .map((e) => ({ name: String(e.tags['name:nl'] || e.tags.name), lat: Number(e.lat), lon: Number(e.lon) }));
+  const dorp = (la: number, lo: number, t: Record<string, string>) => {
+    if (t['addr:city'] || t['addr:place'] || t['addr:village']) return t['addr:city'] || t['addr:village'] || t['addr:place'];
+    let best = '', d = 6; // alleen een plaats binnen 6 km noemen
+    for (const p of dorpen) { const x = km(la, lo, p.lat, p.lon); if (x < d) { d = x; best = p.name; } }
+    return best;
+  };
+  const raw: Record<string, Plek[]> = {};
+  for (const e of elements) {
+    const t = e.tags || {};
+    if (!t.name || t.place || String(t.name).length >= 60) continue;
+    const la = Number(e.lat ?? e.center?.lat), lo = Number(e.lon ?? e.center?.lon);
+    if (!isFinite(la) || !isFinite(lo)) continue;
+    const afstand = km(lat, lon, la, lo);
+    for (const [g, , fs, r] of [...ETEN, ...DOEN]) {
+      const hit = fs.find(([f]) => { const [k, v] = f.split('='); return t[k] === v; });
+      if (!hit || afstand > r) continue;
+      (raw[g] ||= []).push({ name: String(t.name), lat: la, lon: lo, km: afstand, type: hit[1], cuisine: t.cuisine, town: dorp(la, lo, t) });
+      break; // elke plek in één blok
+    }
+  }
+  return raw;
+}
+
 // Saaie of onbruikbare treffers (wasplaatsen, kruisen, borden) niet tonen.
 const RUIS = /^(lavoir|calvaire|croix|kreuz|wegkreuz|bildstock|marterl|fontaine|brunnen|gariotte|cazelle|info|parking|wc|toilet)/i;
 
 export async function zoekOmgeving(lat: number, lon: number, fetcher: typeof fetch = fetch) {
-  const raw: Record<string, Plek[]> = {};
   const fouten: string[] = [];
-  const queries = [...ETEN, ...DOEN].flatMap(([g, , qs, r]) => qs.map((q) => [g, q, r] as [string, string, number]));
-  for (const [g, q, r] of queries) {
-    try { (raw[g] ||= []).push(...await nominatim(q, lat, lon, r, fetcher)); } catch (e) { fouten.push(q + ': ' + String(e).slice(0, 60)); } // één categorie mislukt: rest gaat door
-    await wait(1100);
-  }
+  const raw = verdeel(await overpass(overpassQuery(lat, lon), fetcher, fouten), lat, lon);
   const seen = new Set<string>();
   const pak = (g: string, n: number) => (raw[g] || []).sort((a, b) => a.km - b.km)
     .filter((p) => !(RUIS.test(p.name) || /camping|maxi zoo/i.test(p.name) || /^[a-z]/.test(p.name)) && !seen.has(p.name.toLowerCase()) && seen.add(p.name.toLowerCase())).slice(0, n);
@@ -102,6 +163,23 @@ export async function zoekOmgeving(lat: number, lon: number, fetcher: typeof fet
   if (rest) places.push({ name: rest.name, cat: 'Eten en drinken', icon: 'utensils', category: 'Restaurant' + (rest.town ? ' · ' + rest.town : ''), ...reis(rest.km), why: '', coords: [rest.lat, rest.lon] });
   places.sort((a, b) => parseFloat(a.distance.replace(',', '.')) * (a.distance.endsWith(' m') ? 0.001 : 1) - parseFloat(b.distance.replace(',', '.')) * (b.distance.endsWith(' m') ? 0.001 : 1));
   return { food, places, fouten };
+}
+
+// Ligging van een plaats (als het huis nog geen coördinaten heeft): Photon (OSM-geocoder van Komoot), anders Open-Meteo.
+export async function zoekLigging(q: string, fetcher: typeof fetch = fetch): Promise<[number, number] | null> {
+  const rond = (x: number) => Math.round(x * 1000) / 1000;
+  try {
+    const r = await fetcher('https://photon.komoot.io/api/?limit=1&q=' + encodeURIComponent(q), { headers: { 'User-Agent': UA } });
+    const f = r.ok ? ((await r.json()) as { features?: Array<{ geometry: { coordinates: number[] } }> }).features?.[0] : null;
+    if (f) return [rond(f.geometry.coordinates[1]), rond(f.geometry.coordinates[0])];
+  } catch { /* volgende bron */ }
+  try {
+    const naam = q.split(',')[0].trim();
+    const r = await fetcher('https://geocoding-api.open-meteo.com/v1/search?count=1&language=nl&name=' + encodeURIComponent(naam), { headers: { 'User-Agent': UA } });
+    const h = r.ok ? ((await r.json()) as { results?: Array<{ latitude: number; longitude: number }> }).results?.[0] : null;
+    if (h) return [rond(h.latitude), rond(h.longitude)];
+  } catch { /* niets gevonden */ }
+  return null;
 }
 
 const tekst = (html?: string) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();

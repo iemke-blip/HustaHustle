@@ -5,5 +5,5 @@
 # Acties: zoek {query,page} | pagina {url} | foto {house_id,key,url,caption} | reviews {house_id,url?,reviews?,scores?}
 set -euo pipefail
 : "${AGENT_TOKEN:?AGENT_TOKEN ontbreekt}"
-curl -sS --max-time 60 -X POST "https://vnkqiorzrawvhysrbkmj.supabase.co/functions/v1/sales-agent" \
+curl -sS --max-time 150 -X POST "https://vnkqiorzrawvhysrbkmj.supabase.co/functions/v1/sales-agent" \
   -H "Content-Type: application/json" -H "x-agent-token: ${AGENT_TOKEN}" --data "$1"
