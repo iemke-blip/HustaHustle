@@ -122,7 +122,7 @@
     };
     data.units.main = { max: guests, beds: '', bath: '', extra: '', from: pick(price.from, 0), top: pick(price.top, pick(price.from, 0)), clean: pick(price.clean, 0) };
     var o = c.owner || {};
-    data.owner = { name: pick(o.name, ''), photo: have.owner ? 'img/owner.jpg' : '', title: pick(o.title, o.name ? t('Hoi, wij zijn ', 'Hi, we are ', 'Hallo, wir sind ') + o.name : ''),
+    data.owner = { name: pick(o.name, ''), photo: have.owner ? 'img/owner.jpg' : '', title: pick(o.title, eigenaarTitel(o, t)),
       intro: pick(o.intro, ''), cv: (o.cv || []) };
     data.socials = [];
     data.reviews = rv.list; data.events = []; data.places = []; data.tips = pick(c.tips, []);
@@ -164,6 +164,21 @@
     // Lege blokken aanvullen met feiten en (op voorbeeldsites) uitleg hoe we ze vullen; zie aanvul.js.
     if (window.VH_AANVUL) window.VH_AANVUL(h, c, out, LIVE);
     return out;
+  }
+
+  // Kop boven "wie wij zijn": enkelvoud of meervoud passend bij de eigenaar(s).
+  //   meerdere namen ("Anna en Mark", "Tom, Linda", "Familie X", "De eigenaren") -> "Hoi, wij zijn ..."
+  //   één naam -> "Hoi, ik ben ...", tenzij de eigen tekst in de wij-vorm staat: dan neutraal "Maak kennis met ...".
+  //   content.owner.plural (true/false) gaat voor de automatische inschatting.
+  function eigenaarTitel(o, t) {
+    var n = String(o.name || '').trim();
+    if (!n) return '';
+    var meer = typeof o.plural === 'boolean' ? o.plural
+      : /,|&|\s(en|and|und|et|y|e)\s|^(de\s+)?famil|^fam\.|eigenaren|owners/i.test(n);
+    if (/^de\s/i.test(n)) n = n.charAt(0).toLowerCase() + n.slice(1); // "De eigenaren" midden in een zin
+    if (meer) return t('Hoi, wij zijn ', 'Hi, we are ', 'Hallo, wir sind ') + n;
+    if (typeof o.plural !== 'boolean' && /\b(wij|we|ons|onze)\b/i.test(o.intro || '')) return t('Maak kennis met ', 'Meet ', 'Lernen Sie ') + n + t('', '', ' kennen');
+    return t('Hoi, ik ben ', 'Hi, I’m ', 'Hallo, ich bin ') + n;
   }
 
   // Gastenreviews uit houses.content (beheerd in mijn.huusta.com en het CRM, of door de sales-agent van de eigen site gehaald).
