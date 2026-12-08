@@ -157,6 +157,8 @@
       : t('Voorbeeld van je nieuwe website, gemaakt door Huusta. Nog niet openbaar.', 'Preview of your new website, made by Huusta. Not public yet.', 'Vorschau Ihrer neuen Website, erstellt von Huusta. Noch nicht öffentlich.');
     // Datums en aantallen in de zoekbalk en kalender: in andere talen die van de template zelf.
     if (L !== 'nl') ['cin', 'cout', 'guests', 'feb', 'mar'].forEach(function (k) { delete ov[k]; });
+    // Gasten in de zoekbalk: nooit meer dan het huis toelaat (standaard 6, of minder als het maximum lager is).
+    if (guests) ov.guests = Math.min(6, guests) + t(' gasten', ' guests', ' Gäste');
     var note = pick(price.note, '');
     var out = { site: site, data: data, ov: ov, note: note, lang: L };
     // Lege blokken aanvullen met feiten en (op voorbeeldsites) uitleg hoe we ze vullen; zie aanvul.js.

@@ -31,8 +31,9 @@ function BookingScreen({ m, n, house, onNav, unit }) {
   const vhS = window.vhS;
   const [step, setStep] = React.useState(0);
   const [range, setRange] = React.useState([13, 20]);
-  const [adults, setAdults] = React.useState(Math.min(6, U.max - 2));
-  const [kids, setKids] = React.useState(2);
+  // Begin nooit boven het maximum van het huis: max. 6 volwassenen, aangevuld met hooguit 2 kinderen.
+  const [adults, setAdults] = React.useState(Math.max(1, Math.min(6, (U.max || 8) - 2)));
+  const [kids, setKids] = React.useState(Math.max(0, Math.min(2, (U.max || 8) - Math.max(1, Math.min(6, (U.max || 8) - 2)))));
   const [pay, setPay] = React.useState('ideal');
   const [err, setErr] = React.useState(false);
   const nights = range[1] - range[0];
