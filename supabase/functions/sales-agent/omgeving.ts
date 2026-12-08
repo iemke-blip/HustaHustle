@@ -45,6 +45,8 @@ const keuken = (c?: string) => (c || '').split(/[;,]/).map((x) => KEUKEN[x.trim(
 // verzoek per huis. Publieke servers vallen soms uit, dus we proberen er een paar na elkaar.
 export const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
+  'https://ovp.dresel.systems/api/interpreter', // alleen Europa (buiten Europa: leeg antwoord, dan de volgende)
+  'https://maps.vk.com/osm/tools/overpass/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
@@ -90,22 +92,28 @@ export function overpassQuery(lat: number, lon: number): string {
 // Probeert de servers op volgorde, met een tweede ronde na een korte pauze. Blijft binnen ~110 s (edge function max 150 s).
 async function overpass(query: string, fetcher: typeof fetch, fouten: string[]): Promise<Array<Record<string, any>>> {
   const eind = Date.now() + 110000;
+  let leeg = 0;
   for (let ronde = 0; ronde < 2; ronde++) {
     if (ronde) await new Promise((r) => setTimeout(r, 4000));
     for (const url of OVERPASS) {
       const over = eind - Date.now();
       if (over < 8000) break;
       try {
-        const res = await fetcher(url, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
+        // Referer en Accept: overpass-api.de geeft sinds 2026 een 406 aan verzoeken zonder herkenbare afzender.
+        const res = await fetcher(url, { method: 'POST', headers: { 'User-Agent': UA, 'Referer': 'https://huusta.com/', 'Accept': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded' },
           body: 'data=' + encodeURIComponent(query), signal: AbortSignal.timeout(Math.min(45000, over)) });
         const txt = await res.text();
         if (!res.ok || !txt.trimStart().startsWith('{')) throw new Error(res.status + ' ' + txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/.*ODbL\.?/, '').slice(0, 90));
         const d = JSON.parse(txt) as { elements?: Array<Record<string, any>>; remark?: string };
-        if (d.remark && /error|timed out/i.test(d.remark)) throw new Error(d.remark.slice(0, 90));
-        return d.elements || [];
+        // Een opmerking (time-out, geheugen) of een leeg antwoord telt als mislukt: probeer de volgende server.
+        if (d.remark) throw new Error('remark: ' + d.remark.slice(0, 90));
+        if (!d.elements?.length) { leeg++; throw new Error('leeg antwoord'); }
+        return d.elements;
       } catch (e) { fouten.push(new URL(url).host + ': ' + String(e).slice(0, 110)); }
     }
   }
+  if (leeg >= 2) return []; // twee servers zeggen allebei "niets": dan is er echt niets in de buurt
   throw new Error('Geen Overpass-server bereikbaar: ' + fouten.join(' | '));
 }
 
