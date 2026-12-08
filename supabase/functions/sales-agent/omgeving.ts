@@ -207,6 +207,12 @@ const FOTO_NEE = new RegExp('\\b(' + [
   'cattle', 'cows?', 'horses?', 'dogs?', 'cats?', 'water supply', 'wasserversorgung', 'motorway', 'autopista', 'autoroute', 'autobahn', String.raw`\bap-? ?7\b`,
   'road signs?', 'power lines?', 'construction', 'parking', 'interior', 'vehicles?', 'cars?', 'trucks?', 'buses', 'trains?', 'locomotive', 'maps?', 'carte',
   'karte', 'logo', 'plan', 'blason', 'wappen', 'coat of arms', 'diagram', 'document', 'screenshot',
+  // Na de eerste ronde (8 dec): straatbeeld-dashcams, spamtitels, banners, borden, gedenkplaten, schilderijen, hotels van
+  // anderen, industrie en kasten, festivals en podia.
+  'mapillary', 'https?', 'www', 'travelogue', 'banners?', 'signs?', 'signpost', 'panneaux?', 'schild', 'circuits?', 'cyclotourisme',
+  'plaques?', 'st[eè]les?', 'memorial plaque', 'gedenktafel', 'paintings?', 'peinture', 'gem[äa]lde', 'schilderij', 'pintura',
+  'google art project', 'painters?', 'art project', '\\w*hotels?', 'resorts?', 'apartments?', 'silos?', 'industr\\w*', 'factory',
+  'usine', 'fabrik', 'nra', 'telecom\\w*', 'cabinet', 'antenna', 'festivals?', 'music', 'musique', 'stage', 'sc[eè]ne', 'toud.?sames',
 ].map((x) => x.replace('butterfl', 'butterfl\\w*')).join('|') + ')\\b', 'i');
 const FOTO_JA = /(church|[ée]glise|kirche|iglesia|chiesa|kerk|chapel|chapelle|kapelle|ermita|cappella|abbey|abbaye|kloster|monast|castle|ch[âa]teau|schloss|burg|castillo|castello|tower|tour|turm|torre|beach|plage|playa|spiaggia|strand|lake|lac\b|see\b|lago|meer|river|rivi[eè]re|fluss|r[ií]o|fiume|waterfall|cascade|wasserfall|cascata|mountain|montagne|berg|monta[ñn]a|montagna|peak|gipfel|pic\b|alm\b|h[üu]tte|valley|vall[ée]e|tal\b|valle|view|vue|blick|vista|panorama|landscape|paysage|landschaft|paisaje|paesaggio|village|dorf|pueblo|borgo|old town|altstadt|vieille ville|casco|centro storico|harbou?r|port\b|hafen|puerto|porto|marina|bridge|pont\b|br[üu]cke|puente|ponte|square|platz|plaza|piazza|market|march[ée]|mercado|mercato|coast|c[ôo]te|costa|k[üu]ste|cliff|falaise|acantilado|bay|baie|bah[ií]a|forest|for[êe]t|wald|bosque|bosco|ski|town hall|mairie|rathaus|ayuntamiento|municipio|street|rue\b|stra[sß]e|calle|via\b|sunset|sunrise|winter|snow|neige|schnee|garden|jardin|garten|park)/i;
 
@@ -228,7 +234,7 @@ export async function zoekFotos(lat: number, lon: number, n = 4, fetcher: typeof
     if (!/^(CC0|CC BY(-SA)? [\d.]+|Public domain|CC BY-SA [\d.]+ \w+)/i.test(lic)) return;
     const titel = String(p.title).replace(/^File:/, '').replace(/\.[a-z]+$/i, '').replace(/_+/g, ' ').replace(/\s*\(?\d{3,}.*$/, '')
       .replace(/\s*-?\s*panoramio\s*(\(\d+\))?$/i, '').replace(/\s+-\s+(january|february|march|april|may|june|july|august|september|october|november|december)\b.*$/i, '')
-      .replace(/\s+-\s+/g, ' – ').replace(/[\s(,.–-]+$/, '').replace(/\s+/g, ' ').trim();
+      .replace(/\s*\(\d{1,2}\)$/, '').replace(/\s+-\s+/g, ' – ').replace(/[\s(,.–-]+$/, '').replace(/\s+/g, ' ').trim();
     if (titel.length < 4 || /^(IMG|DSC|DSCN|P\d|Image|Photo|Foto|WW)\b/i.test(titel)) return;
     const cats = tekst(m.Categories?.value).replace(/\|/g, ' ');
     const alles = [titel, cats, tekst(m.ImageDescription?.value), tekst(m.ObjectName?.value), tekst(m.Artist?.value), tekst(m.Credit?.value)].join(' ');
