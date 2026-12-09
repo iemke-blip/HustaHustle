@@ -244,5 +244,61 @@
       "url": "https://huusta.com/p/#4c7ac05e620e545e35242612"
     },
     "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "villas-de-autor-a74e11b1",
+    "naam": "Villas de Autor",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Astra",
+      "plaats": "Calpe",
+      "foto": "https://villasdeautor.com/wp-content/uploads/2026/11/astra-4.png",
+      "url": "https://huusta.com/p/#26a95dbb10f9b8076f17c6dd"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "housing-marbella-cdd6c1f7",
+    "naam": "Housing Marbella",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa in Valle Romano",
+      "plaats": "Estepona",
+      "foto": "https://media.inmobalia.com/imgV1/B98Le8~d7M9k3DegpEFZhS0lI_F8U4XZVz~HWxt~mGgYekxX9nCAxh0ZipZlAjNxEM6s1ur~IyRoGgMkXZ3rZEEFl_6OO9dxYoZD3c5Yoioa91kDuiaDIar2WZhXFAJqj7JbV29hi4TV_ymJ5OdR.jpg",
+      "url": "https://huusta.com/p/#463f5b067e857d1ca084e0a0"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "koop-in-spanje-43acc4bc",
+    "naam": "Koop in Spanje",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Vista Ifach",
+      "plaats": "Moraira",
+      "foto": "https://www.koopinspanje.nl/wp-content/uploads/Villas-del-Portet-01.jpg",
+      "url": "https://huusta.com/p/#9b0f913bce0ac078a5d09c52"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "immodelux-35c5a9c7",
+    "naam": "Immodelux",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Cumbre del Sol",
+      "plaats": "Benitachell",
+      "foto": "https://app-api.paagees.com/uploads/019c74f1-e134-7737-9f34-cc7142cf6f67/property/2026/12/03/37/01a23979-fd09-722b-b48b-f63e9066a737.webp",
+      "url": "https://huusta.com/p/#ca5dd92032bbfcd1feac6776"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
   }
 ]
