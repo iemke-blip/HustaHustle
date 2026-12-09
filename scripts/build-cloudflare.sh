@@ -24,3 +24,4 @@ mkdir -p dist/site/offerte && cp apps/offerte/index.html dist/site/offerte/index
 cp apps/site/ui_kits/hustahustle-landing/index.html dist/site/index.html
 # SEO: FAQ-schema uit de vragen op de pagina.
 node scripts/seo.js dist/site/index.html dist/site/ui_kits/hustahustle-landing/index.html
+node scripts/partners.js dist/site
