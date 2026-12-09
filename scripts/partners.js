@@ -21,7 +21,23 @@ for (const p of partners) {
     ? `<img src="${esc(p.logo)}" alt="${esc(p.naam)}">`
     : `<span class="partner-name">${esc(p.naam)}</span>`;
   const foto = FOTOS.has(p.foto) ? p.foto : (FOTO[p.land] || 'duna');
+  const h = p.huis;
+  if (h && !/^https:\/\/huusta\.com\/p\/#[a-f0-9]{16,}$/.test(h.url || '')) throw new Error('Ongeldige huislink voor ' + p.code);
+  const balk = p.concept
+    ? `<div class="concept">Voorbeeld voor ${esc(p.naam)}: zo kan uw eigen welkomstpagina eruitzien. Alleen zichtbaar via deze link.</div>`
+    : '';
+  const huis = h
+    ? `<section id="uw-huis"><div class="wrap">
+<span class="eyebrow">Uit het aanbod van ${esc(p.naam)}</span>
+<h2 style="margin-top:.5rem">Zo ziet ${esc(h.naam)} eruit als verhuursite</h2>
+<a class="featured" href="${esc(h.url)}" target="_blank" rel="noopener"><img src="${esc(h.foto)}" alt="${esc(h.naam)}" loading="lazy"><span class="fbody"><strong style="font:800 1.5rem/1.1 var(--hh-font-display)">${esc(h.naam)}</strong><p>${esc(h.plaats || '')}</p><p>Een voorbeeldsite met de foto's en beschrijving uit uw aanbod: met boekingskalender, prijzen, de omgeving en tips in de buurt. Zo krijgt uw koper het straks ook.</p><span class="btn">Bekijk de voorbeeldsite</span></span></a>
+<p class="fnote">Foto's en beschrijving: ${esc(p.naam)}. Deze voorbeeldsite is alleen via deze link te zien en staat niet in Google.</p>
+</div></section>`
+    : '';
   const fill = (t) => t
+    .replace(/{{CONCEPT_BALK}}/g, balk)
+    .replace(/{{HUIS_SECTIE}}/g, huis)
+    .replace(/{{CONCEPT_JSON}}/g, p.concept ? 'true' : 'false')
     .replace(/{{FOTO}}/g, foto)
     .replace(/{{PARTNER_MERK}}/g, merk)
     .replace(/{{NAAM}}/g, esc(p.naam))

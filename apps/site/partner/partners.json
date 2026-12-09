@@ -6,5 +6,131 @@
     "logo": null,
     "voorbeeld": true,
     "notitie": "Verzonnen makelaar: alleen om te laten zien hoe een partnerpagina eruitziet. Echte partners pas toevoegen na hun akkoord."
+  },
+  {
+    "code": "alpendreams-227a86bf",
+    "naam": "Alpendreams",
+    "land": "Oostenrijk",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Premium Chalet Sonnberg",
+      "plaats": "Niedernsill",
+      "foto": "https://www.alpendreams.eu/content/uploads/2026/12/Upscaled-e1796131456440-1920x900.png",
+      "url": "https://huusta.com/p/#efb75d1a13b4ef9a1c6e5641"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "vossencasas-0659fbdc",
+    "naam": "VossenCasas",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Moraira",
+      "plaats": "Moraira",
+      "foto": "https://www.vossencasas.com/files/202204/dist/2ca8e08d4eceb1d91601cf99a08700cb.jpg",
+      "url": "https://huusta.com/p/#f9f4af61bd8c6f10a1e2b40e"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "moraga-immo-2f622c80",
+    "naam": "Moraga Immo",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Penthouse El Raso",
+      "plaats": "Guardamar del Segura",
+      "foto": "https://moraga.immo/media/images/properties/thumbnails/360756_xl.jpg",
+      "url": "https://huusta.com/p/#681cfdee0007362a859109fc"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "italiacasa-6feb373f",
+    "naam": "ItaliaCasa",
+    "land": "Italië",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Liberty Orino",
+      "plaats": "Orino",
+      "foto": "https://italiacasa.nl/assets/PropertyImages/6648/Orino-Drone_33__FitMaxWzE2MDAsMTIwMF0.jpg",
+      "url": "https://huusta.com/p/#85d11b63f10dddd64f10b40d"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "kuma-estates-fcf56e6f",
+    "naam": "Kuma Estates",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Luna Beach",
+      "plaats": "San Pedro del Pinatar",
+      "foto": "https://kuma-estates.com/img/nieuwbouw-woningen-duplex-san-pedro-del-pinatar-lo-pagan_34399_xl.jpg?id=1.0001",
+      "url": "https://huusta.com/p/#ca251f9c2173669c21137966"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "hibaroo-424e45eb",
+    "naam": "Hibaroo",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Orihuela",
+      "plaats": "Orihuela",
+      "foto": "https://dzz8pmjgf5xgg.cloudfront.net/villa-in-orihuela-H744487-1.webp",
+      "url": "https://huusta.com/p/#d4967a331517035c733a252e"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "dop-makelaars-2187f2d6",
+    "naam": "Dop Makelaars",
+    "land": "Frankrijk",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Sainte-Maxime",
+      "plaats": "Sainte-Maxime",
+      "foto": "https://images.realworks.nl/servlets/images/media.objectmedia/302462387.png?portalid=4286&check=api_sha256%3aeb473500aca16d366c5c268f419a26767dfc3cac79e61705a800f09c104772b6&v=20261126140719&width=2160&height=1440",
+      "url": "https://huusta.com/p/#00112e6b8eaecacdc4b504ae"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "norcab-37df191d",
+    "naam": "Norcab",
+    "land": "Noorwegen",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Hytte Musdalsæter",
+      "plaats": "Tretten",
+      "foto": "https://norcab.nl/wp-content/uploads/2025/06/Bovenaf.avif",
+      "url": "https://huusta.com/p/#7146c6594206c39e0fb93053"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "portula-noorwegen-74988858",
+    "naam": "Portula Noorwegen",
+    "land": "Noorwegen",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Orreleikåsen",
+      "plaats": "Vrådal",
+      "foto": "https://portula-noorwegen.nl/wp-content/uploads/2026/08/Orreleikasen-11-1024x651.png.webp",
+      "url": "https://huusta.com/p/#f21ad13202b72d3976c95704"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
   }
 ]
