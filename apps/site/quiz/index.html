@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verhuurcheck voor je vakantiehuis | Huusta</title>
+<meta name="description" content="Ontdek in 1 minuut hoeveel meer je vakantiehuis kan opleveren, met een eigen site, alle platforms gekoppeld en geen commissie op je eigen boekingen.">
+<link rel="canonical" href="https://huusta.com/quiz/">
+<meta property="og:title" content="Huusta verhuurcheck: wat kan jouw vakantiehuis opleveren?">
+<meta property="og:image" content="https://huusta.com/assets/og-huusta.jpg">
+<link rel="icon" href="/assets/huusta/logo-mark.svg">
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-RfdcA-AGL8cNCd-rMFR6q.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Huusta brand tokens (uit design-system tokens/brand.css) */
+:root{color-scheme:light;
+--hh-lagoon:#01292f;--hh-lagoon-2:#0b3d44;--hh-lagoon-3:#164f57;
+--hh-sun:#f5a017;--hh-sunset:#ec811d;--hh-dot:#dc6b1b;
+--hh-sea:#049ba8;--hh-sea-deep:#00707b;--hh-sea-soft:#dcf0f1;
+--hh-sand:#fdf9f3;--hh-sand-2:#f5ede0;--hh-white:#ffffff;
+--hh-ink:#01292f;--hh-ink-2:#3c5559;--hh-line:#e6dccd;--hh-on-lagoon:#fdf9f3;--hh-on-lagoon-2:#c9d8d9;
+--hh-font-display:'Bricolage Grotesque',ui-sans-serif,system-ui,sans-serif;
+--hh-font-body:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
+--hh-radius-sm:8px;--hh-radius-md:14px;--hh-radius-lg:22px;--hh-radius-btn:999px;
+--hh-shadow-card:0 1px 2px rgba(1,41,47,.06),0 10px 30px rgba(1,41,47,.08);
+--ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--hh-sand);color:var(--hh-ink);font:17px/1.55 var(--hh-font-body);min-height:100dvh}
+h1,h2,h3{font-family:var(--hh-font-display);line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,8.5vw,2.9rem);font-weight:800}
+h2{font-size:clamp(1.5rem,6.4vw,2rem);font-weight:800}
+h3{font-size:1.12rem;font-weight:700}
+p{margin:0;text-wrap:pretty}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hh-sea);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--hh-sand);padding:12px 16px 10px;display:grid;gap:10px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.logo{height:24px;width:auto;display:block}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 0;background:none;border:0;font-weight:600;color:var(--hh-ink-2);cursor:pointer}
+.back[hidden]{display:none}
+.count{font-size:.9rem;color:var(--hh-ink-2);font-weight:600}
+.bar{height:6px;border-radius:99px;background:var(--hh-sand-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hh-sun),var(--hh-sunset));border-radius:99px;transition:width .3s var(--ease)}
+.top.hide-progress .bar,.top.hide-progress .count{visibility:hidden}
+
+main{flex:1;padding:8px 16px 120px}
+.screen{display:none;gap:18px;animation:in .25s var(--ease)}
+.screen.on{display:grid}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}.bar i{transition:none}}
+.kicker{font:700 .78rem/1.3 var(--hh-font-body);text-transform:uppercase;letter-spacing:.16em;color:var(--hh-sea-deep)}
+.help{color:var(--hh-ink-2)}
+
+/* intro */
+.hero{border-radius:var(--hh-radius-lg);overflow:hidden;position:relative;aspect-ratio:4/3;background:var(--hh-lagoon)}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(1,41,47,.75))}
+.hero .chip{position:absolute;left:14px;bottom:14px;z-index:1;color:#fff;font-weight:600;font-size:.95rem;background:rgba(14,14,12,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px 12px;border-radius:999px}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ticks li{display:flex;gap:10px;align-items:flex-start}
+.ticks svg{flex:none;margin-top:3px;color:var(--hh-sea-deep)}
+
+/* options */
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:12px 14px;text-align:left;background:var(--hh-white);border:2px solid var(--hh-line);border-radius:var(--hh-radius-md);cursor:pointer;transition:border-color .15s,background .15s,transform .12s;font-weight:600}
+.opt:active{transform:scale(.98)}
+.opt small{display:block;font-weight:400;color:var(--hh-ink-2);font-size:.9rem;line-height:1.35;margin-top:2px}
+.opt .box{flex:none;width:24px;height:24px;border:2px solid var(--hh-line);border-radius:50%;display:grid;place-items:center;transition:all .15s}
+.opts[data-multi] .opt .box{border-radius:7px}
+.opt .box svg{opacity:0;color:#fff}
+.opt[aria-checked="true"],.opt[aria-pressed="true"]{border-color:var(--hh-sea);background:var(--hh-sea-soft)}
+.opt[aria-checked="true"] .box,.opt[aria-pressed="true"] .box{background:var(--hh-sea);border-color:var(--hh-sea)}
+.opt[aria-checked="true"] .box svg,.opt[aria-pressed="true"] .box svg{opacity:1}
+.opts.two .opt{justify-content:center;text-align:center;min-height:56px}
+.opts.two .opt .box{display:none}
+
+/* sliders */
+.slider{background:var(--hh-white);border-radius:var(--hh-radius-md);padding:16px;display:grid;gap:10px;box-shadow:var(--hh-shadow-card)}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.slider-head label{font-weight:600}
+.slider output{font:800 1.5rem/1 var(--hh-font-display);color:var(--hh-sea-deep);white-space:nowrap}
+.slider .scale{display:flex;justify-content:space-between;font-size:.85rem;color:var(--hh-ink-2)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--hh-sea) var(--p,50%),var(--hh-sand-2) var(--p,50%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--hh-sand-2)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--hh-sea)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--hh-white);border:3px solid var(--hh-sea);box-shadow:0 2px 6px rgba(1,41,47,.25)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--hh-white);border:3px solid var(--hh-sea)}
+.revenue{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border-radius:var(--hh-radius-md);background:var(--hh-sand-2);font-size:.95rem}
+.revenue b{font-family:var(--hh-font-display);font-size:1.15rem}
+
+/* result */
+.result-card{background:var(--hh-lagoon);color:var(--hh-on-lagoon);border-radius:var(--hh-radius-lg);padding:22px 20px;display:grid;gap:10px;position:relative;overflow:hidden}
+.result-card .kicker{color:var(--hh-sun)}
+.big{font:800 clamp(2.6rem,13vw,3.6rem)/1 var(--hh-font-display);letter-spacing:-.03em}
+.result-card p{color:var(--hh-on-lagoon-2)}
+.gain{display:flex;gap:12px;align-items:center;background:var(--hh-lagoon-2);border-radius:var(--hh-radius-md);padding:12px 14px;margin-top:4px}
+.gain b{font:800 1.4rem/1 var(--hh-font-display);color:var(--hh-sun);white-space:nowrap}
+.gain span{font-size:.95rem;color:var(--hh-on-lagoon-2);line-height:1.35}
+.fine{font-size:.85rem;color:var(--hh-ink-2);line-height:1.45}
+.result-card .fine{color:var(--hh-on-lagoon-2)}
+.profile{background:var(--hh-white);border-radius:var(--hh-radius-lg);padding:18px;display:grid;gap:10px;box-shadow:var(--hh-shadow-card)}
+.badge{justify-self:start;display:inline-flex;align-items:center;gap:6px;background:var(--hh-sea-soft);color:var(--hh-sea-deep);font:700 .82rem/1 var(--hh-font-body);padding:7px 11px;border-radius:999px}
+.tips{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:12px;counter-reset:t}
+.tips li{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start}
+.tips li::before{counter-increment:t;content:counter(t);width:32px;height:32px;border-radius:50%;background:var(--hh-sand-2);display:grid;place-items:center;font:700 .95rem var(--hh-font-display);color:var(--hh-sea-deep)}
+.tips b{display:block}
+.tips span{color:var(--hh-ink-2);font-size:.95rem}
+.locked{position:relative}
+.locked .tips li:nth-child(n+2){filter:blur(5px);user-select:none;pointer-events:none}
+
+.res-h{color:var(--hh-on-lagoon);font-size:clamp(1.6rem,7vw,2.1rem)}
+.result-card #res-text{color:var(--hh-on-lagoon-2)}
+.usps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px}
+.usps li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.usps .ic{width:36px;height:36px;border-radius:10px;background:var(--hh-sea-soft);color:var(--hh-sea-deep);display:grid;place-items:center}
+.usps b{display:block;line-height:1.3}
+.usps span{color:var(--hh-ink-2);font-size:.95rem;line-height:1.45}
+.report{display:grid;border:2px dashed var(--hh-line);border-radius:var(--hh-radius-md);background:var(--hh-sand)}
+.rrow{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:.95rem;font-weight:600}
+.rrow+.rrow{border-top:1px solid var(--hh-line)}
+.rrow span{flex:1;min-width:0}
+.rrow svg{flex:none;color:var(--hh-ink-2)}
+.rrow .blur{font:800 1.1rem var(--hh-font-display);color:var(--hh-sea-deep);filter:blur(6px);user-select:none}
+/* form */
+.form{background:var(--hh-white);border-radius:var(--hh-radius-lg);padding:18px;display:grid;gap:14px;box-shadow:var(--hh-shadow-card)}
+.field{display:grid;gap:6px}
+.field label{font-weight:600}
+.field label em{font-style:normal;font-weight:400;color:var(--hh-ink-2)}
+.field input[type=email],.field input[type=url],.field input[type=tel],.field input[type=text]{width:100%;min-height:52px;padding:12px 14px;border:2px solid var(--hh-line);border-radius:var(--hh-radius-sm);background:var(--hh-sand);font-size:17px}
+.field input:focus{border-color:var(--hh-sea);outline:none;background:#fff}
+.field .hint{font-size:.88rem;color:var(--hh-ink-2)}
+.field.err input{border-color:#b3261e}
+.field .msg{display:none;color:#b3261e;font-size:.9rem;font-weight:600}
+.field.err .msg{display:block}
+.check{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;font-size:.95rem;cursor:pointer}
+.check input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--hh-sea-deep)}
+.check.err{color:#b3261e}
+.gets{display:grid;gap:8px;font-size:.95rem}
+.gets div{display:flex;gap:10px;align-items:flex-start}
+.gets svg{flex:none;margin-top:3px;color:var(--hh-sea-deep)}
+
+/* bottom action bar */
+.action{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(253,249,243,.96);border-top:1px solid var(--hh-line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.action-in{max-width:560px;margin:0 auto;display:grid;gap:6px}
+.action .note{text-align:center;font-size:.85rem;color:var(--hh-ink-2);min-height:1.2em}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 22px;border-radius:var(--hh-radius-btn);border:0;font:700 1.05rem var(--hh-font-body);cursor:pointer;transition:filter .15s,transform .12s,opacity .15s;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--hh-sunset);color:var(--hh-lagoon)}
+.btn-primary:hover{filter:brightness(.95)}
+.btn-primary[disabled]{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+.btn-ghost{background:transparent;color:var(--hh-ink);border:2px solid var(--hh-line)}
+
+.done-ico{width:64px;height:64px;border-radius:50%;background:var(--hh-sea-soft);color:var(--hh-sea-deep);display:grid;place-items:center}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:36px 1fr;gap:12px}
+.steps i{width:36px;height:36px;border-radius:50%;background:var(--hh-white);box-shadow:var(--hh-shadow-card);display:grid;place-items:center;font:700 .95rem var(--hh-font-display);font-style:normal;color:var(--hh-sea-deep)}
+.steps span{color:var(--hh-ink-2);font-size:.95rem}
+
+/* desktop: zelfde kolom, iets meer lucht */
+@media (min-width:700px){
+  main{padding-top:24px}
+  .top{padding-top:20px}
+  .action{background:transparent;border:0;position:sticky;padding-bottom:28px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top hide-progress" id="top">
+    <div class="top-row">
+      <button class="back" id="back" type="button" hidden aria-label="Vorige vraag">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Terug
+      </button>
+      <img class="logo" id="logo" src="assets/huusta-wordmark.png" alt="Huusta">
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="100"><i id="barfill"></i></div>
+  </header>
+
+  <main id="main">
+    <!-- 0. intro -->
+    <section class="screen on" data-step="intro">
+      <div class="hero"><img src="assets/hero.jpg" alt="Vakantiehuis aan zee met terras bij zonsondergang"><span class="chip">7 vragen · 1 minuut</span></div>
+      <span class="kicker">Verhuurcheck voor eigenaren</span>
+      <h1>Hoeveel meer kan jouw vakantiehuis opleveren?</h1>
+      <p class="help">Professionele verhuurders hebben een eigen site, staan op alle platforms en hebben alles gekoppeld. Ontdek in een minuut wat dat voor jouw huis betekent, of je nu via Airbnb, een verhuurbureau of helemaal zelf verhuurt.</p>
+      <ul class="ticks">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Direct je uitkomst, zonder e-mailadres</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Je platforms hoef je niet op te zeggen</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Gebouwd op onderzoek naar de best scorende vakantiehuis-websites van Europa</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Voor Nederlandstalige eigenaren met een huis in het buitenland</li>
+      </ul>
+    </section>
+
+    <!-- 1. land -->
+    <section class="screen" data-step="land">
+      <span class="kicker">Vraag 1</span>
+      <h2>In welk land staat je huis?</h2>
+      <div class="opts two" role="radiogroup" aria-label="Land" data-q="land">
+        <button class="opt" role="radio" aria-checked="false" data-v="Spanje"><span class="box"></span>Spanje</button>
+        <button class="opt" role="radio" aria-checked="false" data-v="Frankrijk"><span class="box"></span>Frankrijk</button>
+        <button class="opt" role="radio" aria-checked="false" data-v="Italië"><span class="box"></span>Italië</button>
+        <button class="opt" role="radio" aria-checked="false" data-v="Oostenrijk"><span class="box"></span>Oostenrijk</button>
+        <button class="opt" role="radio" aria-checked="false" data-v="Portugal"><span class="box"></span>Portugal</button>
+        <button class="opt" role="radio" aria-checked="false" data-v="Kroatië"><span class="box"></span>Kroatië</button>
+        <button class="opt" role="radio" aria-checked="false" data-v="Duitsland"><span class="box"></span>Duitsland</button>
+        <button class="opt" role="radio" aria-checked="false" data-v="Anders"><span class="box"></span>Ander land</button>
+      </div>
+    </section>
+
+    <!-- 2. kanalen -->
+    <section class="screen" data-step="kanalen">
+      <span class="kicker">Vraag 2</span>
+      <h2>Hoe verhuur je je huis nu?</h2>
+      <p class="help">Kies alles wat past.</p>
+      <div class="opts" data-multi data-q="kanalen" aria-label="Verhuurkanalen">
+        <button class="opt" aria-pressed="false" data-v="airbnb"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Airbnb</button>
+        <button class="opt" aria-pressed="false" data-v="booking"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Booking.com</button>
+        <button class="opt" aria-pressed="false" data-v="vrbo"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Vrbo of een andere verzamelsite</button>
+        <button class="opt" aria-pressed="false" data-v="bureau"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span>Een verhuurbureau<small>Zoals Belvilla, Novasol of Interhome</small></span></button>
+        <button class="opt" aria-pressed="false" data-v="eigen"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Via mijn eigen website</button>
+        <button class="opt" aria-pressed="false" data-v="kennissen"><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Via familie, vrienden en kennissen</button>
+        <button class="opt" aria-pressed="false" data-v="nieuw" data-exclusive><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span>Ik heb net een huis gekocht of ga er een kopen</span></button>
+        <button class="opt" aria-pressed="false" data-v="nog-niet" data-exclusive><span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Ik verhuur mijn huis (nog) niet</button>
+      </div>
+    </section>
+
+    <!-- 3. nachten + prijs -->
+    <section class="screen" data-step="omzet">
+      <span class="kicker">Vraag 3</span>
+      <h2>Hoeveel verhuur je ongeveer per jaar?</h2>
+      <p class="help">Een schatting is goed genoeg.</p>
+      <div class="slider">
+        <div class="slider-head"><label for="nachten">Verhuurde nachten per jaar</label><output id="o-nachten" for="nachten">100</output></div>
+        <input type="range" id="nachten" min="10" max="300" step="5" value="100">
+        <div class="scale"><span>10</span><span>300</span></div>
+      </div>
+      <div class="slider">
+        <div class="slider-head"><label for="prijs">Gemiddelde prijs per nacht</label><output id="o-prijs" for="prijs">€ 180</output></div>
+        <input type="range" id="prijs" min="50" max="800" step="10" value="180">
+        <div class="scale"><span>€ 50</span><span>€ 800</span></div>
+      </div>
+      <div class="revenue"><span>Je huuropbrengst per jaar</span><b id="o-omzet">€ 18.000</b></div>
+    </section>
+
+    <!-- 4. ergernis -->
+    <section class="screen" data-step="ergernis">
+      <span class="kicker">Vraag 4</span>
+      <h2>Wat kost je de meeste tijd of ergernis?</h2>
+      <div class="opts" role="radiogroup" data-q="ergernis" aria-label="Grootste ergernis">
+        <button class="opt" role="radio" aria-checked="false" data-v="berichten"><span class="box"></span><span>Berichten van gasten beantwoorden</span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="kalenders"><span class="box"></span><span>Kalenders bijhouden op meerdere plekken<small>En bang zijn voor een dubbele boeking</small></span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="schoonmaak"><span class="box"></span><span>Schoonmaak en sleutels regelen op afstand</span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="prijzen"><span class="box"></span><span>De juiste prijs bepalen per periode</span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="regels"><span class="box"></span><span>Betalingen, toeristenbelasting en regels</span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="leeg"><span class="box"></span><span>Lege weken buiten het seizoen</span></button>
+      </div>
+    </section>
+
+    <!-- 5. terugkerende gasten -->
+    <section class="screen" data-step="terug">
+      <span class="kicker">Vraag 5</span>
+      <h2>Hoeveel gasten komen terug of kennen je al?</h2>
+      <p class="help">Denk aan vaste gasten, familie, collega's of vrienden van vorige gasten.</p>
+      <div class="opts" role="radiogroup" data-q="terug" aria-label="Terugkerende gasten">
+        <button class="opt" role="radio" aria-checked="false" data-v="weinig"><span class="box"></span><span>Bijna niemand<small>Vrijwel alle gasten zijn nieuw</small></span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="paar"><span class="box"></span><span>Een paar per jaar</span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="veel"><span class="box"></span><span>Best veel<small>Een groot deel kent ons al</small></span></button>
+      </div>
+    </section>
+
+    <!-- 6. eigen site -->
+    <section class="screen" data-step="site">
+      <span class="kicker">Vraag 6</span>
+      <h2>Heb je een eigen website voor je huis?</h2>
+      <div class="opts" role="radiogroup" data-q="site" aria-label="Eigen website">
+        <button class="opt" role="radio" aria-checked="false" data-v="goed"><span class="box"></span><span>Ja, en daar komen boekingen via binnen</span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="weinig"><span class="box"></span><span>Ja, maar er komt weinig via binnen</span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="nee"><span class="box"></span><span>Nee</span></button>
+      </div>
+    </section>
+
+    <!-- 7. wens -->
+    <section class="screen" data-step="wens">
+      <span class="kicker">Vraag 7</span>
+      <h2>Wat wil je het liefst?</h2>
+      <div class="opts" role="radiogroup" data-q="wens" aria-label="Grootste wens">
+        <button class="opt" role="radio" aria-checked="false" data-v="geld"><span class="box"></span><span>Meer overhouden van wat gasten betalen</span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="tijd"><span class="box"></span><span>Minder gedoe en minder tijd kwijt</span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="bezetting"><span class="box"></span><span>Meer boekingen buiten het hoogseizoen</span></button>
+        <button class="opt" role="radio" aria-checked="false" data-v="regie"><span class="box"></span><span>Zelf de regie over mijn gasten en regels</span></button>
+      </div>
+    </section>
+
+    <!-- 8. uitslag + e-mail -->
+    <section class="screen" data-step="uitslag">
+      <div class="result-card" id="res-card">
+        <span class="kicker">Jouw uitkomst</span>
+        <h2 class="res-h" id="res-title"></h2>
+        <p id="res-text"></p>
+      </div>
+
+      <div class="profile">
+        <h3>Alles wat een professionele verhuurder heeft, maar dan voor jou</h3>
+        <p class="help">De gemiddelde site van een Nederlandse eigenaar scoort 39 van de 100, de beste halen 83. Alles wat die toppers goed doen, zit in Huusta.</p>
+        <ul class="usps" id="usps"></ul>
+      </div>
+
+      <form class="form" id="form" novalidate>
+        <div>
+          <h3>Krijg je persoonlijke rapport en een gratis voorbeeldsite</h3>
+          <p class="help" style="margin-top:6px">Je zit nergens aan vast.</p>
+        </div>
+        <div class="report">
+          <div class="rrow"><span id="rep-1">Wat jij per jaar meer kunt overhouden</span><b class="blur" aria-hidden="true">€ 2.480</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <div class="rrow"><span id="rep-2">3 tips voor jouw huis</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <div class="rrow"><span>Binnen 3 werkdagen een voorbeeldsite van jouw huis, met je eigen foto's</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        </div>
+        <div class="field" id="f-email">
+          <label for="email">Je e-mailadres</label>
+          <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="naam@voorbeeld.nl">
+          <span class="msg">Vul een geldig e-mailadres in, zoals naam@voorbeeld.nl.</span>
+        </div>
+        <div class="field" id="f-link">
+          <label for="link" id="link-label">Link naar je huis <em>(niet verplicht)</em></label>
+          <input type="url" id="link" inputmode="url" autocomplete="url" placeholder="https://">
+          <span class="hint" id="link-hint">Plak de link van je Airbnb- of Booking-advertentie. Daarmee maken we je voorbeeldsite.</span>
+        </div>
+        <div class="field">
+          <label for="tel">Telefoonnummer <em>(niet verplicht)</em></label>
+          <input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="Bijv. 06 12345678">
+          <span class="hint">Alleen als je liever even gebeld wordt.</span>
+        </div>
+        <input type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+        <label class="check" id="f-consent"><input type="checkbox" id="consent"><span>Ja, stuur mij het rapport en af en toe tips over het verhuren van mijn huis. Afmelden kan altijd.</span></label>
+      </form>
+    </section>
+
+    <!-- 9. bedankt -->
+    <section class="screen" data-step="klaar">
+      <div class="done-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h2>Top, we gaan voor je aan de slag</h2>
+      <p class="help" id="done-text">Je krijgt een persoonlijke mail van ons. Zie je niets? Kijk dan ook even bij reclame of spam.</p>
+      <ol class="steps">
+        <li><i>1</i><div><b>Binnen 1 werkdag</b><br><span>Je rapport met tips voor jouw huis, persoonlijk gemaild.</span></div></li>
+        <li><i>2</i><div><b>Binnen 3 werkdagen</b><br><span id="done-step2">Je voorbeeldsite, gemaakt met je eigen foto's en teksten.</span></div></li>
+        <li><i>3</i><div><b>Als je wilt</b><br><span>Een kort gesprek van 20 minuten om te kijken wat het jou oplevert.</span></div></li>
+      </ol>
+      <a class="btn btn-ghost" href="https://huusta.com/">Bekijk hoe Huusta werkt</a>
+    </section>
+  </main>
+
+  <div class="action" id="action">
+    <div class="action-in">
+      <button class="btn btn-primary" id="next" type="button">Start de check</button>
+      <p class="note" id="note">Gratis · geen e-mailadres nodig voor je uitkomst</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+var ALL=['intro','land','kanalen','omzet','ergernis','terug','site','wens','uitslag','klaar'];
+var STEPS=ALL.slice(),Q=7;
+function plan(){var nn=state.a.kanalen.length>0&&state.a.kanalen.every(function(x){return x==='nog-niet'||x==='nieuw'});var cur=STEPS[state.step];STEPS=ALL.filter(function(x){return !(nn&&(x==='omzet'||x==='terug'))});Q=STEPS.length-3;state.step=STEPS.indexOf(cur)}
+var state={step:0,a:{land:null,kanalen:[],nachten:100,prijs:180,ergernis:null,terug:null,site:null,wens:null}};
+var $=function(id){return document.getElementById(id)};
+var eur=function(n){return '€ '+Math.round(n).toLocaleString('nl-NL')};
+
+// UTM en bron bewaren voor het CRM
+var params=new URLSearchParams(location.search);
+var partner=params.get('partner')||params.get('ref')||null;
+var utm={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){if(params.get(k))utm[k]=params.get(k)});
+window.dataLayer=window.dataLayer||[];
+function track(ev,data){window.dataLayer.push(Object.assign({event:ev},data||{}))}
+
+// keuzes
+document.querySelectorAll('.opts').forEach(function(g){
+  var key=g.dataset.q,multi=g.hasAttribute('data-multi');
+  g.querySelectorAll('.opt').forEach(function(b){
+    b.type='button';
+    b.addEventListener('click',function(){
+      if(multi){
+        var on=b.getAttribute('aria-pressed')!=='true';
+        if(on&&b.hasAttribute('data-exclusive'))g.querySelectorAll('.opt').forEach(function(x){if(x!==b)x.setAttribute('aria-pressed','false')});
+        if(on&&!b.hasAttribute('data-exclusive'))g.querySelectorAll('[data-exclusive]').forEach(function(x){x.setAttribute('aria-pressed','false')});
+        b.setAttribute('aria-pressed',on?'true':'false');
+        state.a[key]=[].map.call(g.querySelectorAll('[aria-pressed="true"]'),function(x){return x.dataset.v});
+        plan();sync();
+      }else{
+        g.querySelectorAll('.opt').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')});
+        state.a[key]=b.dataset.v;
+        sync();
+        setTimeout(function(){if(STEPS[state.step]===g.closest('.screen').dataset.step)go(1)},260); // automatisch door bij één keuze
+      }
+    });
+  });
+});
+
+// schuifjes
+function slide(id,fmt){
+  var el=$(id),out=$('o-'+id);
+  function upd(){state.a[id]=+el.value;out.textContent=fmt(+el.value);el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');$('o-omzet').textContent=eur(state.a.nachten*state.a.prijs)}
+  el.addEventListener('input',upd);upd();
+}
+slide('nachten',function(v){return v});
+slide('prijs',function(v){return eur(v)});
+
+// berekening (zelfde aannames als de rekenmodule op de landingspagina)
+var PLATFORM=0.15,BUREAU=0.28,BETAAL=0.015,MAAND=49;
+function calc(){
+  var a=state.a,k=a.kanalen,rev=a.nachten*a.prijs;
+  var bureau=k.indexOf('bureau')>-1,platform=['airbnb','booking','vrbo'].some(function(c){return k.indexOf(c)>-1});
+  var rate=bureau?BUREAU:(platform?PLATFORM:0);
+  var share={weinig:.2,paar:.3,veel:.45}[a.terug]||.25;
+  var now=rev*rate;
+  var next=rev*(1-share)*PLATFORM+rev*share*BETAAL+MAAND*12;
+  return {rev:rev,rate:rate,share:share,now:now,gain:now-next,bureau:bureau,platform:platform};
+}
+
+// segment: wie betaalt commissie, wie doet het zelf, wie allebei
+function profile(c){
+  var k=state.a.kanalen,zelf=k.indexOf('eigen')>-1||k.indexOf('kennissen')>-1;
+  if(k.indexOf('nieuw')>-1)return 'koper';
+  if(k.indexOf('nog-niet')>-1)return 'starter';
+  if(c.bureau)return 'bureau';
+  if(state.a.site==='weinig')return 'site';
+  if((c.bureau||c.platform)&&zelf)return 'beide';
+  if(c.bureau)return 'bureau';
+  if(c.platform)return 'platform';
+  return 'zelf';
+}
+var SEG={
+  platform:{t:'Je kunt veel meer overhouden van elke boeking',x:'Nu gaat 15% of meer van elke boeking naar Airbnb of Booking, ook van gasten die terugkomen. Laat die gasten direct bij jou boeken en houd je platforms gewoon voor nieuwe gasten.',
+    order:['commissie','gekoppeld','regie','vindbaar','profi'],link:'Link naar je Airbnb- of Booking-advertentie',hint:'Daarmee maken we je voorbeeldsite met je eigen foto\'s en teksten.'},
+  bureau:{t:'Je kunt veel meer overhouden van elke boeking',x:'Een verhuurbureau houdt vaak 25 tot 35% in. Met een eigen site en een gekoppelde agenda regel je hetzelfde zelf, zonder dat er bij elke boeking een deel verdwijnt.',
+    order:['commissie','regie','gekoppeld','vindbaar','profi'],link:'Link naar je huis bij het bureau',hint:'Of een andere pagina met foto\'s van je huis. Daarmee maken we je voorbeeldsite.'},
+  site:{t:'Je eigen site werkt nog niet voor je',x:'Je hebt al een eigen site, maar er komen weinig boekingen via binnen. Meestal komt dat door drie dingen: hij is slecht vindbaar, gasten kunnen niet direct boeken, of hij werkt matig op een telefoon. Dat lossen we op, en je domeinnaam blijft van jou.',
+    order:['vindbaar','profi','commissie','gekoppeld','regie'],link:'Link naar je eigen website',hint:'We bekijken hem en laten in je voorbeeld zien wat er beter kan.'},
+  koper:{t:'Begin meteen als een profi',x:'Gefeliciteerd met je huis. Zet het vanaf de eerste dag goed neer: een professionele eigen site, vindbaar in Google en op alle grote platforms, en geen commissie op je eigen boekingen. Zo verdien je je huis sneller terug.',
+    order:['profi','vindbaar','gekoppeld','commissie','regie'],link:'Link naar je huis',hint:'De advertentie van de makelaar of een fotoalbum. Daarmee maken we je voorbeeldsite.'},
+  zelf:{t:'Je kunt veel meer verdienen met je huis',x:'Je doet alles al zelf en houdt elke euro. Met een professionele eigen site en een plek op de grote platforms vind je veel makkelijker nieuwe gasten, ook buiten het seizoen.',
+    order:['vindbaar','profi','gekoppeld','regie','commissie'],link:'Link naar je eigen website',hint:'Of een fotoalbum van je huis. Daarmee maken we je voorbeeldsite.'},
+  beide:{t:'Alles eenvoudig en gekoppeld. Jij hoeft niks te doen.',x:'Je verhuurt al via platforms en zelf. Wij brengen alles samen in één agenda, en boekingen, betalingen en berichten gaan vanzelf. Op je eigen boekingen betaal je geen commissie.',
+    order:['gekoppeld','commissie','regie','vindbaar','profi'],link:'Link naar je eigen website of advertentie',hint:'Daarmee maken we je voorbeeldsite met je eigen foto\'s en teksten.'},
+  starter:{t:'Begin meteen als een profi',x:'Je hoeft niet klein te beginnen. Vanaf de eerste dag een professionele eigen site, vindbaar in Google en op alle grote platforms, zonder commissie op je eigen boekingen.',
+    order:['profi','vindbaar','gekoppeld','commissie','regie'],link:'Link naar foto\'s van je huis',hint:'Een fotoalbum of een bestaande pagina. Daarmee maken we je voorbeeldsite.'}
+};
+var IC={
+  coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5c-1.7 0-2.8.9-2.8 2.1 0 2.8 5.6 1.6 5.6 4.6 0 1.2-1.2 2.1-2.8 2.1A2.7 2.7 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/>',
+  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'
+};
+var USP={
+  commissie:['coin','Geen commissie op je boekingen','Gasten betalen direct aan jou. Wij rekenen een vast bedrag per maand.'],
+  regie:['key','Jij houdt de regie','Jouw prijzen, jouw regels en jouw gasten. Ook hun gegevens zijn van jou.'],
+  vindbaar:['search','Net zo vindbaar als de profi\'s','Je eigen site in Google, en op Airbnb, Booking en andere platforms als je dat wilt.'],
+  gekoppeld:['link','Alles gekoppeld, jij hoeft niks te doen','Eén agenda voor alle kanalen. Een boeking ergens zet de rest vanzelf dicht.'],
+  profi:['star','Een professionele uitstraling','Een site die niet onderdoet voor die van een groot verhuurbedrijf.']
+};
+function renderResult(){
+  var c=calc(),p=profile(c),S=SEG[p],a=state.a;
+  state.calc=c;state.profile=p;
+  $('res-title').textContent=S.t;
+  $('res-text').textContent=S.x;
+  $('usps').innerHTML=S.order.map(function(k){var u=USP[k];return '<li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[u[0]]+'</svg></span><div><b>'+u[1]+'</b><span>'+u[2]+'</span></div></li>'}).join('');
+  $('rep-1').textContent=(p==='koper'||p==='starter')?'Wat jouw huis per jaar kan opleveren':(p==='zelf'||p==='site')?'Wat jij per jaar extra kunt verdienen':'Wat jij per jaar meer kunt overhouden';
+  $('rep-2').textContent='3 tips voor jouw huis'+(a.land&&a.land!=='Anders'?' in '+a.land:'');
+  $('link-label').innerHTML=S.link+' <em>(niet verplicht)</em>';$('link-hint').textContent=S.hint;
+  track('quiz_result',{profiel:p});
+}
+
+// navigatie
+function valid(){
+  var s=STEPS[state.step],a=state.a;
+  if(s==='kanalen')return a.kanalen.length>0;
+  if(['land','ergernis','terug','site','wens'].indexOf(s)>-1)return !!a[s];
+  return true;
+}
+function sync(){
+  var s=STEPS[state.step],btn=$('next'),note=$('note'),n=STEPS.indexOf(s);
+  $('top').classList.toggle('hide-progress',s==='intro'||s==='klaar');
+  $('back').hidden=(s==='intro'||s==='klaar');
+  if(n>=1&&n<=Q){$('count').textContent=n+' van '+Q;$('barfill').style.width=(n/Q*100)+'%'}
+  else if(s==='uitslag'){$('count').textContent='Klaar';$('barfill').style.width='100%'}
+  btn.disabled=!valid();
+  $('action').hidden=(s==='klaar');
+  if(s==='intro'){btn.textContent='Start de check';note.textContent='Gratis · geen e-mailadres nodig voor je uitkomst'}
+  else if(s==='wens'){btn.textContent='Bekijk mijn uitkomst';note.textContent=''}
+  else if(s==='uitslag'){btn.textContent='Stuur mij het rapport';note.textContent='We delen je gegevens met niemand.'}
+  else if(s==='kanalen'){btn.textContent='Volgende';note.textContent=a2(state.a.kanalen.length)}
+  else{btn.textContent='Volgende';note.textContent=''}
+}
+function a2(n){return n?n+' gekozen':'Kies minstens één'}
+function show(){
+  document.querySelectorAll('.screen').forEach(function(el){el.classList.toggle('on',el.dataset.step===STEPS[state.step])});
+  if(STEPS[state.step]==='uitslag')renderResult();
+  sync();window.scrollTo(0,0);
+  var h=document.querySelector('.screen.on h1,.screen.on h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
+  track('quiz_step',{stap:STEPS[state.step]});
+}
+function go(d){
+  if(d>0&&!valid())return;
+  state.step=Math.max(0,Math.min(STEPS.length-1,state.step+d));show();
+}
+$('back').addEventListener('click',function(){go(-1)});
+$('next').addEventListener('click',function(){
+  if(STEPS[state.step]==='uitslag')return submit();
+  go(1);
+});
+
+// verzenden (nog niet gekoppeld: bouwt het CRM-record en toont de bedankpagina)
+function submit(){
+  var email=$('email').value.trim(),ok=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),consent=$('consent').checked;
+  $('f-email').classList.toggle('err',!ok);$('f-consent').classList.toggle('err',!consent);
+  if(!ok){$('email').focus();return}
+  if(!consent){$('consent').focus();return}
+  var c=state.calc;
+  var lead={
+    email:email,phone:$('tel').value.trim()||null,listing_url:$('link').value.trim()||null,
+    source:'quiz',consent_at:new Date().toISOString(),country:state.a.land,
+    quiz_answers:state.a,quiz_profile:state.profile,
+    est_commission_year:Math.round(c.now),est_gain_year:Math.round(c.gain),est_revenue_year:Math.round(c.rev)
+  };
+  Object.assign(lead,utm);lead.partner_code=partner;if(partner&&!utm.utm_source)lead.source='doorverwijzing';
+  window.huustaLead=lead;
+  var btn=$('next'),bt=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Even geduld…'}
+  var body={p_email:email,p_phone:lead.phone,p_listing_url:lead.listing_url,p_country:lead.country,p_answers:lead.quiz_answers,
+    p_profile:lead.quiz_profile,p_partner:partner,p_utm:utm,
+    p_estimates:{commissie_jaar:lead.est_commission_year,winst_jaar:lead.est_gain_year,omzet_jaar:lead.est_revenue_year},
+    p_website:($('hp-website')||{}).value||null};
+  fetch('https://vnkqiorzrawvhysrbkmj.supabase.co/rest/v1/rpc/quiz_aanmelding',{method:'POST',headers:{'apikey':'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0','Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){return r.json()}).then(function(d){
+    if(btn){btn.disabled=false;btn.textContent=bt}
+    if(!(d&&d.ok)){var m=d&&d.error==='te_vaak'?'We hebben vandaag al een aanvraag van dit e-mailadres. We nemen contact met je op.':'Dit e-mailadres lijkt niet te kloppen. Kijk het nog even na.';
+      $('f-email').classList.add('err');$('f-email').querySelector('.msg').textContent=m;$('email').focus();return}
+    track('quiz_lead',{profiel:state.profile});
+    if(window.plausible)window.plausible('quiz',{props:{profiel:state.profile||'onbekend',partner:partner||'geen'}});
+    $('done-step2').textContent=lead.listing_url?'Je voorbeeldsite, gemaakt met de foto\'s en teksten van de link die je gaf.':'Je voorbeeldsite. We mailen je nog even voor een paar foto\'s van je huis.';
+    go(1);
+  }).catch(function(){if(btn){btn.disabled=false;btn.textContent=bt}
+    $('f-email').classList.add('err');$('f-email').querySelector('.msg').textContent='Versturen lukte niet. Probeer het zo nog eens, of mail ons op hallo@huusta.com.'});
+}
+show();
+})();
+</script>
+</body>
+</html>
