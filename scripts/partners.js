@@ -12,12 +12,17 @@ const kaart = fs.readFileSync(path.join(src, 'kaart.html'), 'utf8');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const FOTO = { Spanje: 'duna', Portugal: 'duna', Frankrijk: 'amandiers', 'Italië': 'ginestre', Oostenrijk: 'almenruh', Kroatië: 'bura', Noorwegen: 'fjellro', Zwitserland: 'almenruh', Griekenland: 'bura' };
+const FOTOS = new Set(Object.values(FOTO));
+
 for (const p of partners) {
   if (!/^[a-z0-9-]{2,40}$/.test(p.code)) throw new Error('Ongeldige partnercode: ' + p.code);
   const merk = p.logo
     ? `<img src="${esc(p.logo)}" alt="${esc(p.naam)}">`
     : `<span class="partner-name">${esc(p.naam)}</span>`;
+  const foto = FOTOS.has(p.foto) ? p.foto : (FOTO[p.land] || 'duna');
   const fill = (t) => t
+    .replace(/{{FOTO}}/g, foto)
     .replace(/{{PARTNER_MERK}}/g, merk)
     .replace(/{{NAAM}}/g, esc(p.naam))
     .replace(/{{LAND}}/g, esc(p.land || 'het buitenland'))

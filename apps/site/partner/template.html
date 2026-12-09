@@ -29,7 +29,24 @@ p{margin:0;text-wrap:pretty}
 .cobrand img{height:32px;width:auto;display:block}
 .cobrand .x{color:var(--hh-ink-2);font-weight:500}
 .partner-name{font:800 1.05rem var(--hh-font-display)}
-.hero{background:var(--hh-lagoon);color:var(--hh-on-lagoon);padding-block:3.5rem 4rem}
+.hero{position:relative;background:var(--hh-lagoon) center/cover no-repeat;color:var(--hh-on-lagoon);padding-block:clamp(4rem,12vw,8rem) clamp(3rem,8vw,5rem)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(1,41,47,.88) 0%,rgba(1,41,47,.6) 55%,rgba(1,41,47,.25) 100%)}
+.hero .wrap{position:relative}
+.hero .lead{color:#fff!important}
+.houses{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.8rem}
+.hcard{display:block;position:relative;border-radius:var(--hh-radius-lg);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--hh-shadow-card);color:#fff;text-decoration:none;background:var(--hh-lagoon)}
+.hcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.hcard:hover img,.hcard:focus-visible img{transform:scale(1.04)}
+.hcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,41,47,0) 45%,rgba(1,41,47,.82) 100%)}
+.hmeta{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:1rem 1.1rem;display:grid;gap:.15rem}
+.hmeta strong{font-family:var(--hh-font-display);font-size:1.35rem;line-height:1.1}
+.hmeta span{font-size:.92rem;opacity:.92}
+.hmeta em{font-style:normal;font-size:.85rem;font-weight:600;color:var(--hh-sun)}
+.houses-sec{background:var(--hh-white)}
+.houses-sec .lead{color:var(--hh-ink-2);margin-top:.7rem;max-width:60ch}
+.houses-note{font-size:.85rem;color:var(--hh-ink-2);margin-top:1rem}
+@media (max-width:900px){.houses{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.houses{grid-template-columns:1fr}}
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:start}
 .hero .lead{font-size:1.12rem;color:var(--hh-on-lagoon-2);margin-top:1rem;max-width:56ch}
 .gift{background:var(--hh-white);color:var(--hh-ink);border-radius:var(--hh-radius-lg);padding:1.6rem;box-shadow:var(--hh-shadow-card);display:grid;gap:.9rem}
@@ -66,7 +83,7 @@ footer a{color:var(--hh-on-lagoon)}
 <div class="cobrand">{{PARTNER_MERK}}<span class="x">×</span><img src="/assets/huusta/logo-horizontal.svg" alt="Huusta"></div>
 </div></header>
 
-<section class="hero"><div class="wrap">
+<section class="hero" style="background-image:url(/assets/huizen/{{FOTO}}-hero.jpg)"><div class="wrap">
 <div>
 <span class="eyebrow">Voor klanten van {{NAAM}}</span>
 <h1 style="margin-top:.7rem">Je huis in {{LAND}} verhuren, met je eigen website</h1>
@@ -84,6 +101,21 @@ footer a{color:var(--hh-on-lagoon)}
 <small>Daarna vanaf €49 per maand. Eenmalige opzet €500. Je beslist pas als je het voorbeeld hebt gezien.</small>
 <a class="btn" href="#aanmelden">Claim je welkomstpakket</a>
 </aside>
+</div></section>
+
+<section class="houses-sec" id="voorbeelden"><div class="wrap">
+<span class="eyebrow">Zo kan jouw site eruitzien</span>
+<h2 style="margin-top:.5rem">Zes huizen, elk met een eigen site</h2>
+<p class="lead">Van een strandhuis in Portugal tot een chalet in Oostenrijk. Klik op een huis en bekijk de site zoals gasten hem zien. Jouw site krijgt jouw eigen foto's en verhaal.</p>
+<div class="houses">
+<a class="hcard" href="/voorbeeld/duna/" target="_blank" rel="noopener"><img src="/assets/huizen/duna-hero.jpg" alt="Casa Duna, strandhuis in de duinen" loading="lazy"><span class="hmeta"><strong>Casa Duna</strong><span>Aljezur, Portugal · strandhuis voor 6</span><em>Bekijk de site</em></span></a>
+<a class="hcard" href="/voorbeeld/bura/" target="_blank" rel="noopener"><img src="/assets/huizen/bura-hero.jpg" alt="Kuća Bura, stenen huis aan zee" loading="lazy"><span class="hmeta"><strong>Kuća Bura</strong><span>Rovinj, Kroatië · huis aan zee voor 6</span><em>Bekijk de site</em></span></a>
+<a class="hcard" href="/voorbeeld/almenruh/" target="_blank" rel="noopener"><img src="/assets/huizen/almenruh-hero.jpg" alt="Chalet Almenruh in de sneeuw" loading="lazy"><span class="hmeta"><strong>Chalet Almenruh</strong><span>Salzburgerland, Oostenrijk · chalet voor 8</span><em>Bekijk de site</em></span></a>
+<a class="hcard" href="/voorbeeld/ginestre/" target="_blank" rel="noopener"><img src="/assets/huizen/ginestre-hero.jpg" alt="Podere Le Ginestre, boerderij in Toscane" loading="lazy"><span class="hmeta"><strong>Podere Le Ginestre</strong><span>Montepulciano, Italië · boerderij voor 10</span><em>Bekijk de site</em></span></a>
+<a class="hcard" href="/voorbeeld/fjellro/" target="_blank" rel="noopener"><img src="/assets/huizen/fjellro-hero.jpg" alt="Hytte Fjellro, hut aan een meer in Noorwegen" loading="lazy"><span class="hmeta"><strong>Hytte Fjellro</strong><span>Telemark, Noorwegen · hut voor 6</span><em>Bekijk de site</em></span></a>
+<a class="hcard" href="/voorbeeld/amandiers/" target="_blank" rel="noopener"><img src="/assets/huizen/amandiers-hero.jpg" alt="Mas des Amandiers in de Provence" loading="lazy"><span class="hmeta"><strong>Mas des Amandiers</strong><span>Luberon, Frankrijk · mas voor 8</span><em>Bekijk de site</em></span></a>
+</div>
+<p class="houses-note">Verzonnen voorbeelden: de huizen, eigenaren en reviews bestaan niet en de foto's zijn met AI gemaakt.</p>
 </div></section>
 
 <section><div class="wrap">
