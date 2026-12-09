@@ -150,6 +150,7 @@ section{padding-block:clamp(3.5rem,8vw,6rem)}
 /* calculator */
 .ess{display:grid;grid-template-columns:1.6fr 1fr;gap:1.2rem;align-items:start}
 .calc2{background:var(--hh-white);border-radius:var(--hh-radius-lg);box-shadow:var(--hh-shadow-card);padding:1.4rem;display:grid;gap:1rem;border:2px solid var(--hh-sea)}
+[hidden]{display:none!important}
 .seg{display:flex;flex-wrap:wrap;gap:.5rem}
 .seg button{min-height:44px;padding:0 1rem;border-radius:var(--hh-radius-btn);border:1.5px solid var(--hh-line);background:var(--hh-sand);font:600 .95rem var(--hh-font-body);color:var(--hh-ink);cursor:pointer}
 .seg button[aria-checked="true"]{background:var(--hh-lagoon);border-color:var(--hh-lagoon);color:var(--hh-on-lagoon)}
@@ -376,18 +377,21 @@ footer .tagline{color:var(--hh-on-lagoon)}
 <div class="seg" role="radiogroup" aria-label="Hoe verhuur je nu?">
 <button type="button" role="radio" aria-checked="true" data-comm="28">Nu via een verhuurbureau</button>
 <button type="button" role="radio" aria-checked="false" data-comm="15">Nu via Airbnb of Booking.com</button>
+<button type="button" role="radio" aria-checked="false" data-comm="0" data-mode="site">Ik heb al een eigen site</button>
 </div>
 <div class="c2-in">
 <label class="fld" for="c-price">Prijs per nacht €<input id="c-price" type="number" min="0" value="250"></label>
 <label class="fld" for="c-nights">Verhuurde nachten per jaar<input id="c-nights" type="number" min="0" value="120"></label>
 <label class="fld" for="c-share">Direct bij jou geboekt: <output id="c-share-out">30%</output><input id="c-share" type="range" min="0" max="80" step="5" value="30"></label>
+<label class="fld" for="c-weeks" hidden>Extra weken via Airbnb en Booking.com: <output id="c-weeks-out">3</output><input id="c-weeks" type="range" min="0" max="12" step="1" value="3"></label>
 </div>
 <div class="c2-out" aria-live="polite">
 <span class="c2-lbl">Per jaar meer voor jou</span>
 <strong id="c-gain">€ 0</strong>
 <p id="c-expl"></p>
 </div>
-<p class="c2-note">Rekenvoorbeeld, geen garantie. Bureau 28% en platform 15% commissie, 1,5% betaalkosten op directe boekingen, Basis-pakket € 49 per maand (voorstel, excl. btw). De overige gasten boeken via Airbnb of Booking.com. Eenmalige opzet niet meegerekend.<span id="c-bureau-note"> Bij een verhuurbureau telt de uitkomst ook mee dat je overige gasten via Airbnb of Booking.com boeken in plaats van via het bureau.</span></p>
+<p class="c2-note" id="c-site-note" hidden>Rekenvoorbeeld, geen garantie. Het aantal extra weken kies je zelf. Een week is 7 nachten tegen jouw prijs per nacht, min 15% commissie van het platform en het Basis-pakket € 49 per maand (voorstel, excl. btw). Eenmalige opzet niet meegerekend.</p>
+<p class="c2-note" id="c-std-note">Rekenvoorbeeld, geen garantie. Bureau 28% en platform 15% commissie, 1,5% betaalkosten op directe boekingen, Basis-pakket € 49 per maand (voorstel, excl. btw). De overige gasten boeken via Airbnb of Booking.com. Eenmalige opzet niet meegerekend.<span id="c-bureau-note"> Bij een verhuurbureau telt de uitkomst ook mee dat je overige gasten via Airbnb of Booking.com boeken in plaats van via het bureau.</span></p>
 </div>
 <div class="ess-pts">
 <div><h3>Hou de regie</h3><p>Jouw site, jouw domein, jouw gasten. Gasten betalen op jouw rekening en hun gegevens blijven bij jou.</p></div>
@@ -538,15 +542,16 @@ new ResizeObserver(fit).observe(vp);pick(0);fit();
 // calculator
 var num=function(id){var v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
 var eur=function(v){return '€ '+Math.round(Math.abs(v)).toLocaleString('nl-NL')};
-var comm=0.28;
+var comm=0.28,site=false;
 function calc(){
+if(site){var w=parseFloat($('c-weeks').value),wk=num('c-price')*7*0.85,g=w*wk-49*12;$('c-weeks-out').textContent=w;$('c-gain').textContent=(g<0?'− ':'+ ')+eur(g);$('c-expl').innerHTML='Elke extra verhuurde week via Airbnb of Booking.com levert je na commissie ongeveer '+eur(wk)+' op. Eén agenda voor alles, dus geen dubbele boekingen. Na aftrek van het maandbedrag houd je '+(g<0?'nog niets over: bij deze getallen is één extra week nodig.':eur(g)+' per jaar over.');return;}
 var rev=num('c-price')*num('c-nights'),sh=parseFloat($('c-share').value)/100;
 $('c-share-out').textContent=Math.round(sh*100)+'%';
 var now=rev*comm,next=rev*(1-sh)*0.15+rev*sh*0.015+49*12,gain=now-next;
 $('c-gain').textContent=(gain<0?'− ':'+ ')+eur(gain);
 $('c-expl').innerHTML='Nu gaat er '+eur(now)+' per jaar naar '+(comm>0.2?'het verhuurbureau':'commissie')+'. Met je eigen site erbij is dat '+eur(next)+', inclusief het maandbedrag.'+(gain<=0?' Bij deze getallen levert een eigen site nog niets op: laat meer gasten direct boeken.':'');}
-document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')});comm=parseFloat(b.dataset.comm)/100;var h=document.getElementById('calc-h'),bn=document.getElementById('c-bureau-note');if(h)h.textContent=comm>0.2?"Verdien tot duizenden euro's meer, hou de regie en bepaal zelf":'Meer marge op elke directe boeking, hou de regie en bepaal zelf';if(bn)bn.hidden=comm<=0.2;calc();})});
-['c-price','c-nights','c-share'].forEach(function(id){$(id).addEventListener('input',calc)});
+document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')});comm=parseFloat(b.dataset.comm)/100;site=b.dataset.mode==='site';$('c-share').parentNode.hidden=site;$('c-weeks').parentNode.hidden=!site;$('c-nights').parentNode.hidden=site;$('c-site-note').hidden=!site;$('c-std-note').hidden=site;var h=document.getElementById('calc-h'),bn=document.getElementById('c-bureau-note');if(h)h.textContent=site?'Zet je huis ook in de etalage, zonder dubbele boekingen':comm>0.2?"Verdien tot duizenden euro's meer, hou de regie en bepaal zelf":'Meer marge op elke directe boeking, hou de regie en bepaal zelf';if(bn)bn.hidden=site||comm<=0.2;calc();})});
+['c-price','c-nights','c-share','c-weeks'].forEach(function(id){$(id).addEventListener('input',calc)});
 calc();
 
 var notes={m:'Je betaalt eenmalig de opzet en daarna elke maand. Maandelijks opzegbaar.',y:'Je betaalt één bedrag voor de opzet en de eerste 12 maanden, met korting. Daarna betaal je per maand en is het maandelijks opzegbaar. Stop je in het eerste jaar, dan krijg je geen geld terug.'};
