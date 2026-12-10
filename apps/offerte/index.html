@@ -36,6 +36,14 @@
   button:disabled { opacity: .5; cursor: default; }
   .error { background: #fbe4dc; color: #9b3412; padding: 10px 14px; border-radius: 10px; margin-top: 14px; }
   .ok { background: #dcf0f1; padding: 16px; border-radius: 12px; }
+  .preview { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .preview a.btn { display: inline-block; padding: 11px 18px; border-radius: 999px; background: var(--lagoon); color: #fff; text-decoration: none; font-weight: 600; }
+  .opts { display: grid; gap: 12px; margin-top: 8px; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; font-weight: 400; margin: 0; }
+  .opt input { margin-top: 5px; width: 18px; height: 18px; flex: none; }
+  .opt.on { border-color: var(--sea); background: #f2fafa; }
+  .opt b { display: block; }
+  .tag { display: inline-block; background: var(--sun); color: var(--lagoon); font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-left: 6px; }
 </style>
 </head>
 <body>
@@ -67,33 +75,68 @@
 
   function render(o) {
     var vat = o.vat_rate;
-    var jaar = o.billing === 'jaar';
-    var rows = jaar
-      ? '<tr><td>Opzet van je site en de eerste 12 maanden ' + esc(o.package) + '</td><td>' + eur(o.first_amount) + '</td></tr>'
-      : '<tr><td>Eenmalige opzet van je site</td><td>' + eur(o.setup) + '</td></tr>' +
-        '<tr><td>Eerste maand ' + esc(o.package) + '</td><td>' + eur(o.monthly) + '</td></tr>' +
-        (Number(o.first_amount) !== Number(o.setup) + Number(o.monthly) ? '<tr><td>Korting</td><td>' + eur(Number(o.first_amount) - Number(o.setup) - Number(o.monthly)) + '</td></tr>' : '');
-    var vatAmount = incl(o.first_amount, vat) - Number(o.first_amount);
-    var startText = jaar ? 'na 12 maanden' : 'een maand na vandaag';
+    var setup = Number(o.setup), monthly = Number(o.monthly);
+    var firstYear = o.first_year != null ? Number(o.first_year) : null;
+    var perMaandJaar1 = setup + 12 * monthly;
+    // Afwijkend bedrag dat Huusta in de offerte zette, geldt voor de gekozen betaalwijze.
+    var custom = Number(o.first_amount) !== (o.billing === 'jaar' ? firstYear : setup + monthly);
+    var keuze = firstYear != null && !custom && o.status !== 'geaccepteerd';
+    var billing = o.billing;
+
+    function eerste(b) { return b === o.billing ? Number(o.first_amount) : (b === 'jaar' ? firstYear : setup + monthly); }
+    function payCard(b) {
+      var amt = eerste(b);
+      var rows = b === 'jaar'
+        ? '<tr><td>Opzet van je site en de eerste 12 maanden ' + esc(o.package) + '</td><td>' + eur(amt) + '</td></tr>'
+        : '<tr><td>Eenmalige opzet van je site</td><td>' + eur(setup) + '</td></tr>' +
+          '<tr><td>Eerste maand ' + esc(o.package) + '</td><td>' + eur(monthly) + '</td></tr>' +
+          (amt !== setup + monthly ? '<tr><td>Korting</td><td>' + eur(amt - setup - monthly) + '</td></tr>' : '');
+      return '<h2 style="margin-top:0">Vandaag te betalen</h2><table>' + rows +
+        '<tr><td>Btw ' + Number(vat) + '%</td><td>' + eur(incl(amt, vat) - amt) + '</td></tr>' +
+        '<tr class="total"><td>Totaal</td><td>' + eur(incl(amt, vat)) + '</td></tr></table>' +
+        '<p class="muted" style="margin-bottom:0">' + (b === 'jaar'
+          ? 'Daarmee is je eerste jaar helemaal betaald. Vanaf maand 13 schrijven we ' + eur(incl(monthly, vat)) + ' per maand af (' + eur(monthly) + ' excl. btw).'
+          : 'Daarna schrijven we elke maand ' + eur(incl(monthly, vat)) + ' af (' + eur(monthly) + ' excl. btw), te beginnen een maand na vandaag.') + '</p>';
+    }
+    var besparing = firstYear != null ? perMaandJaar1 - firstYear : 0;
+    var opts = keuze
+      ? '<div class="card"><h2 style="margin-top:0">Hoe wil je betalen?</h2><div class="opts">' +
+        '<label class="opt" data-b="jaar"><input type="radio" name="b" value="jaar"><span><b>Eerste jaar in één keer' + (besparing > 0 ? '<span class="tag">bespaar ' + eur(incl(besparing, vat)) + '</span>' : '') + '</b>' +
+          eur(incl(firstYear, vat)) + ' voor de opzet en 12 maanden ' + esc(o.package) + ' (incl. btw).</span></label>' +
+        '<label class="opt" data-b="maand"><input type="radio" name="b" value="maand"><span><b>Per maand</b>' +
+          eur(incl(setup, vat)) + ' opzet, daarna ' + eur(incl(monthly, vat)) + ' per maand (incl. btw). Het eerste jaar kost zo ' + eur(incl(perMaandJaar1, vat)) + '.</span></label>' +
+        '</div></div>'
+      : '';
+    var preview = o.preview_token
+      ? '<div class="card preview"><div><h2 style="margin-top:0;margin-bottom:4px">Je nieuwe site</h2><p class="muted" style="margin:0">Zo ziet ' + esc(o.house_name || 'je huis') + ' eruit op Huusta. Bij de intake vullen we de rest samen aan.</p></div>' +
+        '<a class="btn" href="https://huusta.com/p/#' + esc(o.preview_token) + '" target="_blank" rel="noopener">Bekijk je voorbeeldsite</a></div>'
+      : '';
     app.innerHTML =
       '<h1>Je offerte' + (o.house_name ? ' voor ' + esc(o.house_name) : '') + '</h1>' +
-      '<p class="muted">Pakket ' + esc(o.package) + '. Geldig tot ' + new Date(o.expires_at).toLocaleDateString('nl-NL', { dateStyle: 'long' }) + '.</p>' +
-      (o.note ? '<p>' + esc(o.note) + '</p>' : '') +
-      '<div class="card"><h2 style="margin-top:0">Vandaag te betalen</h2><table>' + rows +
-      '<tr><td>Btw ' + Number(vat) + '%</td><td>' + eur(vatAmount) + '</td></tr>' +
-      '<tr class="total"><td>Totaal</td><td>' + eur(incl(o.first_amount, vat)) + '</td></tr></table></div>' +
-      '<div class="card"><h2 style="margin-top:0">Daarna</h2><p>Je abonnement ' + esc(o.package) + ' loopt vanaf vandaag. Vanaf ' + startText +
-      ' schrijven we elke maand <b>' + eur(incl(o.monthly, vat)) + '</b> af (' + eur(o.monthly) + ' excl. btw).</p>' +
-      '<ul class="terms"><li>Het abonnement start bij je akkoord, ook als je site nog niet live staat. Hoe sneller je ons de gegevens geeft, hoe eerder je boekingen krijgt.</li>' +
-      '<li>De eerste betaling geeft ons toestemming om de maandbedragen automatisch af te schrijven (SEPA-machtiging via Mollie).</li>' +
+      '<p class="muted">Pakket ' + esc(o.package) + ', jaarabonnement. Geldig tot ' + new Date(o.expires_at).toLocaleDateString('nl-NL', { dateStyle: 'long' }) + '.</p>' +
+      (o.note ? '<p>' + esc(o.note) + '</p>' : '') + preview + opts +
+      '<div class="card" id="pay"></div>' +
+      '<div class="card"><h2 style="margin-top:0">Zo werkt je abonnement</h2>' +
+      '<ul class="terms"><li>Je sluit een jaarabonnement af: de eerste 12 maanden staan vast. Daarna loopt het door en is het maandelijks opzegbaar.</li>' +
+      '<li>Het abonnement start bij je akkoord, ook als je site nog niet live staat. Hoe sneller je ons de gegevens geeft, hoe eerder je boekingen krijgt.</li>' +
+      '<li>De eerste betaling geeft ons toestemming om de volgende bedragen automatisch af te schrijven (SEPA-machtiging via Mollie).</li>' +
       '<li>Mislukt een betaling, dan sturen we een herinnering. Blijft de betaling uit, dan zetten we boekingen op je site op pauze.</li>' +
-      (jaar ? '<li>Na de eerste 12 maanden is het abonnement maandelijks opzegbaar.</li>' : '<li>Maandelijks opzegbaar.</li>') +
       '<li>Je accounts bij Airbnb, Booking.com en Mollie blijven op jouw naam.</li></ul></div>' +
       '<form id="f" class="card"><h2 style="margin-top:0">Akkoord geven</h2>' +
       '<label>Je volledige naam<input type="text" id="naam" autocomplete="name" required value="' + esc(o.owner_name || '') + '"></label>' +
-      '<label class="check"><input type="checkbox" id="ok" required> <span>Ik ga akkoord met deze offerte en de voorwaarden van Huusta (' + esc(o.terms_version) + '), en met de start van het abonnement vandaag.</span></label>' +
+      '<label class="check"><input type="checkbox" id="ok" required> <span>Ik ga akkoord met deze offerte, het jaarabonnement en de voorwaarden van Huusta (' + esc(o.terms_version) + '), en met de start van het abonnement vandaag.</span></label>' +
       '<div id="err"></div><button id="btn">Akkoord en betalen</button>' +
       '<p class="muted" style="text-align:center">Je betaalt veilig via Mollie met iDEAL, creditcard of Bancontact.</p></form>';
+
+    function kies(b) {
+      billing = b;
+      document.getElementById('pay').innerHTML = payCard(b);
+      [].forEach.call(document.querySelectorAll('.opt'), function (el) {
+        var on = el.getAttribute('data-b') === b; el.classList.toggle('on', on); el.querySelector('input').checked = on;
+      });
+    }
+    [].forEach.call(document.querySelectorAll('.opt input'), function (el) { el.addEventListener('change', function () { kies(el.value); }); });
+    kies(billing);
 
     document.getElementById('f').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -101,7 +144,7 @@
       var err = document.getElementById('err');
       err.innerHTML = '';
       btn.disabled = true; btn.textContent = 'Even geduld…';
-      call('/functions/v1/betaling', { action: 'accepteer', token: token, naam: document.getElementById('naam').value })
+      call('/functions/v1/betaling', { action: 'accepteer', token: token, naam: document.getElementById('naam').value, billing: billing })
         .then(function (r) {
           if (r.data.checkoutUrl) { location.href = r.data.checkoutUrl; return; }
           if (r.data.status === 'betaald') { paid(o); return; }
