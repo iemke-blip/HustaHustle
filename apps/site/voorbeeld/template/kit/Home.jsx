@@ -78,9 +78,22 @@ function Availability({ m, n, house, lang, empty, onNav, unit, setUnit }) {
         {empty && <ErrorMessage variant="info" title="Februari is volgeboekt">De eerstvolgende vrije week begint op zaterdag 6 maart.</ErrorMessage>}
       </div>
       {!m && !n && <CalendarMonth month={X.mar} weekdays={X.wd} days={31} startOffset={0} booked={[1, 2, 3, 4, 5]} />}
-      <PriceBlock from={U.from} note={X.note(U.max, U.top)} unit={X.night} trust={X.trust} cta={t(lang, 'book')} onCta={() => onNav('boeken')} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {U.from > 0 ? <PriceBlock from={U.from} note={X.note(U.max, U.top)} unit={X.night} trust={X.trust} cta={t(lang, 'book')} onCta={() => onNav('boeken')} />
+          : <Button full iconRight="arrow-right" onClick={() => onNav('boeken')}>{t(lang, 'book')}</Button>}
+        <PrijsBasis />
+      </div>
     </div>
   </Section>;
+}
+// Prijsindicatie op voorbeeldsites (preview.js zet prijsBasis): de vergelijkbare huizen waarop de indicatie is gebaseerd.
+function PrijsBasis() {
+  const B = (vhS('prijsBasis', []) || []).filter(b => b && b.url);
+  if (!B.length) return null;
+  return <div style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--text-2)' }}>
+    <span style={vhLabel}>{vhS('prijsBasisTitle', '')}</span>
+    <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{B.map(b => <li key={b.url}><a href={b.url} target="_blank" rel="noopener nofollow" style={{ color: 'var(--accent-text)' }}>{b.name}</a>{[b.place, b.price].filter(Boolean).length ? ' (' + [b.place, b.price].filter(Boolean).join(', ') + ')' : ''}</li>)}</ul>
+  </div>;
 }
 function Reviews({ m, empty, lang }) {
   const R = (window.VH_DATA.reviews || []).filter(r => r && r.text);
@@ -182,7 +195,7 @@ function HomeScreen(p) {
     <Owner m={m} house={house} lang={p.lang} />
     <Section m={m}><NewsletterBlock {...(I.data(p.lang) ? I.data(p.lang).news : {})} /></Section>
     <VHFooter m={m} house={house} lang={p.lang} />
-    {m && <StickyBookBar position="sticky" from={house.from} unit={I.T(p.lang).nightS} cta={t(p.lang, 'price')} onCta={() => p.onNav('boeken')} />}
+    {m && house.from > 0 && <StickyBookBar position="sticky" from={house.from} unit={I.T(p.lang).nightS} cta={t(p.lang, 'price')} onCta={() => p.onNav('boeken')} />}
   </div>;
 }
 window.VHHome = HomeScreen;

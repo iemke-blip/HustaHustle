@@ -52,7 +52,7 @@ function OmgevingScreen({ m, n, house, lang, setLang, onNav, empty }) {
       </div>
     </Section>}
     <VHFooter m={m} house={house} lang={lang} />
-    {m && <StickyBookBar position="sticky" from={house.from} unit={window.VH_I18N.T(lang).nightS} cta={window.vhT(lang, 'price')} onCta={() => onNav('boeken')} />}
+    {m && house.from > 0 && <StickyBookBar position="sticky" from={house.from} unit={window.VH_I18N.T(lang).nightS} cta={window.vhT(lang, 'price')} onCta={() => onNav('boeken')} />}
   </div>;
 }
 window.VHOmgeving = OmgevingScreen;

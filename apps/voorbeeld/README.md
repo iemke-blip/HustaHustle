@@ -16,3 +16,8 @@ Uitrollen: kopieer deze map naar `p/` op de site waar `/voorbeeld/template/` sta
 - `vergelijk.html`: vergelijker met dezelfde token (`/p/vergelijk.html#<token>`). Leest `houses.content.vergelijker`
   (`rows` [onderdeel, uitleg, nu, voorbeeld, bevinding], `kansen` [titel, tekst], `gemeten`). Bezoek telt als versie `vergelijk`.
   De voorbeeldsite toont een knop erheen zodra die data er is.
+- Prijsindicatie: heeft een huis geen eigen prijs (`content.price.from` leeg of 0, de eigen site noemt er geen), dan
+  toont de voorbeeldsite `content.prijsindicatie` (`from`, `top`, `n`, `gasten`, `periode`, `datum`, `bron`,
+  `basis` [{name, url, prijs, plaats}]) als "vanaf ca. € X per nacht" met label, uitleg en tot 3 Booking-referenties.
+  Nooit op live sites. Wordt gevuld door de sales-agent (playbook stap 6, "prijsindicatie"). Zonder prijs en zonder
+  indicatie staat er alleen een boekknop (geen "€ 0").

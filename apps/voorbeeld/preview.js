@@ -113,6 +113,11 @@
     }
 
     var price = c.price || {};
+    // Geen eigen prijs bekend: op voorbeeldsites een duidelijk gelabelde prijsindicatie (zie prijsIndicatie hieronder).
+    var PI = LIVE ? null : prijsIndicatie(c, price, L);
+    if (PI) price = Object.assign({}, price, { from: PI.from, top: PI.top });
+    site.prijsBasis = PI ? PI.basis : [];
+    site.prijsBasisTitle = PI ? PI.basisTitle : '';
     var data = B.data;
     var land = window.VH_WOORD ? window.VH_WOORD(L, h.country || '') : h.country || '';
     data.houses.main = {
@@ -181,11 +186,42 @@
     if (L !== 'nl') ['cin', 'cout', 'guests', 'feb', 'mar'].forEach(function (k) { delete ov[k]; });
     // Gasten in de zoekbalk: nooit meer dan het huis toelaat (standaard 6, of minder als het maximum lager is).
     if (guests) ov.guests = Math.min(6, guests) + t(' gasten', ' guests', ' Gäste');
-    var note = pick(price.note, '');
+    var note = PI ? PI.note : pick(price.note, '');
     var out = { site: site, data: data, ov: ov, note: note, lang: L };
     // Lege blokken aanvullen met feiten en (op voorbeeldsites) uitleg hoe we ze vullen; zie aanvul.js.
     if (window.VH_AANVUL) window.VH_AANVUL(h, c, out, LIVE);
     return out;
+  }
+
+  // Prijsindicatie voor voorbeeldsites van huizen zonder eigen prijs (de eigen site noemt er geen, of "op aanvraag").
+  //   content.prijsindicatie = { from, top, n, gasten, periode:['JJJJ-MM-DD','JJJJ-MM-DD'], datum:'JJJJ-MM-DD', bron:'Booking.com',
+  //                              basis:[{name, url, prijs, plaats}] }  (sales-agent, playbook stap 6 "Prijsindicatie")
+  // from = 25e percentiel van de prijs per nacht van ~10 vergelijkbare huizen in de buurt, in een rustige week.
+  // Nooit op live sites, en nooit als de eigenaar zelf een prijs heeft (price.from > 0): dan geldt altijd zijn eigen prijs.
+  var MND_KORT = { nl: ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'],
+    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    de: ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'] };
+  function prijsIndicatie(c, price, L) {
+    var P = c.prijsindicatie, van = Math.round(Number(P && P.from) || 0);
+    if (Number(price.from) > 0 || !(van > 0)) return null;
+    var t = function (nl, en, de) { return L === 'en' ? en : L === 'de' ? de : nl; };
+    var dag = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? Number(m[3]) + ' ' + MND_KORT[L][Number(m[2]) - 1] + ' ' + m[1] : ''; };
+    var eur = function (n) { return '€ ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    var per = P.periode || [], wk = per[0] ? dag(per[0]) + (per[1] ? ' – ' + dag(per[1]) : '') : '';
+    var bron = P.bron || 'Booking.com', n = Number(P.n) || (P.basis || []).length;
+    var wie = [n ? n + t(' vergelijkbare vakantiehuizen in de buurt op ', ' comparable holiday homes nearby on ', ' vergleichbaren Ferienhäusern in der Nähe auf ') + bron
+      : t('vergelijkbare vakantiehuizen in de buurt', 'comparable holiday homes nearby', 'vergleichbaren Ferienhäusern in der Nähe')];
+    var extra = [P.gasten ? P.gasten + t(' gasten', ' guests', ' Gäste') : '', wk, P.datum ? t('gemeten ', 'checked ', 'Stand ') + dag(P.datum) : ''].filter(Boolean).join(', ');
+    var note = t('Prijsindicatie: vanaf ca. ', 'Price indication: from approx. ', 'Preisindikation: ab ca. ') + eur(van) + t(' per nacht. ', ' per night. ', ' pro Nacht. ') +
+      t('Dit is nog geen prijs van de eigenaar, maar een schatting op basis van ', 'This is not the owner’s price yet, but an estimate based on ', 'Dies ist noch kein Preis des Eigentümers, sondern eine Schätzung auf Basis von ') +
+      wie + (extra ? ' (' + extra + ')' : '') + '. ' +
+      t('Met Huusta stelt de eigenaar zelf de prijzen in. Daarna rekenen we de prijs per nacht automatisch uit met het seizoen, schoolvakanties en evenementen in de buurt, en zetten we hem tegelijk op deze site, Airbnb en Booking.com.',
+        'With Huusta the owner sets their own prices. We then work out the nightly price automatically using the season, school holidays and events nearby, and update it on this site, Airbnb and Booking.com at the same time.',
+        'Mit Huusta legt der Eigentümer seine Preise selbst fest. Danach berechnen wir den Preis pro Nacht automatisch nach Saison, Schulferien und Veranstaltungen in der Nähe und aktualisieren ihn gleichzeitig auf dieser Website, bei Airbnb und Booking.com.');
+    var basis = (P.basis || []).filter(function (b) { return b && b.name && /^https:\/\/www\.booking\.com\//.test(b.url || ''); }).slice(0, 3)
+      .map(function (b) { return { name: b.name, url: b.url, place: b.plaats || '', price: Number(b.prijs) > 0 ? eur(b.prijs) + t(' per nacht', ' per night', ' pro Nacht') : '' }; });
+    return { from: van, top: Math.max(van, Math.round(Number(P.top) || 0)), note: note, basis: basis,
+      basisTitle: t('Vergeleken met onder andere', 'Compared with, among others', 'Verglichen u. a. mit') };
   }
 
   // Kop boven "wie wij zijn": enkelvoud of meervoud passend bij de eigenaar(s).
