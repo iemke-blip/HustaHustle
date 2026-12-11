@@ -115,6 +115,15 @@ export default function Agents({ profile }) {
     load()
   }
 
+  const [gekopieerd, setGekopieerd] = useState(null)
+  const isMp = (t) => !!t.link && t.link.includes('marktplaats.nl') && !!t.toelichting
+  async function kopieer(t) {
+    try { await navigator.clipboard.writeText(t.toelichting) } catch {
+      const ta = document.createElement('textarea'); ta.value = t.toelichting; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove()
+    }
+    setGekopieerd(t.id); setTimeout(() => setGekopieerd(null), 2000)
+  }
+
   async function decide(t, besluit, reden) {
     await supabase.from('tasks').update({ done_at: new Date().toISOString() }).eq('id', t.id)
     await supabase.from('events').insert({
@@ -155,7 +164,7 @@ export default function Agents({ profile }) {
                     <td>
                       {t.soort && <span className="badge">{SOORT[t.soort] || t.soort}</span>}{' '}
                       {concepten[t.id] ? <button className="link" onClick={() => setMailOpen(mailOpen === t.id ? null : t.id)}>{t.title}</button> : t.link ? <a href={t.link.replace('/p/#', '/p/?intern#')} target="_blank" rel="noreferrer">{t.title}</a> : t.title}
-                      {t.toelichting && <div className="small muted">{t.toelichting}</div>}
+                      {t.toelichting && <div className="small muted" style={isMp(t) ? { whiteSpace: 'pre-wrap', marginTop: 6 } : undefined}>{t.toelichting}</div>}
                     </td>
                     <td className="small">{agentName(t.agent_id)}</td>
                     <td>{t.owner_id ? <Link to={`/lead/${t.owner_id}`}>{leadName(t) || 'Lead'}</Link> : '–'}</td>
@@ -179,6 +188,12 @@ export default function Agents({ profile }) {
                             <button className="secondary" onClick={() => setReject({ id: t.id, reden: '' })}>Niet akkoord</button>
                           </div>
                         )
+                      ) : isMp(t) ? (
+                        <div className="row">
+                          <a className="button" href={t.link} target="_blank" rel="noreferrer">Open advertentie</a>
+                          <button className="secondary" onClick={() => kopieer(t)}>{gekopieerd === t.id ? 'Gekopieerd' : 'Kopieer bericht'}</button>
+                          <button className="link" onClick={() => decide(t, 'klaar')}>Verstuurd</button>
+                        </div>
                       ) : t.soort === 'versturen' && concepten[t.id] ? (
                         <div className="row">
                           <button onClick={() => setMailOpen(mailOpen === t.id ? null : t.id)}>{mailOpen === t.id ? 'Sluit mail' : 'Bekijk en verstuur'}</button>
