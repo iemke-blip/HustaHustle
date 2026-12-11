@@ -28,7 +28,7 @@ done
 if [ -n "${MOLLIE_API_KEY:-}" ]; then
   supabase secrets set --project-ref "$REF" MOLLIE_API_KEY="$MOLLIE_API_KEY" >/dev/null && echo "Secret MOLLIE_API_KEY bijgewerkt"
 fi
-for naam in CHANNEX_API_KEY CHANNEX_BASE_URL; do
+for naam in CHANNEX_API_KEY CHANNEX_BASE_URL RESEND_API_KEY; do
   if [ -n "${!naam:-}" ]; then
     supabase secrets set --project-ref "$REF" "$naam=${!naam}" >/dev/null && echo "Secret $naam bijgewerkt"
   fi
@@ -46,4 +46,5 @@ eigenaar-account --no-verify-jwt
 eigenaar-ai
 channex --no-verify-jwt
 sales-agent --no-verify-jwt
+mail-verzenden
 LIJST

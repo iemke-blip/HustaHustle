@@ -1,0 +1,42 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Afmelden · Huusta</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/huusta/logo-mark.svg">
+<link rel="stylesheet" href="/styles.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--hh-sand);color:var(--hh-ink);font:17px/1.6 var(--hh-font-body)}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--hh-line)}header .wrap{display:flex;align-items:center;min-height:72px}
+header img{height:32px;display:block}
+main{padding-block:3rem 5rem}
+h1{font:800 clamp(1.8rem,6vw,2.4rem)/1.1 var(--hh-font-display);margin:0 0 1rem}
+button{font:700 1rem var(--hh-font-body);background:var(--hh-lagoon);color:var(--hh-on-lagoon);border:0;border-radius:999px;padding:.8rem 1.4rem;cursor:pointer}
+button[disabled]{opacity:.6}
+.fout{color:#b3261e}
+</style></head><body>
+<header><div class="wrap"><a href="/" aria-label="Huusta home"><img src="/assets/huusta/logo-horizontal.svg" alt="huusta.com"></a></div></header>
+<main class="wrap">
+<h1>Afmelden</h1>
+<div id="vraag"><p>Wil je geen mail meer van Huusta ontvangen? Klik dan op de knop. We sturen je daarna niets meer.</p>
+<p><button id="knop">Ja, meld me af</button></p></div>
+<p id="klaar" hidden>Je bent afgemeld. Je ontvangt geen mail meer van Huusta. Toch een vraag? Mail naar <a href="mailto:hallo@huusta.com">hallo@huusta.com</a>.</p>
+<p id="fout" class="fout" hidden>Dit lukte niet met deze link. Antwoord op de mail met "afmelden", dan regelen we het meteen.</p>
+</main>
+<script>
+(function () {
+  var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
+  var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
+  var id = location.hash.slice(1);
+  var knop = document.getElementById('knop');
+  function toon(x) { document.getElementById('vraag').hidden = true; document.getElementById(x).hidden = false; }
+  if (!/^[0-9a-f-]{36}$/.test(id)) return toon('fout');
+  knop.onclick = function () {
+    knop.disabled = true;
+    fetch(SUPA + '/rest/v1/rpc/mail_afmelden', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: id }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { toon(d ? 'klaar' : 'fout'); }, function () { toon('fout'); });
+  };
+})();
+</script>
+</body></html>

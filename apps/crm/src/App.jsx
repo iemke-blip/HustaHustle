@@ -9,6 +9,7 @@ import Tasks from './pages/Tasks.jsx'
 import Search from './pages/Search.jsx'
 import Agencies from './pages/Agencies.jsx'
 import Agents from './pages/Agents.jsx'
+import Mails from './pages/Mails.jsx'
 import Welkom from './pages/Welkom.jsx'
 
 export default function App() {
@@ -63,6 +64,7 @@ export default function App() {
           <NavLink to="/zoeken">Zoeken</NavLink>
           <NavLink to="/nieuw">Lead toevoegen</NavLink>
           <NavLink to="/taken">Taken</NavLink>
+          <NavLink to="/mails">Mails</NavLink>
           <NavLink to="/verhuurpartijen">Verhuurpartijen</NavLink>
           <NavLink to="/agents">Agents</NavLink>
         </nav>
@@ -80,6 +82,7 @@ export default function App() {
           <Route path="/zoeken" element={<Search profile={profile} />} />
           <Route path="/verhuurpartijen" element={<Agencies profile={profile} />} />
           <Route path="/agents" element={<Agents profile={profile} />} />
+          <Route path="/mails" element={<Mails profile={profile} />} />
         </Routes>
       </main>
     </div>

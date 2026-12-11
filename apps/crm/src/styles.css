@@ -117,3 +117,6 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .r-waarschuwing { background: #fdecd3; color: #8a4b05; }
 .r-fout { background: #fbe4dc; color: #9b3412; }
 .r-bezig { background: var(--hh-sea-soft); color: var(--hh-sea-deep); }
+.mailgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+.mailgrid textarea { width: 100%; font: inherit; }
+@media (max-width: 800px) { .mailgrid { grid-template-columns: 1fr; } }
