@@ -20,3 +20,4 @@ jobs:
           MOLLIE_API_KEY: ${{ secrets.MOLLIE_API_KEY }}
           CHANNEX_API_KEY: ${{ secrets.CHANNEX_API_KEY }}
           CHANNEX_BASE_URL: ${{ secrets.CHANNEX_BASE_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
