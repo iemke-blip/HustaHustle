@@ -5,7 +5,7 @@
 //
 // Secrets: MOLLIE_API_KEY (test_... of live_...), SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 //
-// POST {action:"accepteer", token, naam}  -> {checkoutUrl}
+// POST {action:"accepteer", token, naam, billing?}  -> {checkoutUrl}  (billing: klant kiest maand of jaar)
 // POST {action:"status", token}           -> {status}
 // POST id=tr_... (form, door Mollie)      -> webhook
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -57,7 +57,7 @@ async function loadOffer(token: string) {
   return { ...data, packageName: pk?.name || data.package };
 }
 
-async function accepteer(req: Request, body: { token?: string; naam?: string }) {
+async function accepteer(req: Request, body: { token?: string; naam?: string; billing?: string }) {
   const a = await loadOffer(body.token || "");
   if (!a) return json({ error: "Offerte niet gevonden" }, 404);
   if (a.status === "betaald") return json({ status: "betaald" });
@@ -70,6 +70,15 @@ async function accepteer(req: Request, body: { token?: string; naam?: string }) 
   if (!owner?.email) return json({ error: "Er ontbreekt een e-mailadres bij deze offerte. Neem contact op." }, 400);
 
   const s = db();
+  // Klant kiest op de offerte zelf: per maand of het eerste jaar vooruit (met korting).
+  if ((body.billing === "maand" || body.billing === "jaar") && body.billing !== a.billing && a.status !== "geaccepteerd") {
+    const { data: pk } = await s.from("packages").select("setup, monthly, first_year").eq("code", a.package).maybeSingle();
+    if (pk) {
+      a.billing = body.billing;
+      a.first_amount = body.billing === "jaar" ? Number(pk.first_year) : Number(pk.setup) + Number(pk.monthly);
+      await s.from("agreements").update({ billing: a.billing, first_amount: a.first_amount }).eq("id", a.id);
+    }
+  }
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
   await s.from("agreements").update({
     accepted_at: a.accepted_at ?? new Date().toISOString(), accepted_name: naam, accepted_ip: ip, status: "geaccepteerd",
