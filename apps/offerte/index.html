@@ -124,7 +124,7 @@
       '<li>Je accounts bij Airbnb, Booking.com en Mollie blijven op jouw naam.</li></ul></div>' +
       '<form id="f" class="card"><h2 style="margin-top:0">Akkoord geven</h2>' +
       '<label>Je volledige naam<input type="text" id="naam" autocomplete="name" required value="' + esc(o.owner_name || '') + '"></label>' +
-      '<label class="check"><input type="checkbox" id="ok" required> <span>Ik ga akkoord met deze offerte, het jaarabonnement en de voorwaarden van Huusta (' + esc(o.terms_version) + '), en met de start van het abonnement vandaag.</span></label>' +
+      '<label class="check"><input type="checkbox" id="ok" required> <span>Ik ga akkoord met deze offerte, het jaarabonnement en de <a href="https://huusta.com/voorwaarden/" target="_blank" rel="noopener">algemene voorwaarden van Huusta</a> (' + esc(o.terms_version) + '). Ik vraag om het abonnement vandaag te laten starten, ook binnen de bedenktijd van 14 dagen.</span></label>' +
       '<div id="err"></div><button id="btn">Akkoord en betalen</button>' +
       '<p class="muted" style="text-align:center">Je betaalt veilig via Mollie met iDEAL, creditcard of Bancontact.</p></form>';
 
