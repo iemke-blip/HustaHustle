@@ -14,6 +14,9 @@ export default function Mails() {
   const [mails, setMails] = useState(null)
   const [open, setOpen] = useState(null)
   const [params, setParams] = useSearchParams()
+  const [soort, setSoort] = useState('')
+  const [gekozen, setGekozen] = useState(() => new Set())
+  const [bulk, setBulk] = useState(null) // { klaar, totaal, fouten: [] }
 
   // Link vanuit een taak: crm.huusta.com/#/mails?id=<mail>
   useEffect(() => {
@@ -28,10 +31,39 @@ export default function Mails() {
       .from('mail_concepten')
       .select('id, owner_id, aan, aan_naam, onderwerp, tekst, stap, bron, status, fout, created_at, verzonden_at, owners(name, houses(name))')
       .eq('status', tab)
-      .order(tab === 'verzonden' ? 'verzonden_at' : 'created_at', { ascending: false })
-      .limit(200)
+      .order(tab === 'verzonden' ? 'verzonden_at' : 'created_at', { ascending: tab !== 'verzonden' })
+      .limit(300)
     setMails(data || [])
+    setGekozen(new Set())
   }, [tab])
+
+  const soorten = [...new Set((mails || []).map((m) => m.stap).filter(Boolean))]
+  const zichtbaar = (mails || []).filter((m) => !soort || m.stap === soort)
+  const kanVersturen = tab !== 'verzonden'
+
+  function wissel(id) {
+    setGekozen((g) => { const n = new Set(g); n.has(id) ? n.delete(id) : n.add(id); return n })
+  }
+
+  async function verstuurGekozen() {
+    const lijst = zichtbaar.filter((m) => gekozen.has(m.id))
+    if (!lijst.length) return
+    if (!window.confirm(`${lijst.length} mail(s) nu versturen vanaf iemke@huusta.com?`)) return
+    const fouten = []
+    setBulk({ klaar: 0, totaal: lijst.length, fouten })
+    for (let i = 0; i < lijst.length; i++) {
+      const m = lijst[i]
+      const { data, error } = await supabase.functions.invoke('mail-verzenden', { body: { actie: 'verzenden', id: m.id } })
+      if (error || !data?.ok) {
+        let msg = data?.error
+        if (!msg && error?.context?.json) { try { msg = (await error.context.json()).error } catch { /* leeg */ } }
+        fouten.push(`${m.aan}: ${msg || 'mislukt'}`)
+      }
+      setBulk({ klaar: i + 1, totaal: lijst.length, fouten: [...fouten] })
+      await new Promise((r) => setTimeout(r, 700)) // rustig tempo, goed voor de afleverbaarheid
+    }
+    load()
+  }
 
   useEffect(() => { setMails(null); load() }, [load])
 
@@ -46,13 +78,31 @@ export default function Mails() {
         </div>
       </div>
       <p className="muted small">Mails gaan vanaf iemke@huusta.com in de Huusta-opmaak. Antwoorden komen binnen in Gmail, en je krijgt een kopie van elke verzonden mail.</p>
-      {mails === null ? <p>Laden…</p> : mails.length === 0 ? <p className="muted">Niets in deze lijst.</p> : (
+      {kanVersturen && mails?.length > 0 && (
+        <div className="row" style={{ flexWrap: 'wrap', margin: '8px 0' }}>
+          <select value={soort} onChange={(e) => { setSoort(e.target.value); setGekozen(new Set()) }}>
+            <option value="">Alle soorten ({mails.length})</option>
+            {soorten.map((k) => <option key={k} value={k}>{k} ({mails.filter((m) => m.stap === k).length})</option>)}
+          </select>
+          <button className="secondary" onClick={() => setGekozen(new Set(zichtbaar.slice(0, 20).map((m) => m.id)))}>Selecteer de eerste 20</button>
+          {gekozen.size > 0 && <button className="link" onClick={() => setGekozen(new Set())}>Selectie wissen</button>}
+          <button disabled={!gekozen.size || (bulk && bulk.klaar < bulk.totaal)} onClick={verstuurGekozen}>Verstuur geselecteerde ({gekozen.size})</button>
+        </div>
+      )}
+      {bulk && (
+        <p className={bulk.fouten.length ? 'error' : ''}>
+          {bulk.klaar < bulk.totaal ? `Bezig: ${bulk.klaar} van ${bulk.totaal} verstuurd…` : `Klaar: ${bulk.totaal - bulk.fouten.length} van ${bulk.totaal} verstuurd.`}
+          {bulk.fouten.map((f) => <span key={f} className="small" style={{ display: 'block' }}>{f}</span>)}
+        </p>
+      )}
+      {mails === null ? <p>Laden…</p> : zichtbaar.length === 0 ? <p className="muted">Niets in deze lijst.</p> : (
         <div className="tablewrap">
           <table>
-            <thead><tr><th>Aan</th><th>Onderwerp</th><th>Soort</th><th>Lead</th><th>{tab === 'verzonden' ? 'Verzonden' : 'Gemaakt'}</th></tr></thead>
+            <thead><tr>{kanVersturen && <th></th>}<th>Aan</th><th>Onderwerp</th><th>Soort</th><th>Lead</th><th>{tab === 'verzonden' ? 'Verzonden' : 'Gemaakt'}</th></tr></thead>
             <tbody>
-              {mails.map((m) => (
+              {zichtbaar.map((m) => (
                 <tr key={m.id} onClick={() => setOpen(m)} style={{ cursor: 'pointer' }}>
+                  {kanVersturen && <td onClick={(e) => e.stopPropagation()} style={{ width: 32 }}><input type="checkbox" checked={gekozen.has(m.id)} onChange={() => wissel(m.id)} /></td>}
                   <td>{m.aan_naam ? <>{m.aan_naam}<br /><span className="muted small">{m.aan}</span></> : m.aan}</td>
                   <td>{m.onderwerp}{m.fout && <div className="error small">{m.fout}</div>}</td>
                   <td className="small">{m.stap || '–'}</td>
