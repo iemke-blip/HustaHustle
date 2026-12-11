@@ -38,6 +38,7 @@ export const platformLabel = (p) => (PLATFORMS.find(([k]) => k === p) || [p, p])
 export const INTEREST = { geen: 'Geen', lauw: 'Lauw', warm: 'Warm', heet: 'Heet' }
 
 export const EVENT_LABELS = {
+  mail_verzonden: 'Mail verstuurd',
   status: 'Status gewijzigd',
   aangemaakt: 'Lead aangemaakt',
   notitie: 'Notitie',

@@ -120,3 +120,11 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .mailgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
 .mailgrid textarea { width: 100%; font: inherit; }
 @media (max-width: 800px) { .mailgrid { grid-template-columns: 1fr; } }
+.maildots { display: inline-flex; gap: 4px; align-items: center; }
+.maildots .dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--hh-sea-deep); display: inline-block; }
+.maildots .dot.on { background: var(--hh-sea-deep); }
+.maileditor input, .maileditor textarea { width: 100%; }
+.mailhist { list-style: none; padding: 0; margin: 8px 0; }
+.mailhist li { border-top: 1px solid var(--hh-line); padding: 8px 0; }
+.mailhist pre { white-space: pre-wrap; font: inherit; font-size: .9rem; margin: 6px 0 0; }
+.maileditor.compact .mailgrid { grid-template-columns: 1fr; }

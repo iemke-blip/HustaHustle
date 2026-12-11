@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../supabase.js'
+import { MailDots } from '../components/MailEditor.jsx'
 import { INTEREST, PLATFORMS, SOURCES, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
 
 export default function Leads() {
@@ -17,7 +18,7 @@ export default function Leads() {
   useEffect(() => {
     supabase
       .from('owners')
-      .select('id, name, email, phone, status, interest, source, country, region, utm_campaign, listing_platform, listing_new, listing_first_seen, updated_at, houses(name, existing_site_url), assigned:profiles!owners_assigned_to_fkey(full_name)')
+      .select('id, name, email, phone, status, interest, source, country, region, utm_campaign, listing_platform, listing_new, listing_first_seen, updated_at, houses(name, existing_site_url), contacts(channel), mail_concepten(status), assigned:profiles!owners_assigned_to_fkey(full_name)')
       .eq('is_test', false)
       .order('updated_at', { ascending: false })
       .limit(1000)
@@ -107,6 +108,7 @@ export default function Leads() {
               <tr>
                 <th>Huis / eigenaar</th>
                 <th>Status</th>
+                <th>Mails</th>
                 <th>Interesse</th>
                 <th>Bron</th>
                 <th>Gebied</th>
@@ -123,6 +125,7 @@ export default function Leads() {
                     {r.listing_new && <span className="badge s-nieuw">Nieuw op {r.listing_platform === 'gids' ? 'gids' : r.listing_platform}</span>}
                   </td>
                   <td><span className={`badge s-${r.status}`}>{statusLabel(r.status)}</span></td>
+                  <td><MailDots verzonden={(r.contacts || []).filter((c) => c.channel === 'mail').length} klaar={(r.mail_concepten || []).filter((m) => m.status === 'concept').length} /></td>
                   <td>{INTEREST[r.interest]}</td>
                   <td>{sourceLabel(r.source)}</td>
                   <td>{[r.region, r.country].filter(Boolean).join(', ')}</td>
