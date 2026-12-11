@@ -121,5 +121,8 @@ Deno.serve(async (req) => {
     await admin.from("events").insert({ owner_id: m.owner_id, actor: who.user.id, kind: "mail_verzonden", data: { stap: m.stap, onderwerp, via: "crm" } });
     await admin.from("owners").update({ status: "benaderd" }).eq("id", m.owner_id).eq("status", "gevonden");
   }
+  // Open taak "versturen" voor deze mail (link .../#/mails?id=<mail>) is hiermee gedaan.
+  await admin.from("tasks").update({ done_at: nu }).eq("soort", "versturen").is("done_at", null)
+    .like("link", `%#/mails?id=${m.id}%`);
   return json({ ok: true, id: res.id });
 });

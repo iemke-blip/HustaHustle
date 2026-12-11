@@ -4,6 +4,7 @@ import { supabase } from '../supabase.js'
 import HouseSite from './HouseSite.jsx'
 import BeheerToegang from './BeheerToegang.jsx'
 import Onboarding from './Onboarding.jsx'
+import LeadMails from '../components/LeadMails.jsx'
 import { EVENT_LABELS, INTEREST, platformLabel, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
 
 function eventText(ev) {
@@ -16,6 +17,7 @@ function eventText(ev) {
   if (ev.kind === 'gewijzigd') return Object.keys(d).join(', ')
   if (ev.kind === 'onboarding_stap') return `${d.titel}: ${d.naar}`
   if (ev.kind === 'site_live') return d.url
+  if (ev.kind === 'mail_verzonden') return [d.stap, d.onderwerp].filter(Boolean).join(': ')
   if (ev.kind === 'site_status') return d.naar
   if (ev.kind === 'onboarding_gestart') return d.pakket ? `Pakket: ${d.pakket}` : ''
   return ''
@@ -204,6 +206,8 @@ export default function LeadDetail({ profile }) {
         </div>
 
         <div className="stack">
+          <LeadMails owner={owner} profile={profile} onChange={load} />
+
           <section className="card">
             <h2>Notitie toevoegen</h2>
             <form onSubmit={addNote}>

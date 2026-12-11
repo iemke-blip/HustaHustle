@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../supabase.js'
+import MailEditor from '../components/MailEditor.jsx'
 
 // Agents-dashboard: welke agents er zijn, wanneer ze draaien, wat ze laatst deden,
 // wat op Iemke wacht en welke overdrachten tussen workflows blijven hangen.
@@ -60,6 +61,8 @@ export default function Agents({ profile }) {
   const [signals, setSignals] = useState([])
   const [error, setError] = useState('')
   const [reject, setReject] = useState(null) // { id, reden }
+  const [concepten, setConcepten] = useState({}) // taak-id -> mail die klaarstaat
+  const [mailOpen, setMailOpen] = useState(null) // taak-id met open mail
   const [testdata, setTestdata] = useState([])
   const [cleanMsg, setCleanMsg] = useState('')
   const isAdmin = profile.role === 'beheerder'
@@ -86,6 +89,22 @@ export default function Agents({ profile }) {
     setRuns(r.data || [])
     setTasks(t.data || [])
     setSignals((s.data || []).filter((x) => x.soort !== 'wacht_lang'))
+    // Mail die bij een taak "versturen" hoort: via ?id= in de link, anders de oudste klaarstaande mail van de lead.
+    const mailId = (x) => (x.link || '').match(/#\/mails\?id=([0-9a-f-]{36})/)?.[1]
+    const vt = (t.data || []).filter((x) => x.soort === 'versturen')
+    const ids = vt.map(mailId).filter(Boolean)
+    const owners = [...new Set(vt.filter((x) => !mailId(x) && x.owner_id).map((x) => x.owner_id))]
+    const [byId, byOwner] = await Promise.all([
+      ids.length ? supabase.from('mail_concepten').select('*').in('id', ids).eq('status', 'concept') : { data: [] },
+      owners.length ? supabase.from('mail_concepten').select('*').in('owner_id', owners).eq('status', 'concept').order('created_at') : { data: [] },
+    ])
+    const m = {}
+    for (const x of vt) {
+      const id = mailId(x)
+      const c = id ? (byId.data || []).find((y) => y.id === id) : (byOwner.data || []).find((y) => y.owner_id === x.owner_id)
+      if (c) m[x.id] = c
+    }
+    setConcepten(m)
   }, [isAdmin])
 
   useEffect(() => { load() }, [load])
@@ -131,11 +150,11 @@ export default function Agents({ profile }) {
             <table>
               <thead><tr><th>Wat</th><th>Van</th><th>Lead</th><th>Sinds</th><th></th></tr></thead>
               <tbody>
-                {tasks.map((t) => (
+                {tasks.flatMap((t) => [
                   <tr key={t.id}>
                     <td>
                       {t.soort && <span className="badge">{SOORT[t.soort] || t.soort}</span>}{' '}
-                      {t.link ? <a href={t.link.replace('/p/#', '/p/?intern#')} target="_blank" rel="noreferrer">{t.title}</a> : t.title}
+                      {concepten[t.id] ? <button className="link" onClick={() => setMailOpen(mailOpen === t.id ? null : t.id)}>{t.title}</button> : t.link ? <a href={t.link.replace('/p/#', '/p/?intern#')} target="_blank" rel="noreferrer">{t.title}</a> : t.title}
                       {t.toelichting && <div className="small muted">{t.toelichting}</div>}
                     </td>
                     <td className="small">{agentName(t.agent_id)}</td>
@@ -160,12 +179,23 @@ export default function Agents({ profile }) {
                             <button className="secondary" onClick={() => setReject({ id: t.id, reden: '' })}>Niet akkoord</button>
                           </div>
                         )
+                      ) : t.soort === 'versturen' && concepten[t.id] ? (
+                        <div className="row">
+                          <button onClick={() => setMailOpen(mailOpen === t.id ? null : t.id)}>{mailOpen === t.id ? 'Sluit mail' : 'Bekijk en verstuur'}</button>
+                          <button className="link" onClick={() => decide(t, 'klaar')}>Klaar</button>
+                        </div>
                       ) : (
                         <button className="secondary" onClick={() => decide(t, 'klaar')}>Klaar</button>
                       )}
                     </td>
-                  </tr>
-                ))}
+                  </tr>,
+                  ...(mailOpen === t.id && concepten[t.id] ? [
+                  <tr key={t.id + '-mail'}><td colSpan={5}>
+                    <MailEditor key={concepten[t.id].id} mail={concepten[t.id]} compact={false} onClose={() => setMailOpen(null)}
+                      onDone={({ verzonden }) => { setMailOpen(null); if (verzonden) decide(t, 'klaar'); else load() }} />
+                  </td></tr>,
+                ] : []),
+                ])}
               </tbody>
             </table>
           </div>
