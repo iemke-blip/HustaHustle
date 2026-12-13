@@ -124,7 +124,8 @@ function PrijsKaart({ U, lang, cta, onCta }) {
   const T = PK[lang] || PK.nl, X = I.T(lang);
   const est = !!vhS('prijsSchatting', false);
   const [open, setOpen] = React.useState(false);
-  const r = K.gekozen ? vhVerblijf(U, K) : null;
+  // Alleen met aankomst én vertrek; na een nieuwe aankomstklik (wacht) nog niet (Iemke 13 dec: anders "geen prijs").
+  const r = K.gekozen && !K.wacht && K.nachten > 0 ? vhVerblijf(U, K) : null;
   const trust = X.trust;
   let card;
   if (r && !r.geen && K.nachten >= r.min) {
