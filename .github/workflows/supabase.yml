@@ -22,3 +22,4 @@ jobs:
           CHANNEX_BASE_URL: ${{ secrets.CHANNEX_BASE_URL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_ADMIN_KEY: ${{ secrets.RESEND_ADMIN_KEY }}
+          RESEND_WEBHOOK_SECRET: ${{ secrets.RESEND_WEBHOOK_SECRET }}
