@@ -51,7 +51,7 @@ function BookingScreen({ m, n, house, onNav, unit }) {
   const L = window.VH_I18N.T(document.documentElement.lang), lg = document.documentElement.lang;
   const stayLine = K.tekst(lg) + ' · ' + guests + ' ' + u('gasten') + (unit && house.units && house.units.length > 1 ? ' · ' + window.vhName(unit) : '');
   let body;
-  if (step === 0) body = <><Card><h2 style={{ fontSize: 26 }}>{u('Wanneer kom je?')}</h2><CalendarMonth weekdays={L.wd} {...K.maand(0, lg)} /><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{window.vhS('changeNote', u('Wisseldag is zaterdag. Minimaal 7 nachten in het hoogseizoen.'))}</span></Card>
+  if (step === 0) body = <><Card><h2 style={{ fontSize: 26 }}>{u('Wanneer kom je?')}</h2><CalendarMonth weekdays={L.wd} {...K.maand(0, lg)} /><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{(window.vhS('pricing', null) && window.vhRegel ? window.vhRegel(lg, K.iso(K.start)) : '') || window.vhS('changeNote', u('Wisseldag is zaterdag. Minimaal 7 nachten in het hoogseizoen.'))}</span></Card>
     <Card><h2 style={{ fontSize: 26 }}>{u('Met hoeveel ben je?')}</h2><div><Counter label={u('Volwassenen')} sub={u('18 jaar en ouder')} value={adults} set={v => setAdults(Math.min(v, U.max - kids))} min={1} /><Counter label={u('Kinderen')} sub={u('0 – 17 jaar')} value={kids} set={v => setKids(Math.min(v, U.max - adults))} /></div><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{vhS('maxNote', window.vhName(unit) + ': maximaal ' + U.max + ' gasten, kinderen meegeteld. In het hele huis zijn nooit meer dan 10 gasten tegelijk.')}</span></Card></>;
   if (step === 1) body = <Card><h2 style={{ fontSize: 26 }}>{u('Klopt dit?')}</h2>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 17 }}>
