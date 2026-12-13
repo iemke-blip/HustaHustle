@@ -47,4 +47,31 @@ eigenaar-ai
 channex --no-verify-jwt
 sales-agent --no-verify-jwt
 mail-verzenden
+resend-webhook --no-verify-jwt
 LIJST
+
+# Resend: openen meten (geen klikken, Iemke 13 dec) en webhook naar resend-webhook.
+# Het ondertekengeheim gaat direct van Resend naar de Supabase-secrets en komt nergens in beeld.
+if [ -n "${RESEND_API_KEY:-}" ]; then
+  RS="https://api.resend.com"; AUTH="Authorization: Bearer $RESEND_API_KEY"
+  HOOK="https://$REF.supabase.co/functions/v1/resend-webhook"
+  dom=$(curl -sS "$RS/domains" -H "$AUTH" | jq -r '.data[]? | select(.name=="huusta.com") | .id' | head -1 || true)
+  if [ -n "$dom" ]; then
+    curl -sS -o /dev/null -w "Resend open-tracking: %{http_code}\n" -X PATCH "$RS/domains/$dom" -H "$AUTH" \
+      -H "Content-Type: application/json" -d '{"open_tracking":true,"click_tracking":false}' || true
+  else
+    echo "Resend: domein huusta.com niet gevonden (of sleutel mag alleen verzenden)"
+  fi
+  hook=$(curl -sS "$RS/webhooks" -H "$AUTH" | jq -r --arg u "$HOOK" '.data[]? | select(.endpoint==$u) | .id' | head -1 || true)
+  EVENTS='["email.delivered","email.bounced","email.opened","email.complained"]'
+  if [ -z "$hook" ]; then
+    geheim=$(jq -n --arg u "$HOOK" --argjson e "$EVENTS" '{endpoint:$u, events:$e}' | curl -sS -X POST "$RS/webhooks" \
+      -H "$AUTH" -H "Content-Type: application/json" --data-binary @- | jq -r '.signing_secret // empty' || true)
+    [ -n "$geheim" ] && echo "Resend-webhook aangemaakt" || echo "Resend-webhook aanmaken mislukt (sleutel mag alleen verzenden?)"
+  else
+    geheim=$(curl -sS "$RS/webhooks/$hook" -H "$AUTH" | jq -r '.signing_secret // empty' || true)
+  fi
+  if [ -n "${geheim:-}" ]; then
+    supabase secrets set --project-ref "$REF" "RESEND_WEBHOOK_SECRET=$geheim" >/dev/null && echo "Secret RESEND_WEBHOOK_SECRET bijgewerkt"
+  fi
+fi

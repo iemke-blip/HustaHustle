@@ -30,7 +30,7 @@ export default function Mails() {
   const load = useCallback(async () => {
     const { data } = await supabase
       .from('mail_concepten')
-      .select('id, owner_id, aan, aan_naam, onderwerp, tekst, stap, bron, status, fout, created_at, verzonden_at, owners(name, houses(name))')
+      .select('id, owner_id, aan, aan_naam, onderwerp, tekst, stap, bron, status, fout, created_at, verzonden_at, afgeleverd_at, bounce_at, bounce_reden, klacht_at, geopend_at, opens, owners(name, houses(name))')
       .eq('status', tab)
       .order(tab === 'verzonden' ? 'verzonden_at' : 'created_at', { ascending: tab !== 'verzonden' })
       .limit(300)
@@ -102,10 +102,16 @@ export default function Mails() {
           {bulk.fouten.map((f) => <span key={f} className="small" style={{ display: 'block' }}>{f}</span>)}
         </p>
       )}
+      {tab === 'verzonden' && mails?.length > 0 && (
+        <p className="small muted">
+          {zichtbaar.filter((m) => m.afgeleverd_at).length} afgeleverd · {zichtbaar.filter((m) => m.geopend_at).length} geopend · {zichtbaar.filter((m) => m.bounce_at || m.klacht_at).length} gebounced of als spam gemeld.
+          {' '}Gemeten vanaf 13 dec; geopend is een ondergrens, want sommige mailprogramma's laden geen afbeeldingen (en Apple Mail telt soms als geopend).
+        </p>
+      )}
       {mails === null ? <p>Laden…</p> : zichtbaar.length === 0 ? <p className="muted">Niets in deze lijst.</p> : (
         <div className="tablewrap">
           <table>
-            <thead><tr>{kanVersturen && <th></th>}<th>Aan</th><th>Onderwerp</th><th>Soort</th><th>Lead</th><th>{tab === 'verzonden' ? 'Verzonden' : 'Gemaakt'}</th></tr></thead>
+            <thead><tr>{kanVersturen && <th></th>}<th>Aan</th><th>Onderwerp</th><th>Soort</th><th>Lead</th><th>{tab === 'verzonden' ? 'Verzonden' : 'Gemaakt'}</th>{tab === 'verzonden' && <th>Stand</th>}</tr></thead>
             <tbody>
               {zichtbaar.map((m) => (
                 <tr key={m.id} onClick={() => setOpen(m)} style={{ cursor: 'pointer' }}>
@@ -115,6 +121,7 @@ export default function Mails() {
                   <td className="small">{m.stap || '–'}</td>
                   <td className="small">{m.owner_id ? <Link to={`/lead/${m.owner_id}`} onClick={(e) => e.stopPropagation()}>{m.owners?.houses?.[0]?.name || m.owners?.name || 'Lead'}</Link> : '–'}</td>
                   <td className="small">{fmtDate(tab === 'verzonden' ? m.verzonden_at : m.created_at)}</td>
+                  {tab === 'verzonden' && <td className="small"><Stand m={m} /></td>}
                 </tr>
               ))}
             </tbody>
@@ -126,3 +133,11 @@ export default function Mails() {
   )
 }
 
+
+function Stand({ m }) {
+  if (m.bounce_at) return <span className="error" title={m.bounce_reden || ''}>Gebounced</span>
+  if (m.klacht_at) return <span className="error">Als spam gemeld</span>
+  if (m.geopend_at) return <span title={`Eerst geopend ${fmtDate(m.geopend_at)}`}>Geopend{m.opens > 1 ? ` (${m.opens}×)` : ''}</span>
+  if (m.afgeleverd_at) return <span className="muted">Afgeleverd</span>
+  return <span className="muted">–</span>
+}
