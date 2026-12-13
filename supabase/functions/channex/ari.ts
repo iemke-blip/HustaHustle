@@ -1,6 +1,6 @@
 // ARI = availability, rates & inventory: wat we naar Channex sturen.
 // Pure functies (geen database of netwerk), zodat ze los te testen zijn: deno test supabase/functions/channex/
-import { minNachten, prijsVoor } from "./prijs.js";
+import { magAankomst, minNachten, prijsVoor, wisseldag } from "./prijs.js";
 
 export type Unit = {
   id: string; parts: string[]; price_pct: number | string; min_nights: number | null; active: boolean;
@@ -59,7 +59,10 @@ export function tarieven(units: Unit[], pricing: Record<string, unknown>, van: s
     for (const r of bereiken(van, dagen, (d) => {
       const p = prijsVoor(d, pricing, vandaag);
       if (!p || !u.active) return { stop_sell: true };
-      return { rate: Math.round((p * pct) / 100).toFixed(2), min_stay_arrival: u.min_nights || minNachten(d, pricing), stop_sell: false };
+      // Vaste wisseldag: alleen aankomst en vertrek op die dag (per seizoen; vertrek volgens het seizoen van die datum).
+      const w = wisseldag(d, pricing), dow = new Date(d + "T12:00:00Z").getUTCDay();
+      return { rate: Math.round((p * pct) / 100).toFixed(2), min_stay_arrival: u.min_nights || minNachten(d, pricing), stop_sell: false,
+        closed_to_arrival: !magAankomst(d, pricing), closed_to_departure: w != null && dow !== w };
     })) values.push({ rate_plan_id: u.channex_rate_plan_id, date_from: r.date_from, date_to: r.date_to, ...r.v });
   }
   return values;

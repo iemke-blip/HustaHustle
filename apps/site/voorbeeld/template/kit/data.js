@@ -81,7 +81,10 @@ window.VH_UNITINFO = {
   var naam = function (y, m, lang) { var s = new Date(y, m, 1).toLocaleDateString(loc(lang), { month: 'long', year: 'numeric' }); return s.charAt(0).toUpperCase() + s.slice(1); };
   function kies(y, m, d) {
     var dt = new Date(y, m, d);
-    if (store.wacht && dt > store.start && (dt - store.start) / DAG <= 28) { store.end = dt; store.wacht = false; store.gekozen = true; }
+    var P = window.vhS ? window.vhS('pricing', null) : null, V = window.VHPrijs;
+    var ymd = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    var vertrekOk = !(P && V && V.magVertrek) || V.magVertrek(ymd(store.start), ymd(dt), P);
+    if (store.wacht && dt > store.start && (dt - store.start) / DAG <= 28 && vertrekOk) { store.end = dt; store.wacht = false; store.gekozen = true; }
     // Eerste klik = alleen aankomst (geen vaste week meer, Iemke 13 dec); de tweede klik kiest het vertrek.
     else { store.start = dt; store.end = dt; store.wacht = true; }
     meld();
@@ -102,7 +105,21 @@ window.VH_UNITINFO = {
           var s = store.start, e = store.end, range;
           if (s && e && !(e < first || s > last)) range = [s < first ? 0 : s.getDate(), e > last ? 32 : e.getDate()];
           var booked = vol ? Array.from({ length: days }, function (_, i) { return i + 1; }) : [];
-          return { month: naam(y, m, lang), days: days, startOffset: (first.getDay() + 6) % 7, past: past, booked: booked, range: range,
+          // Wisseldag en minimum verblijf uit de prijsregels (window.VHPrijs, vhS('pricing')): dagen die nu niet te
+          // kiezen zijn worden grijs. Eerst aankomstdagen; na de aankomst de mogelijke vertrekdagen.
+          var P = window.vhS ? window.vhS('pricing', null) : null, V = window.VHPrijs, closed = [];
+          if (P && V && V.magAankomst) {
+            var ymd = function (dt) { return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); };
+            var a = ymd(store.start);
+            for (var d = past + 1; d <= days; d++) {
+              var dt = new Date(y, m, d), iso = ymd(dt);
+              var nn = Math.round((dt - store.start) / DAG);
+              var ok = store.wacht && dt > store.start ? (nn <= 28 && V.magVertrek(a, iso, P)) || (nn >= V.minNachten(a, P) && V.magAankomst(iso, P))
+                : store.wacht && iso === a ? true : V.magAankomst(iso, P);
+              if (!ok) closed.push(d);
+            }
+          }
+          return { month: naam(y, m, lang), days: days, startOffset: (first.getDay() + 6) % 7, past: past, booked: booked, closed: closed, range: range,
             onSelect: function (d) { kies(y, m, d); },
             onPrev: function () { zetOff(function (o) { return Math.max(0, o - 1); }); },
             onNext: function () { zetOff(function (o) { return Math.min(23, o + 1); }); } };

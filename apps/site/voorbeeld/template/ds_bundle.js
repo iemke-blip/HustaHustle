@@ -499,6 +499,8 @@ function CalendarMonth({
   days = 28,
   startOffset = 6,
   booked = [],
+  // Huusta 13 dec: dagen die (in deze stap) niet te kiezen zijn, bijv. geen wisseldag. Zelfde stijl als verleden.
+  closed = [],
   past = 0,
   range,
   today,
@@ -514,6 +516,7 @@ function CalendarMonth({
   const st = d => {
     if (d <= past) return 'past';
     if (booked.includes(d)) return 'booked';
+    if (closed.includes(d)) return 'past';
     if (range) {
       if (d === range[0] || d === range[1]) return 'selected';
       if (d > range[0] && d < range[1]) return 'range';
