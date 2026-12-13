@@ -6,7 +6,7 @@ Deno.env.set("HUUSTA_TEST", "1");
 Deno.env.set("SUPABASE_URL", "https://vnkqiorzrawvhysrbkmj.supabase.co");
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { beschikbaarheid, tarieven, type Unit } from "./ari.ts";
-import { korting, minNachten, prijsVoor, schatting, vanaf, verblijf } from "./prijs.js";
+import { korting, magAankomst, magVertrek, minNachten, prijsVoor, schatting, vanaf, verblijf, wisseldag } from "./prijs.js";
 
 // ---------------------------------------------------------------------------
 // Rekenregels
@@ -249,4 +249,18 @@ Deno.test("verblijf: week- en maandkorting, schatting en vanaf-prijs", () => {
   const s = schatting({ from: 180, regio: "bergen" }, "2026-12-13")!;
   assertEquals(vanaf(s, "2026-12-13"), 180);
   assertEquals(prijsVoor("2027-01-12", s, "2026-12-13"), 270); // skiseizoen x1,5
+});
+
+Deno.test("wisseldag per seizoen: hoogseizoen zaterdag en min. 7, laagseizoen vrij en min. 3", () => {
+  const p = { base: 150, changeover: "vrij", min_nights: 3, seasons: [{ from: "2027-07-01", to: "2027-08-31", price: 300, min_nights: 7, changeover: "zaterdag" }] };
+  assertEquals(wisseldag("2027-07-10", p), 6);
+  assertEquals(wisseldag("2027-05-12", p), null);
+  assert(magAankomst("2027-07-10", p) && !magAankomst("2027-07-12", p));
+  assert(magVertrek("2027-07-10", "2027-07-17", p) && !magVertrek("2027-07-10", "2027-07-16", p));
+  assert(magVertrek("2027-05-12", "2027-05-15", p) && !magVertrek("2027-05-12", "2027-05-14", p));
+  const rs = tarieven(units, p, "2027-07-05", 7, "2027-01-01") as any[];
+  const ma = rs.find((r) => r.rate_plan_id === "rp-huis" && r.date_from <= "2027-07-05" && "2027-07-05" <= r.date_to);
+  const za = rs.find((r) => r.rate_plan_id === "rp-huis" && r.date_from <= "2027-07-10" && "2027-07-10" <= r.date_to);
+  assertEquals([ma.closed_to_arrival, ma.closed_to_departure], [true, true]);
+  assertEquals([za.closed_to_arrival, za.closed_to_departure], [false, false]);
 });

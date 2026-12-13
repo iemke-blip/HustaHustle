@@ -95,3 +95,27 @@ export function schatting(pi, vandaag = iso(new Date())) {
   const periods = SCHOOLVAKANTIES.map(([title, from, to, uplift]) => ({ title, from, to, kind: 'schoolvakantie', uplift }))
   return { base, seasons, periods, weekend_pct: 0, schatting: true }
 }
+
+// ---- Wisseldag (Iemke 13 dec): vaste aankomst- en vertrekdag, per seizoen of als basisregel ----
+// p.changeover en seasons[].changeover: '' = zelfde als de basisregel (bij de basis: vrij), 'vrij', of een dag.
+// Bijvoorbeeld hoogseizoen min. 7 nachten en wissel op zaterdag, laagseizoen min. 3 nachten en vrij.
+export const WISSELDAGEN = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag']
+const dagNr = (v) => { const i = WISSELDAGEN.indexOf(String(v || '').toLowerCase()); return i < 0 ? null : i }
+const weekdag = (datum) => new Date(datum + 'T12:00:00Z').getUTCDay()
+// Vaste wisseldag (0 = zondag ... 6 = zaterdag) voor een verblijf dat op deze datum begint, of null (vrij).
+export function wisseldag(datum, p) {
+  p = p || {}
+  const s = (p.seasons || []).find((x) => x.from && x.to && datum >= x.from && datum <= x.to && x.changeover)
+  return dagNr(s ? s.changeover : p.changeover)
+}
+export function magAankomst(datum, p) {
+  const w = wisseldag(datum, p)
+  return w == null || weekdag(datum) === w
+}
+// Vertrek mag als het verblijf lang genoeg is en (bij een vaste wisseldag) op die dag eindigt.
+export function magVertrek(aankomst, vertrek, p) {
+  const n = Math.round((Date.parse(vertrek) - Date.parse(aankomst)) / DAG)
+  if (n < minNachten(aankomst, p)) return false
+  const w = wisseldag(aankomst, p)
+  return w == null || weekdag(vertrek) === w
+}

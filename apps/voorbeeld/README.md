@@ -24,3 +24,6 @@ Uitrollen: kopieer deze map naar `p/` op de site waar `/voorbeeld/template/` sta
   datum, bron, basis [{name, url, prijs, plaats}] }; `schatting()` maakt daar seizoenen + NL-schoolvakanties van.
   Schattingen nooit op live sites; uitleg en Booking-referenties achter "Hoe komt deze prijs tot stand?".
   Alleen een prijstekst (`price.note`) = alleen "vanaf" met "Alle prijzen".
+  Wisseldag (13 dec): `pricing.changeover` en `seasons[].changeover` ('vrij' of een dag, leeg = basis); de kalender
+  maakt andere aankomst-/vertrekdagen en te korte verblijven grijs (CalendarMonth `closed`), Channex krijgt
+  closed_to_arrival/closed_to_departure.

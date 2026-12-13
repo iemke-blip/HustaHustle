@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase.js'
 import { AiKnop, Card, Rijen, SaveBar, eur, useConcept, useHuis } from '../lib.jsx'
-import { iso, prijsVoor, schatting } from '../prijs.js'
+import { WISSELDAGEN, iso, prijsVoor, schatting } from '../prijs.js'
 
 const SOORTEN = ['schoolvakantie', 'feestdag', 'evenement', 'beurs of congres', 'sport']
 const DAG = 86400000
@@ -107,15 +107,17 @@ export default function Prijzen() {
           {nr('base', 'Prijs per nacht (normaal)', 'bijv. 180')}
           {nr('weekend_pct', 'Vrijdag en zaterdag: + %', 'bijv. 10')}
           {nr('min_nights', 'Minimaal aantal nachten', 'bijv. 3')}
+          <label>Wisseldag (aankomst en vertrek)<select value={p.changeover ?? ''} onChange={(e) => zet('changeover', e.target.value)}><option value="">Vrij te kiezen</option>{WISSELDAGEN.slice(1).concat('zondag').map((d) => <option key={d} value={d}>Alleen op {d}</option>)}</select></label>
           {nr('clean', 'Eindschoonmaak (eenmalig)', 'bijv. 120')}
           {nr('tourist_tax', 'Toeristenbelasting p.p.p.n.', 'bijv. 2,50')}
           {nr('floor', 'Nooit lager dan (per nacht)', 'bijv. 140')}
         </div>
       </Card>
 
-      <Card title="Seizoenen" intro="Een andere prijs per nacht in bepaalde periodes, bijvoorbeeld het skiseizoen of juli en augustus.">
+      <Card title="Seizoenen" intro="Een andere prijs per nacht, minimum verblijf en wisseldag in bepaalde periodes, bijvoorbeeld het skiseizoen of juli en augustus.">
         <Rijen rows={p.seasons || []} onChange={(v) => zet('seasons', v)} nieuw={{}}
-          fields={[['name', 'Naam'], ['from', 'Van', 'date'], ['to', 'Tot en met', 'date'], ['price', 'Prijs per nacht', 'number'], ['min_nights', 'Min. nachten', 'number']]} />
+          fields={[['name', 'Naam'], ['from', 'Van', 'date'], ['to', 'Tot en met', 'date'], ['price', 'Prijs per nacht', 'number'], ['min_nights', 'Min. nachten', 'number'], ['changeover', 'Wisseldag', 'select', ['', 'vrij', ...WISSELDAGEN.slice(1), 'zondag']]]} />
+        <p className="muted small">Wisseldag leeg = zoals bij Basis. Bijvoorbeeld: hoogseizoen minimaal 7 nachten met wissel op zaterdag, laagseizoen minimaal 3 nachten en vrij. Gasten kunnen op je site alleen die dagen kiezen, en Airbnb en Booking.com krijgen dezelfde regel.</p>
       </Card>
 
       <Card title="Drukke periodes (dynamic pricing)" intro="Schoolvakanties in Nederland, Duitsland en België, feestdagen, evenementen en beurzen in de buurt. In die periodes gaat je prijs met het percentage omhoog."
