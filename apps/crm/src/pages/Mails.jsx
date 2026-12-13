@@ -15,6 +15,7 @@ export default function Mails() {
   const [open, setOpen] = useState(null)
   const [params, setParams] = useSearchParams()
   const [soort, setSoort] = useState('')
+  const [zoek, setZoek] = useState('')
   const [gekozen, setGekozen] = useState(() => new Set())
   const [bulk, setBulk] = useState(null) // { klaar, totaal, fouten: [] }
 
@@ -38,7 +39,9 @@ export default function Mails() {
   }, [tab])
 
   const soorten = [...new Set((mails || []).map((m) => m.stap).filter(Boolean))]
-  const zichtbaar = (mails || []).filter((m) => !soort || m.stap === soort)
+  const q = zoek.trim().toLowerCase()
+  const zichtbaar = (mails || []).filter((m) => (!soort || m.stap === soort) && (!q ||
+    [m.aan, m.aan_naam, m.onderwerp, m.owners?.name, m.owners?.houses?.[0]?.name].some((v) => v && v.toLowerCase().includes(q))))
   const kanVersturen = tab !== 'verzonden'
 
   function wissel(id) {
@@ -78,6 +81,10 @@ export default function Mails() {
         </div>
       </div>
       <p className="muted small">Mails gaan vanaf iemke@huusta.com in de Huusta-opmaak. Antwoorden komen binnen in Gmail, en je krijgt een kopie van elke verzonden mail.</p>
+      {mails?.length > 0 && (
+        <input type="search" placeholder="Zoek op naam, mailadres of onderwerp" value={zoek}
+          onChange={(e) => { setZoek(e.target.value); setGekozen(new Set()) }} style={{ maxWidth: 360, margin: '8px 0' }} />
+      )}
       {kanVersturen && mails?.length > 0 && (
         <div className="row" style={{ flexWrap: 'wrap', margin: '8px 0' }}>
           <select value={soort} onChange={(e) => { setSoort(e.target.value); setGekozen(new Set()) }}>
