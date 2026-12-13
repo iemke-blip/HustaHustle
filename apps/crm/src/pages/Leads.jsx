@@ -6,6 +6,10 @@ import { INTEREST, PLATFORMS, SOURCES, STATUSES, fmtDate, sourceLabel, statusLab
 
 export const CATEGORIEEN = [['eigenaar', 'Huiseigenaren'], ['makelaar', 'Makelaars'], ['facility', 'Facility-bedrijven'], ['', 'Alles']]
 
+const siteToken = (r) => (r.houses || []).flatMap((h) => h.previews || []).map((p) => p.token).find(Boolean)
+const heeftSite = (r) => !!siteToken(r)
+const isBenaderd = (r) => r.status !== 'gevonden' || (r.contacts || []).some((c) => c.channel === 'mail')
+
 export default function Leads() {
   const [rows, setRows] = useState(null)
   const [error, setError] = useState('')
@@ -16,13 +20,15 @@ export default function Leads() {
   const [q, setQ] = useState('')
   const [platform, setPlatform] = useState('')
   const [onlyNew, setOnlyNew] = useState(false)
+  const [site, setSite] = useState('')
+  const [benaderd, setBenaderd] = useState('')
   const [cat, setCatState] = useState(() => { try { return localStorage.getItem('leads.categorie') || 'eigenaar' } catch { return 'eigenaar' } })
   const setCat = (c) => { setCatState(c); setStatus(''); try { localStorage.setItem('leads.categorie', c) } catch { /* geen opslag */ } }
 
   useEffect(() => {
     supabase
       .from('owners')
-      .select('id, name, email, categorie, phone, status, interest, source, country, region, utm_campaign, listing_platform, listing_new, listing_first_seen, updated_at, houses(name, existing_site_url), contacts(channel), mail_concepten(status), assigned:profiles!owners_assigned_to_fkey(full_name)')
+      .select('id, name, email, categorie, phone, status, interest, source, country, region, utm_campaign, listing_platform, listing_new, listing_first_seen, updated_at, houses(name, existing_site_url, previews(token)), contacts(channel), mail_concepten(status), assigned:profiles!owners_assigned_to_fkey(full_name)')
       .eq('is_test', false)
       .order('updated_at', { ascending: false })
       .limit(1000)
@@ -58,11 +64,15 @@ export default function Leads() {
       if (campaign && r.utm_campaign !== campaign) return false
       if (platform && r.listing_platform !== platform) return false
       if (onlyNew && !r.listing_new) return false
+      if (site === 'met' && !heeftSite(r)) return false
+      if (site === 'zonder' && heeftSite(r)) return false
+      if (benaderd === 'wel' && !isBenaderd(r)) return false
+      if (benaderd === 'niet' && isBenaderd(r)) return false
       if (!needle) return true
       const hay = [r.name, r.email, r.phone, r.region, ...(r.houses || []).map((h) => h.name)].join(' ').toLowerCase()
       return hay.includes(needle)
     })
-  }, [inCat, status, source, country, campaign, platform, onlyNew, q])
+  }, [inCat, status, source, country, campaign, platform, onlyNew, site, benaderd, q])
 
   if (rows === null) return <p>Laden…</p>
 
@@ -107,6 +117,16 @@ export default function Leads() {
           <option value="">Alle platforms</option>
           {PLATFORMS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
+        <select value={site} onChange={(e) => setSite(e.target.value)}>
+          <option value="">Voorbeeldsite: alle</option>
+          <option value="met">Met voorbeeldsite</option>
+          <option value="zonder">Zonder voorbeeldsite</option>
+        </select>
+        <select value={benaderd} onChange={(e) => setBenaderd(e.target.value)}>
+          <option value="">Benaderd: alle</option>
+          <option value="wel">Wel benaderd</option>
+          <option value="niet">Nog niet benaderd</option>
+        </select>
         <label className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} /> Nieuwe advertenties
         </label>
@@ -127,6 +147,7 @@ export default function Leads() {
               <tr>
                 <th>Huis / eigenaar</th>
                 <th>Status</th>
+                <th>Voorbeeldsite</th>
                 <th>Mails</th>
                 <th>Interesse</th>
                 <th>Bron</th>
@@ -144,6 +165,7 @@ export default function Leads() {
                     {r.listing_new && <span className="badge s-nieuw">Nieuw op {r.listing_platform === 'gids' ? 'gids' : r.listing_platform}</span>}
                   </td>
                   <td><span className={`badge s-${r.status}`}>{statusLabel(r.status)}</span></td>
+                  <td>{siteToken(r) ? <a href={`https://huusta.com/p/?intern#${siteToken(r)}`} target="_blank" rel="noreferrer">Bekijk</a> : <span className="muted">nog niet</span>}</td>
                   <td><MailDots verzonden={(r.contacts || []).filter((c) => c.channel === 'mail').length} klaar={(r.mail_concepten || []).filter((m) => m.status === 'concept').length} /></td>
                   <td>{INTEREST[r.interest]}</td>
                   <td>{sourceLabel(r.source)}</td>

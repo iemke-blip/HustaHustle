@@ -127,6 +127,11 @@ export default function Agents({ profile }) {
     window.open(mpLink(t.link), '_blank', 'noopener')
     setGekopieerd(t.id); setTimeout(() => setGekopieerd(null), 4000)
   }
+  async function verstuurd(t) {
+    // Een verstuurd Marktplaats-/Facebook-bericht telt als benaderd.
+    if (t.owner_id) await supabase.from('owners').update({ status: 'benaderd' }).eq('id', t.owner_id).eq('status', 'gevonden')
+    await decide(t, 'klaar')
+  }
   async function nietBeschikbaar(t) {
     await decide(t, 'niet_beschikbaar', 'advertentie staat niet meer op Marktplaats')
     if (t.owner_id) await supabase.from('owners').update({ listing_new: false }).eq('id', t.owner_id)
@@ -199,7 +204,7 @@ export default function Agents({ profile }) {
                       ) : isMp(t) ? (
                         <div className="row">
                           <button onClick={() => kopieer(t)} title="Kopieert het bericht en opent de advertentie in een nieuw tabblad">{gekopieerd === t.id ? 'Gekopieerd, plak het bericht' : 'Kopieer bericht en open advertentie'}</button>
-                          <button className="secondary" onClick={() => decide(t, 'klaar')}>Verstuurd</button>
+                          <button className="secondary" onClick={() => verstuurd(t)}>Verstuurd</button>
                           <button className="link" onClick={() => nietBeschikbaar(t)}>Niet meer beschikbaar</button>
                         </div>
                       ) : t.soort === 'versturen' && concepten[t.id] ? (
