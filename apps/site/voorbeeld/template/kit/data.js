@@ -81,55 +81,83 @@ window.VH_UNITINFO = {
   var naam = function (y, m, lang) { var s = new Date(y, m, 1).toLocaleDateString(loc(lang), { month: 'long', year: 'numeric' }); return s.charAt(0).toUpperCase() + s.slice(1); };
   function kies(y, m, d) {
     var dt = new Date(y, m, d);
-    var P = window.vhS ? window.vhS('pricing', null) : null, V = window.VHPrijs;
-    var ymd = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
-    var vertrekOk = !(P && V && V.magVertrek) || V.magVertrek(ymd(store.start), ymd(dt), P);
-    if (store.wacht && dt > store.start && (dt - store.start) / DAG <= 28 && vertrekOk) { store.end = dt; store.wacht = false; store.gekozen = true; }
+    var R = regels(), nn = Math.round((dt - store.start) / DAG);
+    var vOk = !R || vertrekOk(R, ymd(store.start), ymd(dt), nn);
+    if (store.wacht && dt > store.start && nn <= 28 && vOk) { store.end = dt; store.wacht = false; store.gekozen = true; }
     // Eerste klik = alleen aankomst (geen vaste week meer, Iemke 13 dec); de tweede klik kiest het vertrek.
     else { store.start = dt; store.end = dt; store.wacht = true; }
     meld();
   }
+  var ymd = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  var regels = function () { var P = window.vhS ? window.vhS('pricing', null) : null, V = window.VHPrijs; return P && V && V.magAankomst ? { P: P, V: V } : null; };
+  // Kan een verblijf hier beginnen? Alleen op een toegestane aankomstdag waarop de eigenaar een prijs heeft.
+  var aankomstOk = function (R, iso) { return R.V.magAankomst(iso, R.P) && !!R.V.prijsVoor(iso, R.P); };
+  var vertrekOk = function (R, a, iso, nn) { return nn <= 28 && R.V.magVertrek(a, iso, R.P) && !!R.V.verblijf(a, nn, R.P); };
+  // Eén keer, zodra de prijsregels er zijn (Iemke 13 dec): begin de kalender bij de eerste periode met een prijs,
+  // met een geldige voorbeeldweek, in plaats van in een maand waarin de eigenaar niet verhuurt.
+  function init() {
+    if (store.init) return; var R = regels(); if (!R) return; store.init = true;
+    if (store.gekozen || store.wacht) return;
+    for (var i = 0; i < 730; i++) {
+      var dt = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + i), a = ymd(dt);
+      if (!aankomstOk(R, a)) continue;
+      var mn = Math.max(1, R.V.minNachten(a, R.P)), opties = [Math.max(7, mn)];
+      for (var x = mn; x <= 28; x++) opties.push(x); // liefst een week, anders de kortste geldige
+      for (var j = 0; j < opties.length; j++) { var n = opties[j];
+        var e = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+        if (vertrekOk(R, a, ymd(e), n)) {
+          store.start = dt; store.end = e; store.off = (dt.getFullYear() - vandaag.getFullYear()) * 12 + dt.getMonth() - vandaag.getMonth(); return;
+        }
+      }
+    }
+  }
+  store.off = (store.start.getFullYear() - vandaag.getFullYear()) * 12 + store.start.getMonth() - vandaag.getMonth();
+  var maandVan = function (k) { var f = new Date(vandaag.getFullYear(), vandaag.getMonth() + store.off + k, 1); return { y: f.getFullYear(), m: f.getMonth(), first: f, days: new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate() }; };
   window.VHKal = {
-    // Hook: geeft per zichtbare maand (k = 0, 1) de props voor CalendarMonth.
+    // Hook: geeft per zichtbare maand (k = 0, 1) de props voor CalendarMonth. De zichtbare maand is gedeeld
+    // (store.off), zodat het prijsblok weet welke periode de gast bekijkt.
     use: function () {
-      var R = window.React, f = R.useState(0)[1];
-      var basis = R.useState(function () { return (store.start.getFullYear() - vandaag.getFullYear()) * 12 + store.start.getMonth() - vandaag.getMonth(); });
-      var off = basis[0], zetOff = basis[1];
-      R.useEffect(function () { store.subs.push(f); return function () { store.subs = store.subs.filter(function (x) { return x !== f; }); }; }, []);
+      var Rt = window.React, f = Rt.useState(0)[1];
+      Rt.useEffect(function () { store.subs.push(f); return function () { store.subs = store.subs.filter(function (x) { return x !== f; }); }; }, []);
+      init();
       return {
         maand: function (k, lang, vol) {
-          var y = vandaag.getFullYear(), m = vandaag.getMonth() + off + k;
-          var first = new Date(y, m, 1); y = first.getFullYear(); m = first.getMonth();
-          var days = new Date(y, m + 1, 0).getDate(), last = new Date(y, m, days);
+          var M = maandVan(k), y = M.y, m = M.m, first = M.first, days = M.days, last = new Date(y, m, days);
           var past = first > vandaag ? 0 : last < vandaag ? days : vandaag.getDate() - 1;
           var s = store.start, e = store.end, range;
           if (s && e && !(e < first || s > last)) range = [s < first ? 0 : s.getDate(), e > last ? 32 : e.getDate()];
           var booked = vol ? Array.from({ length: days }, function (_, i) { return i + 1; }) : [];
-          // Wisseldag en minimum verblijf uit de prijsregels (window.VHPrijs, vhS('pricing')): dagen die nu niet te
-          // kiezen zijn worden grijs. Eerst aankomstdagen; na de aankomst de mogelijke vertrekdagen.
-          var P = window.vhS ? window.vhS('pricing', null) : null, V = window.VHPrijs, closed = [];
-          if (P && V && V.magAankomst) {
-            var ymd = function (dt) { return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); };
+          // Prijsregels (wisseldag, minimum verblijf, periodes zonder prijs): dagen die nu niet te kiezen zijn worden
+          // grijs. Eerst aankomstdagen; na de aankomst de mogelijke vertrekdagen.
+          var R = regels(), closed = [];
+          if (R) {
             var a = ymd(store.start);
             for (var d = past + 1; d <= days; d++) {
-              var dt = new Date(y, m, d), iso = ymd(dt);
-              var nn = Math.round((dt - store.start) / DAG);
-              var ok = store.wacht && dt > store.start ? (nn <= 28 && V.magVertrek(a, iso, P)) || (nn >= V.minNachten(a, P) && V.magAankomst(iso, P))
-                : store.wacht && iso === a ? true : V.magAankomst(iso, P);
+              var dt = new Date(y, m, d), iso = ymd(dt), nn = Math.round((dt - store.start) / DAG);
+              var ok = store.wacht && dt > store.start ? vertrekOk(R, a, iso, nn) || (nn >= R.V.minNachten(a, R.P) && aankomstOk(R, iso))
+                : store.wacht && iso === a ? true : aankomstOk(R, iso);
               if (!ok) closed.push(d);
             }
           }
           return { month: naam(y, m, lang), days: days, startOffset: (first.getDay() + 6) % 7, past: past, booked: booked, closed: closed, range: range,
             onSelect: function (d) { kies(y, m, d); },
-            onPrev: function () { zetOff(function (o) { return Math.max(0, o - 1); }); },
-            onNext: function () { zetOff(function (o) { return Math.min(23, o + 1); }); } };
+            onPrev: function () { store.off = Math.max(0, store.off - 1); meld(); },
+            onNext: function () { store.off = Math.min(23, store.off + 1); meld(); } };
         },
         start: store.start, end: store.end,
         // gekozen: de gast koos zelf aankomst én vertrek (dan toont het prijsblok de prijs voor die periode);
         // wacht: aankomst gekozen, vertrek nog niet.
         gekozen: store.gekozen, wacht: store.wacht,
-        iso: function (d) { d = d || store.start; return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+        iso: function (d) { return ymd(d || store.start); },
         nachten: Math.round((store.end - store.start) / DAG),
+        // Laagste prijs per nacht in de zichtbare maanden (aantal = 1 of 2), voor "vanaf" dat meebeweegt.
+        vanafZicht: function (aantal) {
+          var R = regels(), lo = null; if (!R) return null;
+          for (var k = 0; k < (aantal || 2); k++) { var M = maandVan(k);
+            for (var d = 1; d <= M.days; d++) { var dt = new Date(M.y, M.m, d); if (dt < vandaag) continue;
+              var v = R.V.prijsVoor(ymd(dt), R.P); if (v && (lo == null || v < lo)) lo = v; } }
+          return lo;
+        },
         tekst: function (lang) {
           var f1 = function (d, o) { return d.toLocaleDateString(loc(lang), o); };
           return f1(store.start, { day: 'numeric', month: 'short' }) + ' – ' + f1(store.end, { day: 'numeric', month: 'short', year: 'numeric' });

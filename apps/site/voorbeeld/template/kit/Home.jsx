@@ -131,7 +131,10 @@ function PrijsKaart({ U, lang, cta, onCta }) {
     const regel = [mn > 1 ? T.minS(mn) : '', wd != null ? T.wis(dagNaam) : ''].filter(Boolean).join(' ');
     const note0 = r && r.geen ? T.geen : r ? T.min(r.min) : K.wacht ? T.kies : est ? <><b>{T.ind}.</b> {T.est}</> : (X.note(U.max, U.top) || (vhS('pricing', null) ? T.hint : ''));
     const note = regel && !r ? <><b>{regel}</b> {note0}</> : note0;
-    card = <PriceBlock from={U.from} unit={X.night} note={note} trust={trust} cta={cta} onCta={onCta} />;
+    // "Vanaf" beweegt mee: na een aankomstdag de prijs van die nacht, anders de laagste in de zichtbare maanden.
+    let van = U.from;
+    if (heeft) { const v = K.wacht ? VP.prijsVoor(K.iso(K.start), P) : K.vanafZicht(2); if (v) van = Math.round(v * (U.pf || 1)); }
+    card = <PriceBlock from={van} unit={X.night} note={note} trust={trust} cta={cta} onCta={onCta} />;
   } else card = <Button full iconRight="arrow-right" onClick={onCta}>{cta}</Button>;
   const B = est ? (vhS('prijsBasis', []) || []).filter(b => b && b.url) : [];
   const uitleg = est ? vhS('prijsUitleg', '') : '';
