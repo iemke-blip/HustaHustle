@@ -82,7 +82,8 @@ window.VH_UNITINFO = {
   function kies(y, m, d) {
     var dt = new Date(y, m, d);
     if (store.wacht && dt > store.start && (dt - store.start) / DAG <= 28) { store.end = dt; store.wacht = false; store.gekozen = true; }
-    else { store.start = dt; store.end = new Date(y, m, d + 7); store.wacht = true; }
+    // Eerste klik = alleen aankomst (geen vaste week meer, Iemke 13 dec); de tweede klik kiest het vertrek.
+    else { store.start = dt; store.end = dt; store.wacht = true; }
     meld();
   }
   window.VHKal = {
