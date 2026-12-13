@@ -281,12 +281,32 @@
   }
 
   // cfgs = { nl, en, de }: per taal de uitkomst van build(). De taalknop wisselt tussen deze drie.
+  // Prijsblok rustig houden (Iemke 13 dec): een lange prijstekst toont eerst één korte zin,
+  // de rest klapt open met "Alle prijzen".
+  var NOOT_MAX = 120;
+  function NootMeer(p) {
+    var R = window.React, st = R.useState(false), open = st[0], zet = st[1];
+    var lab = p.lang === 'en' ? ['All prices', 'Less'] : p.lang === 'de' ? ['Alle Preise', 'Weniger'] : ['Alle prijzen', 'Minder'];
+    var knop = R.createElement('button', { type: 'button', onClick: function () { zet(!open); },
+      style: { background: 'none', border: 0, padding: 0, font: 'inherit', color: 'var(--accent, inherit)', textDecoration: 'underline', cursor: 'pointer' } },
+      open ? lab[1] : lab[0]);
+    return R.createElement('span', null, open ? p.tekst : p.kort, ' ', knop);
+  }
+  function korteNoot(tekst, lang) {
+    if (!tekst || typeof tekst !== 'string' || tekst.length <= NOOT_MAX || !window.React) return tekst;
+    // Hele zinnen zolang het past (een korte eerste zin als "Per week." krijgt zo zijn vervolg mee).
+    var zinnen = tekst.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý€(])/), kort = '';
+    for (var i = 0; i < zinnen.length && (kort + ' ' + zinnen[i]).trim().length <= NOOT_MAX; i++) kort = (kort + ' ' + zinnen[i]).trim();
+    kort = kort || tekst.slice(0, NOOT_MAX).replace(/[\s,;:(]+\S*$/, '') + '…';
+    return window.React.createElement(NootMeer, { tekst: tekst, kort: kort, lang: lang });
+  }
+
   function apply(cfgs) {
     var cur = function (l) { return cfgs[l] || cfgs.nl; };
     window.VH_SITE = Object.assign({}, cfgs.nl.site); // kopie: wisselen mag de NL-instellingen niet overschrijven
     window.VH_DATA = Object.assign(window.VH_DATA || {}, cfgs.nl.data);
     var I = window.VH_I18N, T0 = I.T, D0 = I.data, setL = I.setLang;
-    I.T = function (l) { var cfg = cur(l); return Object.assign({}, T0(cfg.lang), cfg.ov, { note: function () { return cfg.note; } }); };
+    I.T = function (l) { var cfg = cur(l); return Object.assign({}, T0(cfg.lang), cfg.ov, { note: function () { return korteNoot(cfg.note, cfg.lang); } }); };
     // Alleen de nieuwsbrief-teksten van de template per taal; omgeving, agenda en eigenaar komen uit cfg.
     I.data = function (l) { var d = l === 'en' || l === 'de' ? D0(l) : null; return d ? { news: d.news } : null; };
     // Standaard Nederlands (eigenaren en leads zijn Nederlands); de gekozen taal onthoudt de template zelf.

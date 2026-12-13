@@ -65,3 +65,54 @@ window.VH_UNITINFO = {
   'Boven klein': { where: 'Bovenverdieping, klein', intro: 'Knus appartement voor vier met eigen houtkachel en eethoek. Via de tussendeur samen te huren met de Heuboden.',
     photos: [['klein-keuken', 'Keuken met eettafel'], ['klein-woon', 'Woonkamer met houtkachel'], ['klein-kachel', 'Zithoek'], ['klein-slaap', 'Slaapkamer met 2-persoonsbed en stapelbed'], ['klein-slaap2', 'Slaapkamer'], ['klein-douche', 'Inloopdouche'], ['klein-wastafel', 'Wastafel']] }
 };
+
+// Echte datumkiezer (Iemke 13 dec): maanden vanaf vandaag, bladeren met de pijltjes, aankomst en vertrek
+// aanklikken. Eén keuze gedeeld door home, appartementpagina en boeken. Beschikbaarheid is (nog) niet
+// gekoppeld, dus er staan geen verzonnen bezette dagen meer in; alleen dagen in het verleden zijn dicht.
+(function () {
+  var DAG = 864e5;
+  var nu = new Date(), vandaag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate());
+  // Standaard: de eerste zaterdag over minstens vier weken, een week lang.
+  var s0 = new Date(vandaag.getTime() + 28 * DAG);
+  s0 = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + ((6 - s0.getDay() + 7) % 7));
+  var store = { start: s0, end: new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 7), wacht: false, subs: [] };
+  var meld = function () { store.subs.forEach(function (f) { f(function (x) { return x + 1; }); }); };
+  var loc = function (lang) { return lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'nl-NL'; };
+  var naam = function (y, m, lang) { var s = new Date(y, m, 1).toLocaleDateString(loc(lang), { month: 'long', year: 'numeric' }); return s.charAt(0).toUpperCase() + s.slice(1); };
+  function kies(y, m, d) {
+    var dt = new Date(y, m, d);
+    if (store.wacht && dt > store.start && (dt - store.start) / DAG <= 28) { store.end = dt; store.wacht = false; }
+    else { store.start = dt; store.end = new Date(y, m, d + 7); store.wacht = true; }
+    meld();
+  }
+  window.VHKal = {
+    // Hook: geeft per zichtbare maand (k = 0, 1) de props voor CalendarMonth.
+    use: function () {
+      var R = window.React, f = R.useState(0)[1];
+      var basis = R.useState(function () { return (store.start.getFullYear() - vandaag.getFullYear()) * 12 + store.start.getMonth() - vandaag.getMonth(); });
+      var off = basis[0], zetOff = basis[1];
+      R.useEffect(function () { store.subs.push(f); return function () { store.subs = store.subs.filter(function (x) { return x !== f; }); }; }, []);
+      return {
+        maand: function (k, lang, vol) {
+          var y = vandaag.getFullYear(), m = vandaag.getMonth() + off + k;
+          var first = new Date(y, m, 1); y = first.getFullYear(); m = first.getMonth();
+          var days = new Date(y, m + 1, 0).getDate(), last = new Date(y, m, days);
+          var past = first > vandaag ? 0 : last < vandaag ? days : vandaag.getDate() - 1;
+          var s = store.start, e = store.end, range;
+          if (s && e && !(e < first || s > last)) range = [s < first ? 0 : s.getDate(), e > last ? 32 : e.getDate()];
+          var booked = vol ? Array.from({ length: days }, function (_, i) { return i + 1; }) : [];
+          return { month: naam(y, m, lang), days: days, startOffset: (first.getDay() + 6) % 7, past: past, booked: booked, range: range,
+            onSelect: function (d) { kies(y, m, d); },
+            onPrev: function () { zetOff(function (o) { return Math.max(0, o - 1); }); },
+            onNext: function () { zetOff(function (o) { return Math.min(23, o + 1); }); } };
+        },
+        start: store.start, end: store.end,
+        nachten: Math.round((store.end - store.start) / DAG),
+        tekst: function (lang) {
+          var f1 = function (d, o) { return d.toLocaleDateString(loc(lang), o); };
+          return f1(store.start, { day: 'numeric', month: 'short' }) + ' – ' + f1(store.end, { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+      };
+    }
+  };
+})();

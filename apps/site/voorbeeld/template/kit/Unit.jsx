@@ -33,6 +33,7 @@ function UnitScreen(p) {
   const MAIN = mainUnits();
   const k = MAIN.includes(unit) ? unit : MAIN[0];
   const U = window.VH_DATA.units[k], INFO = info(k, U), D = I.unitD(lang, k, U), X = I.T(lang);
+  const K = window.VHKal.use();
   const rooms = (window.VH_ROOMS || {})[k] || [];
   const name = window.vhName(k);
   const book = () => { if (window.vhTrack) window.vhTrack('cta_book', { unit: k }); setUnit(k); onNav('boeken'); };
@@ -73,7 +74,7 @@ function UnitScreen(p) {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, position: m ? 'static' : 'sticky', top: 24 }}>
           {U.from > 0 ? <PriceBlock from={U.from} unit={X.night} note={X.note(U.max, U.top)} trust={X.trust} cta={'Boek ' + name} onCta={book} /> : <Button full iconRight="arrow-right" onClick={book}>{'Boek ' + name}</Button>}
-          <CalendarMonth month={X.feb} weekdays={X.wd} startOffset={0} booked={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]} range={[13, 20]} />
+          <CalendarMonth weekdays={X.wd} {...K.maand(0, lang)} />
         </div>
       </div>
     </Section>
