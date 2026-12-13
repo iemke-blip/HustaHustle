@@ -6,7 +6,7 @@ Deno.env.set("HUUSTA_TEST", "1");
 Deno.env.set("SUPABASE_URL", "https://vnkqiorzrawvhysrbkmj.supabase.co");
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { beschikbaarheid, tarieven, type Unit } from "./ari.ts";
-import { minNachten, prijsVoor } from "./prijs.js";
+import { korting, minNachten, prijsVoor, schatting, vanaf, verblijf } from "./prijs.js";
 
 // ---------------------------------------------------------------------------
 // Rekenregels
@@ -237,3 +237,16 @@ Deno.test({ name: "Trattenbach koppelen, synchroniseren en een boeking verwerken
 
   console.log("logboek:", (db.tables.channex_log ?? []).map((l) => `${l.ok ? "ok " : "FOUT"} ${l.kind}: ${l.message}`).join("\n"));
 } });
+
+Deno.test("verblijf: week- en maandkorting, schatting en vanaf-prijs", () => {
+  const p = { base: 100, discounts: { week_pct: 10, month_pct: 25 } };
+  assertEquals(korting(6, p), null);
+  assertEquals(korting(7, p), { soort: "week", pct: 10 });
+  assertEquals(korting(28, p), { soort: "maand", pct: 25 });
+  const w = verblijf("2027-05-01", 7, p, "2027-01-01")!;
+  assertEquals([w.sub, w.korting!.bedrag, w.totaal], [700, 70, 630]);
+  assertEquals(verblijf("2027-05-01", 3, { seasons: [{ from: "2027-05-01", to: "2027-05-02", price: 90 }] }, "2027-01-01"), null);
+  const s = schatting({ from: 180, regio: "bergen" }, "2026-12-13")!;
+  assertEquals(vanaf(s, "2026-12-13"), 180);
+  assertEquals(prijsVoor("2027-01-12", s, "2026-12-13"), 270); // skiseizoen x1,5
+});

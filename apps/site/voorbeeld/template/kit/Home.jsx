@@ -79,22 +79,69 @@ function Availability({ m, n, house, lang, empty, onNav, unit, setUnit }) {
       </div>
       {!m && !n && <CalendarMonth weekdays={X.wd} {...K.maand(1, lang)} />}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {U.from > 0 ? <PriceBlock from={U.from} note={X.note(U.max, U.top)} unit={X.night} trust={X.trust} cta={t(lang, 'book')} onCta={() => onNav('boeken')} />
-          : <Button full iconRight="arrow-right" onClick={() => onNav('boeken')}>{t(lang, 'book')}</Button>}
-        <PrijsBasis />
+        <PrijsKaart U={U} lang={lang} cta={t(lang, 'book')} onCta={() => onNav('boeken')} />
       </div>
     </div>
   </Section>;
 }
-// Prijsindicatie op voorbeeldsites (preview.js zet prijsBasis): de vergelijkbare huizen waarop de indicatie is gebaseerd.
-function PrijsBasis() {
-  const B = (vhS('prijsBasis', []) || []).filter(b => b && b.url);
-  if (!B.length) return null;
-  return <div style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--text-2)' }}>
-    <span style={vhLabel}>{vhS('prijsBasisTitle', '')}</span>
-    <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{B.map(b => <li key={b.url}><a href={b.url} target="_blank" rel="noopener nofollow" style={{ color: 'var(--accent-text)' }}>{b.name}</a>{[b.place, b.price].filter(Boolean).length ? ' (' + [b.place, b.price].filter(Boolean).join(', ') + ')' : ''}</li>)}</ul>
+// Prijsblok (Iemke 13 dec): standaard één "vanaf"-prijs; heeft de gast zelf aankomst en vertrek gekozen, dan de
+// prijs voor precies die periode, met week- of maandkorting en eindschoonmaak. Rekent met de prijsregels van de
+// eigenaar (content.pricing) of, op voorbeeldsites zonder eigen prijs, met de schatting (content.prijsindicatie),
+// via window.VHPrijs (= apps/beheer/src/prijs.js). preview.js zet vhS('pricing'), vhS('prijsSchatting'), vhS('prijsUitleg').
+const PK = {
+  nl: { n: n => n === 1 ? '1 nacht' : n + ' nachten', avg: 'gem.', week: 'Weekkorting', month: 'Maandkorting', clean: 'Eindschoonmaak', total: 'Totaal', ind: 'Indicatie', estT: 'Totaal (indicatie)',
+    kies: 'Kies je vertrekdatum in de kalender.', min: n => 'In deze periode minimaal ' + n + ' nachten.', geen: 'Voor deze periode is nog geen prijs bekend. Vraag het de eigenaar.', hint: 'Kies je data voor de prijs van jouw verblijf.',
+    est: 'Schatting op basis van vergelijkbare huizen in de buurt.', how: 'Hoe komt deze prijs tot stand?', less: 'Minder', vgl: 'Vergeleken met onder andere' },
+  en: { n: n => n === 1 ? '1 night' : n + ' nights', avg: 'avg.', week: 'Weekly discount', month: 'Monthly discount', clean: 'Final cleaning', total: 'Total', ind: 'Price estimate', estT: 'Total (estimate)',
+    kies: 'Pick your departure date in the calendar.', min: n => 'Minimum ' + n + ' nights in this period.', geen: 'There is no price for this period yet. Please ask the owner.', hint: 'Pick your dates to see the price of your stay.',
+    est: 'Based on comparable homes nearby.', how: 'How is this price worked out?', less: 'Less', vgl: 'Compared with, among others' },
+  de: { n: n => n === 1 ? '1 Nacht' : n + ' Nächte', avg: 'Ø', week: 'Wochenrabatt', month: 'Monatsrabatt', clean: 'Endreinigung', total: 'Gesamt', ind: 'Preisindikation', estT: 'Gesamt (Schätzung)',
+    kies: 'Wählen Sie Ihr Abreisedatum im Kalender.', min: n => 'In diesem Zeitraum mindestens ' + n + ' Nächte.', geen: 'Für diesen Zeitraum gibt es noch keinen Preis. Fragen Sie den Eigentümer.', hint: 'Wählen Sie Ihre Daten für den Preis Ihres Aufenthalts.',
+    est: 'Auf Basis vergleichbarer Häuser in der Nähe.', how: 'Wie kommt dieser Preis zustande?', less: 'Weniger', vgl: 'Verglichen u. a. mit' }
+};
+const eurK = n => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+// Prijs van het gekozen verblijf voor eenheid U (of null). Ook gebruikt door het boekscherm.
+function vhVerblijf(U, K) {
+  const P = vhS('pricing', null), V = window.VHPrijs;
+  if (!P || !V || !K) return null;
+  const r = V.verblijf(K.iso(K.start), K.nachten, P);
+  if (!r) return { geen: true };
+  const f = Number(U && U.pf) || 1, sub = Math.round(r.sub * f), kort = r.korting ? Math.round(r.korting.bedrag * f) : 0;
+  return { nachten: r.nachten, sub, korting: r.korting ? { soort: r.korting.soort, pct: r.korting.pct, bedrag: kort } : null, totaal: sub - kort, gemiddeld: Math.round((sub - kort) / r.nachten), min: r.min };
+}
+window.vhVerblijf = vhVerblijf;
+function PrijsKaart({ U, lang, cta, onCta }) {
+  const K = window.VHKal.use();
+  const T = PK[lang] || PK.nl, X = I.T(lang);
+  const est = !!vhS('prijsSchatting', false);
+  const [open, setOpen] = React.useState(false);
+  const r = K.gekozen ? vhVerblijf(U, K) : null;
+  const trust = X.trust;
+  let card;
+  if (r && !r.geen && K.nachten >= r.min) {
+    const lines = [{ label: K.tekst(lang) + ' · ' + T.n(r.nachten) + ' (' + T.avg + ' ' + eurK(r.gemiddeld) + ')', amount: r.sub }];
+    if (r.korting) lines.push({ label: (r.korting.soort === 'maand' ? T.month : T.week) + ' ' + r.korting.pct + '%', amount: -r.korting.bedrag });
+    if (U.clean > 0) lines.push({ label: T.clean, amount: Number(U.clean) });
+    card = <PriceBlock lines={lines} totalLabel={est ? T.estT : T.total} cta={cta} onCta={onCta} trust={trust} />;
+  } else if (U.from > 0) {
+    const note = r && r.geen ? T.geen : r ? T.min(r.min) : K.wacht ? T.kies : est ? <><b>{T.ind}.</b> {T.est}</> : (X.note(U.max, U.top) || (vhS('pricing', null) ? T.hint : ''));
+    card = <PriceBlock from={U.from} unit={X.night} note={note} trust={trust} cta={cta} onCta={onCta} />;
+  } else card = <Button full iconRight="arrow-right" onClick={onCta}>{cta}</Button>;
+  const B = est ? (vhS('prijsBasis', []) || []).filter(b => b && b.url) : [];
+  const uitleg = est ? vhS('prijsUitleg', '') : '';
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    {card}
+    {(uitleg || B.length > 0) && <div style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--text-2)' }}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={{ background: 'none', border: 0, padding: 0, font: 'inherit', color: 'var(--accent-text)', textDecoration: 'underline', cursor: 'pointer' }}>{open ? T.less : T.how}</button>
+      {open && <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {uitleg && <p style={{ margin: 0 }}>{uitleg}</p>}
+        {B.length > 0 && <div><span style={vhLabel}>{T.vgl}</span>
+          <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{B.map(b => <li key={b.url}><a href={b.url} target="_blank" rel="noopener nofollow" style={{ color: 'var(--accent-text)' }}>{b.name}</a>{[b.place, b.price].filter(Boolean).length ? ' (' + [b.place, b.price].filter(Boolean).join(', ') + ')' : ''}</li>)}</ul></div>}
+      </div>}
+    </div>}
   </div>;
 }
+window.VHPrijsKaart = PrijsKaart;
 function Reviews({ m, empty, lang }) {
   const R = (window.VH_DATA.reviews || []).filter(r => r && r.text);
   const S = (vhS('reviewScores', []) || []).filter(s => s && s.score && s.count);

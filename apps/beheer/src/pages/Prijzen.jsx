@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase.js'
 import { AiKnop, Card, Rijen, SaveBar, eur, useConcept, useHuis } from '../lib.jsx'
-import { iso, prijsVoor } from '../prijs.js'
+import { iso, prijsVoor, schatting } from '../prijs.js'
 
 const SOORTEN = ['schoolvakantie', 'feestdag', 'evenement', 'beurs of congres', 'sport']
 const DAG = 86400000
@@ -95,6 +95,13 @@ export default function Prijzen() {
       <h1>Prijzen</h1>
       <p className="muted">Stel je prijzen één keer in; ze passen zich vanzelf aan op weekenden, vakanties en evenementen. Zijn Airbnb en Booking.com gekoppeld (scherm Kanalen), dan gaan dezelfde prijzen daar automatisch heen.</p>
 
+      {!(Number(p.base) > 0 || (p.seasons || []).length) && k.c.prijsindicatie?.from > 0 && (
+        <div className="voorstel">
+          <strong>Nog geen prijzen?</strong> <span className="muted small">Op je voorbeeldsite stond een schatting vanaf € {k.c.prijsindicatie.from} per nacht, op basis van vergelijkbare huizen in de buurt, met seizoenen en schoolvakanties. Neem die over als begin en pas hem daarna aan.</span>
+          <div><button type="button" onClick={() => { const s = schatting(k.c.prijsindicatie); if (s) { delete s.schatting; k.set('pricing', { ...p, ...s }) } }}>Schatting overnemen</button></div>
+        </div>
+      )}
+
       <Card title="Basis">
         <div className="grid3">
           {nr('base', 'Prijs per nacht (normaal)', 'bijv. 180')}
@@ -123,6 +130,14 @@ export default function Prijzen() {
         )}
         <Rijen rows={p.periods || []} onChange={(v) => zet('periods', v)} nieuw={{ kind: 'evenement', uplift: 15 }}
           fields={[['title', 'Wat'], ['from', 'Van', 'date'], ['to', 'Tot en met', 'date'], ['kind', 'Soort', 'select', SOORTEN], ['uplift', '+ %', 'number']]} />
+      </Card>
+
+      <Card title="Korting voor een lang verblijf" intro="Gasten die langer blijven krijgen korting op de nachtprijs. Vanaf 7 nachten geldt de weekkorting, vanaf 28 nachten de maandkorting (niet allebei). Je site rekent het meteen uit zodra een gast data kiest.">
+        <div className="grid2">
+          <label>Weekkorting (7+ nachten) %<input type="number" min="0" max="50" value={p.discounts?.week_pct ?? ''} placeholder="bijv. 10" onChange={(e) => zet('discounts', { ...(p.discounts || {}), week_pct: e.target.value === '' ? '' : Number(e.target.value) })} /></label>
+          <label>Maandkorting (28+ nachten) %<input type="number" min="0" max="70" value={p.discounts?.month_pct ?? ''} placeholder="bijv. 25" onChange={(e) => zet('discounts', { ...(p.discounts || {}), month_pct: e.target.value === '' ? '' : Number(e.target.value) })} /></label>
+        </div>
+        <p className="muted small">Geldt op je eigen site. Op Airbnb en Booking.com zet je dezelfde korting (nog) zelf aan in je account daar.</p>
       </Card>
 
       <Card title="Korting op het juiste moment">

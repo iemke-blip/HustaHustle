@@ -16,8 +16,11 @@ Uitrollen: kopieer deze map naar `p/` op de site waar `/voorbeeld/template/` sta
 - `vergelijk.html`: vergelijker met dezelfde token (`/p/vergelijk.html#<token>`). Leest `houses.content.vergelijker`
   (`rows` [onderdeel, uitleg, nu, voorbeeld, bevinding], `kansen` [titel, tekst], `gemeten`). Bezoek telt als versie `vergelijk`.
   De voorbeeldsite toont een knop erheen zodra die data er is.
-- Prijsindicatie: heeft een huis geen eigen prijs (`content.price.from` leeg of 0, de eigen site noemt er geen), dan
-  toont de voorbeeldsite `content.prijsindicatie` (`from`, `top`, `n`, `gasten`, `periode`, `datum`, `bron`,
-  `basis` [{name, url, prijs, plaats}]) als "vanaf ca. € X per nacht" met label, uitleg en tot 3 Booking-referenties.
-  Nooit op live sites. Wordt gevuld door de sales-agent (playbook stap 6, "prijsindicatie"). Zonder prijs en zonder
-  indicatie staat er alleen een boekknop (geen "€ 0").
+- Prijzen (13 dec): het prijsblok toont standaard één "vanaf"-prijs; kiest de gast aankomst en vertrek, dan de prijs
+  voor die periode (met week-/maandkorting en eindschoonmaak), ook in het boekscherm. Rekenen gaat met `/p/prijs.js`,
+  bij het bouwen gemaakt uit `apps/beheer/src/prijs.js` (zelfde regels als beheer en Channex). Model:
+  `content.pricing` van de eigenaar (mijn.huusta.com, incl. `discounts {week_pct, month_pct}`), of op voorbeeldsites
+  zonder eigen prijs `content.prijsindicatie` = { from, regio ('kust'|'land'|'bergen'|'noorden'), n, gasten, periode,
+  datum, bron, basis [{name, url, prijs, plaats}] }; `schatting()` maakt daar seizoenen + NL-schoolvakanties van.
+  Schattingen nooit op live sites; uitleg en Booking-referenties achter "Hoe komt deze prijs tot stand?".
+  Alleen een prijstekst (`price.note`) = alleen "vanaf" met "Alle prijzen".
