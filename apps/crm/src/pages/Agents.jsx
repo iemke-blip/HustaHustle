@@ -117,11 +117,19 @@ export default function Agents({ profile }) {
 
   const [gekopieerd, setGekopieerd] = useState(null)
   const isMp = (t) => !!t.link && t.link.includes('marktplaats.nl') && !!t.toelichting
-  async function kopieer(t) {
-    try { await navigator.clipboard.writeText(t.toelichting) } catch {
-      const ta = document.createElement('textarea'); ta.value = t.toelichting; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove()
-    }
-    setGekopieerd(t.id); setTimeout(() => setGekopieerd(null), 2000)
+  // Marktplaats-links zonder titelstuk geven "niet gevonden"; de korte link werkt altijd.
+  const mpLink = (url) => { const m = (url || '').match(/marktplaats\.nl\/.*?\/(m\d+)(?:[-/?#]|$)/); return m ? `https://link.marktplaats.nl/${m[1]}` : url }
+  function kopieer(t) {
+    // Kopiëren starten terwijl het CRM nog focus heeft, en in dezelfde klik de advertentie openen.
+    let gelukt = false
+    try { const ta = document.createElement('textarea'); ta.value = t.toelichting; document.body.appendChild(ta); ta.select(); gelukt = document.execCommand('copy'); ta.remove() } catch { /* valt terug op clipboard-API */ }
+    if (!gelukt) navigator.clipboard?.writeText(t.toelichting).catch(() => {})
+    window.open(mpLink(t.link), '_blank', 'noopener')
+    setGekopieerd(t.id); setTimeout(() => setGekopieerd(null), 4000)
+  }
+  async function nietBeschikbaar(t) {
+    await decide(t, 'niet_beschikbaar', 'advertentie staat niet meer op Marktplaats')
+    if (t.owner_id) await supabase.from('owners').update({ listing_new: false }).eq('id', t.owner_id)
   }
 
   async function decide(t, besluit, reden) {
@@ -163,7 +171,7 @@ export default function Agents({ profile }) {
                   <tr key={t.id}>
                     <td>
                       {t.soort && <span className="badge">{SOORT[t.soort] || t.soort}</span>}{' '}
-                      {concepten[t.id] ? <button className="link" onClick={() => setMailOpen(mailOpen === t.id ? null : t.id)}>{t.title}</button> : t.link ? <a href={t.link.replace('/p/#', '/p/?intern#')} target="_blank" rel="noreferrer">{t.title}</a> : t.title}
+                      {concepten[t.id] ? <button className="link" onClick={() => setMailOpen(mailOpen === t.id ? null : t.id)}>{t.title}</button> : t.link ? <a href={mpLink(t.link).replace('/p/#', '/p/?intern#')} target="_blank" rel="noreferrer">{t.title}</a> : t.title}
                       {t.toelichting && <div className="small muted" style={isMp(t) ? { whiteSpace: 'pre-wrap', marginTop: 6 } : undefined}>{t.toelichting}</div>}
                     </td>
                     <td className="small">{agentName(t.agent_id)}</td>
@@ -190,9 +198,9 @@ export default function Agents({ profile }) {
                         )
                       ) : isMp(t) ? (
                         <div className="row">
-                          <a className="button" href={t.link} target="_blank" rel="noreferrer">Open advertentie</a>
-                          <button className="secondary" onClick={() => kopieer(t)}>{gekopieerd === t.id ? 'Gekopieerd' : 'Kopieer bericht'}</button>
-                          <button className="link" onClick={() => decide(t, 'klaar')}>Verstuurd</button>
+                          <button onClick={() => kopieer(t)} title="Kopieert het bericht en opent de advertentie in een nieuw tabblad">{gekopieerd === t.id ? 'Gekopieerd, plak het bericht' : 'Kopieer bericht en open advertentie'}</button>
+                          <button className="secondary" onClick={() => decide(t, 'klaar')}>Verstuurd</button>
+                          <button className="link" onClick={() => nietBeschikbaar(t)}>Niet meer beschikbaar</button>
                         </div>
                       ) : t.soort === 'versturen' && concepten[t.id] ? (
                         <div className="row">
