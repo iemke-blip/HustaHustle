@@ -165,7 +165,7 @@
     // Een eenheid zonder eigen prijs bij meerdere eenheden (bijv. alleen samen te huur): geen prijs per periode (pf null).
     var eigenFrom = {}; UN.forEach(function (u) { eigenFrom[u.name] = Number(u.from) > 0; });
     Object.keys(data.units).forEach(function (k) { var x = data.units[k];
-      x.pf = UN.length > 1 && !eigenFrom[k] ? null : PM && hf > 0 && x.from > 0 ? x.from / hf : 1; });
+      x.pf = UN.length > 1 && !eigenFrom[k] && !PI ? null : PM && hf > 0 && x.from > 0 ? x.from / hf : 1; }); // schatting: geldt per eenheid
     var o = c.owner || {};
     data.owner = { name: pick(o.name, ''), photo: have.owner ? 'img/owner.jpg' : '', title: pick(o.title, eigenaarTitel(o, t)),
       intro: pick(o.intro, ''), cv: (o.cv || []) };
