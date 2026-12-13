@@ -64,7 +64,7 @@ function House({ m, house, lang, few, setUnit, onNav }) {
   </Section>;
 }
 function Availability({ m, n, house, lang, empty, onNav, unit, setUnit }) {
-  const booked = empty ? Array.from({ length: 28 }, (_, i) => i + 1) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const K = window.VHKal.use();
   const U = window.VH_DATA.units[unit] || window.VH_DATA.units[Object.keys(window.VH_DATA.units)[0]];
   const X = I.T(lang);
   return <Section m={m} alt id="beschikbaarheid">
@@ -74,10 +74,10 @@ function Availability({ m, n, house, lang, empty, onNav, unit, setUnit }) {
     </div>}
     <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : n ? 'minmax(0,1fr) 340px' : 'minmax(0,1fr) minmax(0,1fr) 360px', gap: m ? 24 : 32, alignItems: 'start' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <CalendarMonth month={X.feb} weekdays={X.wd} startOffset={0} booked={booked} range={empty ? undefined : [13, 20]} />
+        <CalendarMonth weekdays={X.wd} {...K.maand(0, lang, empty)} range={empty ? undefined : K.maand(0, lang).range} />
         {empty && <ErrorMessage variant="info" title="Februari is volgeboekt">De eerstvolgende vrije week begint op zaterdag 6 maart.</ErrorMessage>}
       </div>
-      {!m && !n && <CalendarMonth month={X.mar} weekdays={X.wd} days={31} startOffset={0} booked={[1, 2, 3, 4, 5]} />}
+      {!m && !n && <CalendarMonth weekdays={X.wd} {...K.maand(1, lang)} />}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {U.from > 0 ? <PriceBlock from={U.from} note={X.note(U.max, U.top)} unit={X.night} trust={X.trust} cta={t(lang, 'book')} onCta={() => onNav('boeken')} />
           : <Button full iconRight="arrow-right" onClick={() => onNav('boeken')}>{t(lang, 'book')}</Button>}

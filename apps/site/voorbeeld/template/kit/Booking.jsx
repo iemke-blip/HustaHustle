@@ -30,22 +30,21 @@ function BookingScreen({ m, n, house, onNav, unit }) {
   const U = window.VH_DATA.units[unit] || window.VH_DATA.units[Object.keys(window.VH_DATA.units)[0]];
   const vhS = window.vhS;
   const [step, setStep] = React.useState(0);
-  const [range, setRange] = React.useState([13, 20]);
+  const K = window.VHKal.use();
   // Begin nooit boven het maximum van het huis: max. 6 volwassenen, aangevuld met hooguit 2 kinderen.
   const [adults, setAdults] = React.useState(Math.max(1, Math.min(6, (U.max || 8) - 2)));
   const [kids, setKids] = React.useState(Math.max(0, Math.min(2, (U.max || 8) - Math.max(1, Math.min(6, (U.max || 8) - 2)))));
   const [pay, setPay] = React.useState('ideal');
   const [err, setErr] = React.useState(false);
-  const nights = range[1] - range[0];
+  const nights = K.nachten;
   const guests = adults + kids;
   const lines = [{ label: nights + ' ' + u('nachten') + ' × ' + eur(U.top) + ' ' + vhS('peakLabel', '(krokus)'), amount: nights * U.top }, { label: u('Eindschoonmaak'), amount: U.clean }, { label: u('Toeristenbelasting') + ' (' + adults + ' × ' + nights + ' × € 3,50, ' + u('schatting') + ')', amount: Math.round(adults * nights * 3.5) }];
   const total = lines.reduce((s, l) => s + l.amount, 0);
-  const pick = d => setRange(r => (r[1] && d > r[0] && d - r[0] <= 14) ? [r[0], d] : [d, d + 7]);
   const next = () => setStep(s => Math.min(4, s + 1));
   const L = window.VH_I18N.T(document.documentElement.lang), lg = document.documentElement.lang;
-  const stayLine = range[0] + ' – ' + range[1] + ' ' + (lg === 'nl' || !lg ? L.feb.toLowerCase() : L.feb) + ' · ' + guests + ' ' + u('gasten') + (unit && house.units && house.units.length > 1 ? ' · ' + window.vhName(unit) : '');
+  const stayLine = K.tekst(lg) + ' · ' + guests + ' ' + u('gasten') + (unit && house.units && house.units.length > 1 ? ' · ' + window.vhName(unit) : '');
   let body;
-  if (step === 0) body = <><Card><h2 style={{ fontSize: 26 }}>{u('Wanneer kom je?')}</h2><CalendarMonth month={window.VH_I18N.T(document.documentElement.lang).feb} weekdays={window.VH_I18N.T(document.documentElement.lang).wd} startOffset={0} booked={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]} range={range} onSelect={pick} /><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{window.vhS('changeNote', u('Wisseldag is zaterdag. Minimaal 7 nachten in het hoogseizoen.'))}</span></Card>
+  if (step === 0) body = <><Card><h2 style={{ fontSize: 26 }}>{u('Wanneer kom je?')}</h2><CalendarMonth weekdays={L.wd} {...K.maand(0, lg)} /><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{window.vhS('changeNote', u('Wisseldag is zaterdag. Minimaal 7 nachten in het hoogseizoen.'))}</span></Card>
     <Card><h2 style={{ fontSize: 26 }}>{u('Met hoeveel ben je?')}</h2><div><Counter label={u('Volwassenen')} sub={u('18 jaar en ouder')} value={adults} set={v => setAdults(Math.min(v, U.max - kids))} min={1} /><Counter label={u('Kinderen')} sub={u('0 – 17 jaar')} value={kids} set={v => setKids(Math.min(v, U.max - adults))} /></div><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{vhS('maxNote', window.vhName(unit) + ': maximaal ' + U.max + ' gasten, kinderen meegeteld. In het hele huis zijn nooit meer dan 10 gasten tegelijk.')}</span></Card></>;
   if (step === 1) body = <Card><h2 style={{ fontSize: 26 }}>{u('Klopt dit?')}</h2>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 17 }}>
@@ -71,7 +70,7 @@ function BookingScreen({ m, n, house, onNav, unit }) {
   if (step === 4) body = <Card><ErrorMessage variant="success" title={u('Je boeking is bevestigd')}>{u('Boekingsnummer')} {vhS('bookingNo', 'TRB-2027-0213')}. {u('Je ontvangt binnen 5 minuten een e-mail.')}</ErrorMessage>
     <span style={{ fontSize: 17 }}>{stayLine}</span>
     <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}><Button icon="book-open" onClick={() => onNav('gastenmap')}>{u('Naar je gastenmap')}</Button><Button variant="secondary" onClick={() => onNav('gastomgeving')}>{u('Mijn boeking')}</Button></div>
-    {window.VHTripShare && <window.VHTripShare house={house} dates={range[0] + ' – ' + range[1] + ' ' + (lg === 'nl' || !lg ? L.feb.toLowerCase() : L.feb)} photo="img/hero.jpg" />}</Card>;
+    {window.VHTripShare && <window.VHTripShare house={house} dates={K.tekst(lg)} photo="img/hero.jpg" />}</Card>;
   const cta = [u('Verder naar overzicht'), u('Verder naar gegevens'), u('Verder naar betalen'), u('Betaal') + ' ' + eur(Math.round(total * .3)), null][step];
   const onCta = () => { if (step === 2 && !err) { setErr(true); return; } setErr(false); next(); };
   return <div style={{ minHeight: '100%', background: 'var(--surface-page)', paddingBottom: m ? 140 : 80 }}>
