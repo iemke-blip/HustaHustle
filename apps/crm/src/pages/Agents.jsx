@@ -117,6 +117,9 @@ export default function Agents({ profile }) {
 
   const [gekopieerd, setGekopieerd] = useState(null)
   const isMp = (t) => !!t.link && t.link.includes('marktplaats.nl') && !!t.toelichting
+  // Contactformulier-/Facebook-taken: zelfde werkwijze, bericht kopiëren en de pagina openen.
+  const isForm = (t) => !!t.link && !!t.toelichting && /^(Contactformulier|Facebook-bericht)/i.test(t.title || '')
+  const isKopieer = (t) => isMp(t) || isForm(t)
   // Marktplaats-links zonder titelstuk geven "niet gevonden"; de korte link werkt altijd.
   const mpLink = (url) => { const m = (url || '').match(/marktplaats\.nl\/.*?\/(m\d+)(?:[-/?#]|$)/); return m ? `https://link.marktplaats.nl/${m[1]}` : url }
   function kopieer(t) {
@@ -177,7 +180,7 @@ export default function Agents({ profile }) {
                     <td>
                       {t.soort && <span className="badge">{SOORT[t.soort] || t.soort}</span>}{' '}
                       {concepten[t.id] ? <button className="link" onClick={() => setMailOpen(mailOpen === t.id ? null : t.id)}>{t.title}</button> : t.link ? <a href={mpLink(t.link).replace('/p/#', '/p/?intern#')} target="_blank" rel="noreferrer">{t.title}</a> : t.title}
-                      {t.toelichting && <div className="small muted" style={isMp(t) ? { whiteSpace: 'pre-wrap', marginTop: 6 } : undefined}>{t.toelichting}</div>}
+                      {t.toelichting && <div className="small muted" style={isKopieer(t) ? { whiteSpace: 'pre-wrap', marginTop: 6 } : undefined}>{t.toelichting}</div>}
                     </td>
                     <td className="small">{agentName(t.agent_id)}</td>
                     <td>{t.owner_id ? <Link to={`/lead/${t.owner_id}`}>{leadName(t) || 'Lead'}</Link> : '–'}</td>
@@ -201,11 +204,11 @@ export default function Agents({ profile }) {
                             <button className="secondary" onClick={() => setReject({ id: t.id, reden: '' })}>Niet akkoord</button>
                           </div>
                         )
-                      ) : isMp(t) ? (
+                      ) : isKopieer(t) ? (
                         <div className="row">
-                          <button onClick={() => kopieer(t)} title="Kopieert het bericht en opent de advertentie in een nieuw tabblad">{gekopieerd === t.id ? 'Gekopieerd, plak het bericht' : 'Kopieer bericht en open advertentie'}</button>
+                          <button onClick={() => kopieer(t)} title="Kopieert het bericht en opent de pagina in een nieuw tabblad">{gekopieerd === t.id ? 'Gekopieerd, plak het bericht' : isMp(t) ? 'Kopieer bericht en open advertentie' : (t.title || '').startsWith('Facebook') ? 'Kopieer bericht en open Facebook' : 'Kopieer bericht en open contactformulier'}</button>
                           <button className="secondary" onClick={() => verstuurd(t)}>Verstuurd</button>
-                          <button className="link" onClick={() => nietBeschikbaar(t)}>Niet meer beschikbaar</button>
+                          {isMp(t) && <button className="link" onClick={() => nietBeschikbaar(t)}>Niet meer beschikbaar</button>}
                         </div>
                       ) : t.soort === 'versturen' && concepten[t.id] ? (
                         <div className="row">
