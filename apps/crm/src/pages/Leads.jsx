@@ -4,6 +4,8 @@ import { supabase } from '../supabase.js'
 import { MailDots } from '../components/MailEditor.jsx'
 import { INTEREST, PLATFORMS, SOURCES, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
 
+export const CATEGORIEEN = [['eigenaar', 'Huiseigenaren'], ['makelaar', 'Makelaars'], ['facility', 'Facility-bedrijven'], ['', 'Alles']]
+
 export default function Leads() {
   const [rows, setRows] = useState(null)
   const [error, setError] = useState('')
@@ -14,11 +16,13 @@ export default function Leads() {
   const [q, setQ] = useState('')
   const [platform, setPlatform] = useState('')
   const [onlyNew, setOnlyNew] = useState(false)
+  const [cat, setCatState] = useState(() => { try { return localStorage.getItem('leads.categorie') || 'eigenaar' } catch { return 'eigenaar' } })
+  const setCat = (c) => { setCatState(c); setStatus(''); try { localStorage.setItem('leads.categorie', c) } catch { /* geen opslag */ } }
 
   useEffect(() => {
     supabase
       .from('owners')
-      .select('id, name, email, phone, status, interest, source, country, region, utm_campaign, listing_platform, listing_new, listing_first_seen, updated_at, houses(name, existing_site_url), contacts(channel), mail_concepten(status), assigned:profiles!owners_assigned_to_fkey(full_name)')
+      .select('id, name, email, categorie, phone, status, interest, source, country, region, utm_campaign, listing_platform, listing_new, listing_first_seen, updated_at, houses(name, existing_site_url), contacts(channel), mail_concepten(status), assigned:profiles!owners_assigned_to_fkey(full_name)')
       .eq('is_test', false)
       .order('updated_at', { ascending: false })
       .limit(1000)
@@ -32,15 +36,22 @@ export default function Leads() {
 
   const campaigns = useMemo(() => [...new Set((rows || []).map((r) => r.utm_campaign).filter(Boolean))].sort(), [rows])
 
-  const counts = useMemo(() => {
+  const perCat = useMemo(() => {
     const c = {}
-    for (const r of rows || []) c[r.status] = (c[r.status] || 0) + 1
+    for (const r of rows || []) c[r.categorie] = (c[r.categorie] || 0) + 1
     return c
   }, [rows])
+  const inCat = useMemo(() => (rows || []).filter((r) => !cat || r.categorie === cat), [rows, cat])
+
+  const counts = useMemo(() => {
+    const c = {}
+    for (const r of inCat) c[r.status] = (c[r.status] || 0) + 1
+    return c
+  }, [inCat])
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return (rows || []).filter((r) => {
+    return inCat.filter((r) => {
       if (status && r.status !== status) return false
       if (source && r.source !== source) return false
       if (country && r.country !== country) return false
@@ -51,7 +62,7 @@ export default function Leads() {
       const hay = [r.name, r.email, r.phone, r.region, ...(r.houses || []).map((h) => h.name)].join(' ').toLowerCase()
       return hay.includes(needle)
     })
-  }, [rows, status, source, country, campaign, platform, onlyNew, q])
+  }, [inCat, status, source, country, campaign, platform, onlyNew, q])
 
   if (rows === null) return <p>Laden…</p>
 
@@ -63,9 +74,17 @@ export default function Leads() {
       </div>
       {error && <p className="error">{error}</p>}
 
+      <div className="row" style={{ gap: 8, margin: '4px 0 12px', flexWrap: 'wrap' }}>
+        {CATEGORIEEN.map(([k, label]) => (
+          <button key={k} className={cat === k ? '' : 'secondary'} onClick={() => setCat(k)}>
+            {label} ({k ? perCat[k] || 0 : rows.length})
+          </button>
+        ))}
+      </div>
+
       <div className="chips">
         <button className={status === '' ? 'chip on' : 'chip'} onClick={() => setStatus('')}>
-          Alle <b>{rows.length}</b>
+          Alle <b>{inCat.length}</b>
         </button>
         {STATUSES.filter(([k]) => counts[k]).map(([k, label]) => (
           <button key={k} className={status === k ? 'chip on' : 'chip'} onClick={() => setStatus(k)}>

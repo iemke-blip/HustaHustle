@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { CATEGORIEEN } from './Leads.jsx'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import HouseSite from './HouseSite.jsx'
@@ -80,6 +81,12 @@ export default function LeadDetail({ profile }) {
     run(async () => {
       must(await supabase.from('owners').update({ interest }).eq('id', id))
       must(await supabase.from('events').insert({ owner_id: id, actor: profile.id, kind: 'gewijzigd', data: { interesse: interest } }))
+    })
+
+  const changeCategorie = (categorie) =>
+    run(async () => {
+      must(await supabase.from('owners').update({ categorie }).eq('id', id))
+      must(await supabase.from('events').insert({ owner_id: id, actor: profile.id, kind: 'gewijzigd', data: { categorie } }))
     })
 
   const assignMe = () =>
@@ -177,6 +184,11 @@ export default function LeadDetail({ profile }) {
               <label>Interesse
                 <select value={owner.interest} onChange={(e) => changeInterest(e.target.value)} disabled={busy}>
                   {Object.entries(INTEREST).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                </select>
+              </label>
+              <label>Soort lead
+                <select value={owner.categorie || 'eigenaar'} onChange={(e) => changeCategorie(e.target.value)} disabled={busy}>
+                  {CATEGORIEEN.filter(([k]) => k).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </select>
               </label>
             </div>
