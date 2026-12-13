@@ -52,8 +52,11 @@ LIJST
 
 # Resend: openen meten (geen klikken, Iemke 13 dec) en webhook naar resend-webhook.
 # Het ondertekengeheim gaat direct van Resend naar de Supabase-secrets en komt nergens in beeld.
-if [ -n "${RESEND_API_KEY:-}" ]; then
-  RS="https://api.resend.com"; AUTH="Authorization: Bearer $RESEND_API_KEY"
+# Hiervoor is een Resend-sleutel met volledige toegang nodig (GitHub-secret RESEND_ADMIN_KEY); de
+# verzendsleutel RESEND_API_KEY mag alleen versturen en blijft de enige sleutel in de edge functions.
+RESEND_SETUP_KEY="${RESEND_ADMIN_KEY:-${RESEND_API_KEY:-}}"
+if [ -n "$RESEND_SETUP_KEY" ]; then
+  RS="https://api.resend.com"; AUTH="Authorization: Bearer $RESEND_SETUP_KEY"
   HOOK="https://$REF.supabase.co/functions/v1/resend-webhook"
   dom=$(curl -sS "$RS/domains" -H "$AUTH" | jq -r '.data[]? | select(.name=="huusta.com") | .id' | head -1 || true)
   if [ -n "$dom" ]; then
