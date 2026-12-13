@@ -90,13 +90,13 @@ function Availability({ m, n, house, lang, empty, onNav, unit, setUnit }) {
 // via window.VHPrijs (= apps/beheer/src/prijs.js). preview.js zet vhS('pricing'), vhS('prijsSchatting'), vhS('prijsUitleg').
 const PK = {
   nl: { n: n => n === 1 ? '1 nacht' : n + ' nachten', avg: 'gem.', week: 'Weekkorting', month: 'Maandkorting', clean: 'Eindschoonmaak', total: 'Totaal', ind: 'Indicatie', estT: 'Totaal (indicatie)',
-    kies: 'Kies je vertrekdatum in de kalender.', min: n => 'In deze periode minimaal ' + n + ' nachten.', minS: n => n === 7 ? 'Per week te huur.' : 'Minimaal ' + n + ' nachten.', wis: d => 'Aankomst en vertrek op ' + d + '.', geen: 'Voor deze periode is nog geen prijs bekend. Vraag het de eigenaar.', hint: 'Kies je data voor de prijs van jouw verblijf.',
+    kies: 'Kies je vertrekdatum in de kalender.', min: n => 'In deze periode minimaal ' + n + ' nachten.', minS: n => 'Minimaal ' + n + ' nachten.', wis: d => 'Aankomst en vertrek op ' + d + '.', geen: 'Voor deze periode is nog geen prijs bekend. Vraag het de eigenaar.', hint: 'Kies je data voor de prijs van jouw verblijf.',
     est: 'Schatting op basis van vergelijkbare huizen in de buurt.', how: 'Hoe komt deze prijs tot stand?', less: 'Minder', vgl: 'Vergeleken met onder andere' },
   en: { n: n => n === 1 ? '1 night' : n + ' nights', avg: 'avg.', week: 'Weekly discount', month: 'Monthly discount', clean: 'Final cleaning', total: 'Total', ind: 'Price estimate', estT: 'Total (estimate)',
-    kies: 'Pick your departure date in the calendar.', min: n => 'Minimum ' + n + ' nights in this period.', minS: n => n === 7 ? 'Rented by the week.' : 'Minimum ' + n + ' nights.', wis: d => 'Arrival and departure on ' + d + '.', geen: 'There is no price for this period yet. Please ask the owner.', hint: 'Pick your dates to see the price of your stay.',
+    kies: 'Pick your departure date in the calendar.', min: n => 'Minimum ' + n + ' nights in this period.', minS: n => 'Minimum ' + n + ' nights.', wis: d => 'Arrival and departure on ' + d + '.', geen: 'There is no price for this period yet. Please ask the owner.', hint: 'Pick your dates to see the price of your stay.',
     est: 'Based on comparable homes nearby.', how: 'How is this price worked out?', less: 'Less', vgl: 'Compared with, among others' },
   de: { n: n => n === 1 ? '1 Nacht' : n + ' Nächte', avg: 'Ø', week: 'Wochenrabatt', month: 'Monatsrabatt', clean: 'Endreinigung', total: 'Gesamt', ind: 'Preisindikation', estT: 'Gesamt (Schätzung)',
-    kies: 'Wählen Sie Ihr Abreisedatum im Kalender.', min: n => 'In diesem Zeitraum mindestens ' + n + ' Nächte.', minS: n => n === 7 ? 'Wochenweise zu mieten.' : 'Mindestens ' + n + ' Nächte.', wis: d => 'An- und Abreise am ' + d + '.', geen: 'Für diesen Zeitraum gibt es noch keinen Preis. Fragen Sie den Eigentümer.', hint: 'Wählen Sie Ihre Daten für den Preis Ihres Aufenthalts.',
+    kies: 'Wählen Sie Ihr Abreisedatum im Kalender.', min: n => 'In diesem Zeitraum mindestens ' + n + ' Nächte.', minS: n => 'Mindestens ' + n + ' Nächte.', wis: d => 'An- und Abreise am ' + d + '.', geen: 'Für diesen Zeitraum gibt es noch keinen Preis. Fragen Sie den Eigentümer.', hint: 'Wählen Sie Ihre Daten für den Preis Ihres Aufenthalts.',
     est: 'Auf Basis vergleichbarer Häuser in der Nähe.', how: 'Wie kommt dieser Preis zustande?', less: 'Weniger', vgl: 'Verglichen u. a. mit' }
 };
 const eurK = n => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
@@ -110,6 +110,15 @@ function vhVerblijf(U, K) {
   return { nachten: r.nachten, sub, korting: r.korting ? { soort: r.korting.soort, pct: r.korting.pct, bedrag: kort } : null, totaal: sub - kort, gemiddeld: Math.round((sub - kort) / r.nachten), min: r.min };
 }
 window.vhVerblijf = vhVerblijf;
+// Minimum verblijf en wisseldag in woorden, volgens de prijsregels op de (gekozen) aankomstdatum. Ook voor het boekscherm.
+function vhRegel(lang, iso) {
+  const P = vhS('pricing', null), VP = window.VHPrijs, T = PK[lang] || PK.nl;
+  if (!P || !VP || !VP.wisseldag) return '';
+  const mn = VP.minNachten(iso, P), wd = VP.wisseldag(iso, P);
+  const dagNaam = wd == null ? '' : new Date(2027, 0, 3 + wd).toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'nl-NL', { weekday: 'long' });
+  return [mn > 1 ? T.minS(mn) : '', wd != null ? T.wis(dagNaam) : ''].filter(Boolean).join(' ');
+}
+window.vhRegel = vhRegel;
 function PrijsKaart({ U, lang, cta, onCta }) {
   const K = window.VHKal.use();
   const T = PK[lang] || PK.nl, X = I.T(lang);
@@ -126,9 +135,7 @@ function PrijsKaart({ U, lang, cta, onCta }) {
   } else if (U.from > 0) {
     // Minimum aantal nachten (bijv. alleen per week te huur) altijd zichtbaar bovenaan de toelichting.
     const P = vhS('pricing', null), VP = window.VHPrijs, heeft = P && VP && U.pf !== null;
-    const mn = heeft ? VP.minNachten(K.iso(K.start), P) : 1, wd = heeft && VP.wisseldag ? VP.wisseldag(K.iso(K.start), P) : null;
-    const dagNaam = wd == null ? '' : new Date(2027, 0, 3 + wd).toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'nl-NL', { weekday: 'long' });
-    const regel = [mn > 1 ? T.minS(mn) : '', wd != null ? T.wis(dagNaam) : ''].filter(Boolean).join(' ');
+    const regel = heeft ? vhRegel(lang, K.iso(K.start)) : '';
     const note0 = r && r.geen ? T.geen : r ? T.min(r.min) : K.wacht ? T.kies : est ? <><b>{T.ind}.</b> {T.est}</> : (X.note(U.max, U.top) || (vhS('pricing', null) ? T.hint : ''));
     const note = regel && !r ? <><b>{regel}</b> {note0}</> : note0;
     // "Vanaf" beweegt mee: na een aankomstdag de prijs van die nacht, anders de laagste in de zichtbare maanden.

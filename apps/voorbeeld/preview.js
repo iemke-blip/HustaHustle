@@ -100,6 +100,7 @@
     site.wifi = ['', ''];
     site.maxNote = guests ? t('Maximaal ' + guests + ' gasten, kinderen meegeteld.', 'Maximum ' + guests + ' guests, including children.', 'Höchstens ' + guests + ' Gäste, Kinder mitgezählt.') : '';
     site.peakLabel = pick((c.price || {}).peak, '');
+    site.changeNote = ''; // geen standaardtekst van de template ("wisseldag zaterdag"); regels komen uit de prijsregels
     site.bookingNo = LIVE ? '' : 'VOORBEELD';
     delete site.floorplan; delete site.roomPhotos; delete site.unitCards;
     site.unitCards = [];
