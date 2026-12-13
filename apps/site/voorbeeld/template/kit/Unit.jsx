@@ -73,7 +73,7 @@ function UnitScreen(p) {
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, position: m ? 'static' : 'sticky', top: 24 }}>
-          {U.from > 0 ? <PriceBlock from={U.from} unit={X.night} note={X.note(U.max, U.top)} trust={X.trust} cta={'Boek ' + name} onCta={book} /> : <Button full iconRight="arrow-right" onClick={book}>{'Boek ' + name}</Button>}
+          {window.VHPrijsKaart ? <window.VHPrijsKaart U={U} lang={lang} cta={'Boek ' + name} onCta={book} /> : U.from > 0 ? <PriceBlock from={U.from} unit={X.night} note={X.note(U.max, U.top)} trust={X.trust} cta={'Boek ' + name} onCta={book} /> : <Button full iconRight="arrow-right" onClick={book}>{'Boek ' + name}</Button>}
           <CalendarMonth weekdays={X.wd} {...K.maand(0, lang)} />
         </div>
       </div>

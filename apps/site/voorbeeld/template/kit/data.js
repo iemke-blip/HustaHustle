@@ -75,13 +75,13 @@ window.VH_UNITINFO = {
   // Standaard: de eerste zaterdag over minstens vier weken, een week lang.
   var s0 = new Date(vandaag.getTime() + 28 * DAG);
   s0 = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + ((6 - s0.getDay() + 7) % 7));
-  var store = { start: s0, end: new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 7), wacht: false, subs: [] };
+  var store = { start: s0, end: new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 7), wacht: false, gekozen: false, subs: [] };
   var meld = function () { store.subs.forEach(function (f) { f(function (x) { return x + 1; }); }); };
   var loc = function (lang) { return lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'nl-NL'; };
   var naam = function (y, m, lang) { var s = new Date(y, m, 1).toLocaleDateString(loc(lang), { month: 'long', year: 'numeric' }); return s.charAt(0).toUpperCase() + s.slice(1); };
   function kies(y, m, d) {
     var dt = new Date(y, m, d);
-    if (store.wacht && dt > store.start && (dt - store.start) / DAG <= 28) { store.end = dt; store.wacht = false; }
+    if (store.wacht && dt > store.start && (dt - store.start) / DAG <= 28) { store.end = dt; store.wacht = false; store.gekozen = true; }
     else { store.start = dt; store.end = new Date(y, m, d + 7); store.wacht = true; }
     meld();
   }
@@ -107,6 +107,10 @@ window.VH_UNITINFO = {
             onNext: function () { zetOff(function (o) { return Math.min(23, o + 1); }); } };
         },
         start: store.start, end: store.end,
+        // gekozen: de gast koos zelf aankomst én vertrek (dan toont het prijsblok de prijs voor die periode);
+        // wacht: aankomst gekozen, vertrek nog niet.
+        gekozen: store.gekozen, wacht: store.wacht,
+        iso: function (d) { d = d || store.start; return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
         nachten: Math.round((store.end - store.start) / DAG),
         tekst: function (lang) {
           var f1 = function (d, o) { return d.toLocaleDateString(loc(lang), o); };

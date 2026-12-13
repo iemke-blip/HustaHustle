@@ -16,6 +16,8 @@ cp -a apps/site dist/site
 (cd scripts/kit && npm ci --silent) && node scripts/kit/compile.js dist/site/voorbeeld/template/kit Chrome Live Share Extra Home Unit Booking Omgeving Guest App
 # Previewlinks: bron is apps/voorbeeld (README blijft buiten de site).
 mkdir -p dist/site/p && cp apps/voorbeeld/index.html apps/voorbeeld/vergelijk.html apps/voorbeeld/preview.js apps/voorbeeld/base.js apps/voorbeeld/aanvul.js dist/site/p/
+# Prijsregels ook in de browser (prijs per periode, kortingen, schatting): zelfde bron als beheer en Channex.
+{ echo '(function () {'; sed 's/^export //' apps/beheer/src/prijs.js; echo 'window.VHPrijs = { prijsVoor, minNachten, korting, verblijf, vanaf, schatting, iso };'; echo '})();'; } > dist/site/p/prijs.js
 # Live klantsites (<naam>.huusta.com): dezelfde renderer, zonder noindex.
 mkdir -p dist/site/p/live && cp apps/voorbeeld/live.html dist/site/p/live/index.html
 # Offertepagina (huusta.com/offerte/#<token>): akkoord en eerste betaling via Mollie.

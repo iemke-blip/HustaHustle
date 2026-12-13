@@ -118,6 +118,16 @@
     if (PI) price = Object.assign({}, price, { from: PI.from, top: PI.top });
     site.prijsBasis = PI ? PI.basis : [];
     site.prijsBasisTitle = PI ? PI.basisTitle : '';
+    site.prijsUitleg = PI ? PI.uitleg : '';
+    // Prijsmodel voor de prijs per periode (Home.jsx PrijsKaart, boekscherm): de prijsregels van de eigenaar
+    // (content.pricing, ingesteld op mijn.huusta.com) of de schatting. Alleen een prijstekst = geen model.
+    var V = window.VHPrijs, PM = null;
+    if (V && prijsModel(c.pricing)) PM = c.pricing;
+    else if (V && PI) PM = Object.assign(V.schatting(c.prijsindicatie) || {}, { discounts: (c.pricing || {}).discounts });
+    site.pricing = PM;
+    site.prijsSchatting = !!(PM && PI);
+    // "Vanaf" = laagste prijs per nacht in het komende jaar volgens het model (een eigen price.from gaat voor).
+    if (PM && !(Number(price.from) > 0)) { var lo = V.vanaf(PM); if (lo) price = Object.assign({}, price, { from: lo }); }
     var data = B.data;
     var land = window.VH_WOORD ? window.VH_WOORD(L, h.country || '') : h.country || '';
     data.houses.main = {
@@ -148,6 +158,10 @@
       site.unit = UN[0].name;
       site.unitMoreText = pick(c.unitsMore, '');
     }
+    // Prijs per periode per eenheid: de prijsregels gelden voor het huis; een eenheid met een eigen vanaf-prijs
+    // rekent naar verhouding (pf = eenheid.from / huis.from).
+    var hf = Number(price.from) || 0;
+    Object.keys(data.units).forEach(function (k) { var x = data.units[k]; x.pf = PM && hf > 0 && x.from > 0 ? x.from / hf : 1; });
     var o = c.owner || {};
     data.owner = { name: pick(o.name, ''), photo: have.owner ? 'img/owner.jpg' : '', title: pick(o.title, eigenaarTitel(o, t)),
       intro: pick(o.intro, ''), cv: (o.cv || []) };
@@ -193,6 +207,11 @@
     return out;
   }
 
+  // Heeft de eigenaar prijsregels ingesteld? (een basisprijs of minstens één seizoen met prijs)
+  function prijsModel(p) {
+    return !!(p && (Number(p.base) > 0 || (p.seasons || []).some(function (x) { return x && x.from && x.to && Number(x.price) > 0; })));
+  }
+
   // Prijsindicatie voor voorbeeldsites van huizen zonder eigen prijs (de eigen site noemt er geen, of "op aanvraag").
   //   content.prijsindicatie = { from, top, n, gasten, periode:['JJJJ-MM-DD','JJJJ-MM-DD'], datum:'JJJJ-MM-DD', bron:'Booking.com',
   //                              basis:[{name, url, prijs, plaats}] }  (sales-agent, playbook stap 6 "Prijsindicatie")
@@ -212,15 +231,15 @@
     var wie = [n ? n + t(' vergelijkbare vakantiehuizen in de buurt op ', ' comparable holiday homes nearby on ', ' vergleichbaren Ferienhäusern in der Nähe auf ') + bron
       : t('vergelijkbare vakantiehuizen in de buurt', 'comparable holiday homes nearby', 'vergleichbaren Ferienhäusern in der Nähe')];
     var extra = [P.gasten ? P.gasten + t(' gasten', ' guests', ' Gäste') : '', wk, P.datum ? t('gemeten ', 'checked ', 'Stand ') + dag(P.datum) : ''].filter(Boolean).join(', ');
-    var note = t('Prijsindicatie: vanaf ca. ', 'Price indication: from approx. ', 'Preisindikation: ab ca. ') + eur(van) + t(' per nacht. ', ' per night. ', ' pro Nacht. ') +
-      t('Dit is nog geen prijs van de eigenaar, maar een schatting op basis van ', 'This is not the owner’s price yet, but an estimate based on ', 'Dies ist noch kein Preis des Eigentümers, sondern eine Schätzung auf Basis von ') +
+    var uitleg = t('Dit is nog geen prijs van de eigenaar, maar een schatting. De vanaf-prijs komt van ', 'This is not the owner’s price yet, but an estimate. The from-price is based on ', 'Dies ist noch kein Preis des Eigentümers, sondern eine Schätzung. Der Ab-Preis beruht auf ') +
       wie + (extra ? ' (' + extra + ')' : '') + '. ' +
-      t('Met Huusta stelt de eigenaar zelf de prijzen in. Daarna rekenen we de prijs per nacht automatisch uit met het seizoen, schoolvakanties en evenementen in de buurt, en zetten we hem tegelijk op deze site, Airbnb en Booking.com.',
-        'With Huusta the owner sets their own prices. We then work out the nightly price automatically using the season, school holidays and events nearby, and update it on this site, Airbnb and Booking.com at the same time.',
-        'Mit Huusta legt der Eigentümer seine Preise selbst fest. Danach berechnen wir den Preis pro Nacht automatisch nach Saison, Schulferien und Veranstaltungen in der Nähe und aktualisieren ihn gleichzeitig auf dieser Website, bei Airbnb und Booking.com.');
+      t('Voor een gekozen periode rekenen we er het seizoen en de Nederlandse schoolvakanties bij. Met Huusta stelt de eigenaar zelf de prijzen en kortingen in; daarna rekent de site de prijs per nacht automatisch uit en staat dezelfde prijs ook op Airbnb en Booking.com.',
+        'For a chosen period we add the season and Dutch school holidays. With Huusta the owner sets their own prices and discounts; the site then works out the nightly price automatically, and the same price appears on Airbnb and Booking.com.',
+        'Für einen gewählten Zeitraum rechnen wir Saison und niederländische Schulferien hinzu. Mit Huusta legt der Eigentümer Preise und Rabatte selbst fest; die Website berechnet den Preis pro Nacht dann automatisch, und derselbe Preis steht auch bei Airbnb und Booking.com.');
+    var note = t('Prijsindicatie: vanaf ca. ', 'Price indication: from approx. ', 'Preisindikation: ab ca. ') + eur(van) + t(' per nacht. ', ' per night. ', ' pro Nacht. ') + uitleg;
     var basis = (P.basis || []).filter(function (b) { return b && b.name && /^https:\/\/www\.booking\.com\//.test(b.url || ''); }).slice(0, 3)
       .map(function (b) { return { name: b.name, url: b.url, place: b.plaats || '', price: Number(b.prijs) > 0 ? eur(b.prijs) + t(' per nacht', ' per night', ' pro Nacht') : '' }; });
-    return { from: van, top: Math.max(van, Math.round(Number(P.top) || 0)), note: note, basis: basis,
+    return { from: van, top: Math.max(van, Math.round(Number(P.top) || 0)), note: note, uitleg: uitleg, basis: basis,
       basisTitle: t('Vergeleken met onder andere', 'Compared with, among others', 'Verglichen u. a. mit') };
   }
 

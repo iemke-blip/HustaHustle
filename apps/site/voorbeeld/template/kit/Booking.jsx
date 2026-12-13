@@ -38,7 +38,14 @@ function BookingScreen({ m, n, house, onNav, unit }) {
   const [err, setErr] = React.useState(false);
   const nights = K.nachten;
   const guests = adults + kids;
-  const lines = [{ label: nights + ' ' + u('nachten') + ' × ' + eur(U.top) + ' ' + vhS('peakLabel', '(krokus)'), amount: nights * U.top }, { label: u('Eindschoonmaak'), amount: U.clean }, { label: u('Toeristenbelasting') + ' (' + adults + ' × ' + nights + ' × € 3,50, ' + u('schatting') + ')', amount: Math.round(adults * nights * 3.5) }];
+  // Prijs volgens de prijsregels (Home.jsx vhVerblijf); zonder prijsregels de oude schatting met de hoogste prijs.
+  const R = window.vhVerblijf ? window.vhVerblijf(U, K) : null, ok = R && !R.geen;
+  const KL = { week: { nl: 'Weekkorting', en: 'Weekly discount', de: 'Wochenrabatt' }, maand: { nl: 'Maandkorting', en: 'Monthly discount', de: 'Monatsrabatt' } };
+  const lines = [ok ? { label: nights + ' ' + u('nachten') + (vhS('prijsSchatting', false) ? ' (' + u('schatting') + ')' : ''), amount: R.sub }
+    : { label: nights + ' ' + u('nachten') + ' × ' + eur(U.top) + ' ' + vhS('peakLabel', '(krokus)'), amount: nights * U.top }];
+  if (ok && R.korting) lines.push({ label: (KL[R.korting.soort][document.documentElement.lang] || KL[R.korting.soort].nl) + ' ' + R.korting.pct + '%', amount: -R.korting.bedrag });
+  if (!ok || U.clean > 0) lines.push({ label: u('Eindschoonmaak'), amount: U.clean });
+  lines.push({ label: u('Toeristenbelasting') + ' (' + adults + ' × ' + nights + ' × € 3,50, ' + u('schatting') + ')', amount: Math.round(adults * nights * 3.5) });
   const total = lines.reduce((s, l) => s + l.amount, 0);
   const next = () => setStep(s => Math.min(4, s + 1));
   const L = window.VH_I18N.T(document.documentElement.lang), lg = document.documentElement.lang;
