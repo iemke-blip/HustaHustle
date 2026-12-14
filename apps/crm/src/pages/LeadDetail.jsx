@@ -6,6 +6,7 @@ import HouseSite from './HouseSite.jsx'
 import BeheerToegang from './BeheerToegang.jsx'
 import Onboarding from './Onboarding.jsx'
 import LeadMails from '../components/LeadMails.jsx'
+import Sitecheck from '../components/Sitecheck.jsx'
 import { EVENT_LABELS, INTEREST, platformLabel, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
 
 function eventText(ev) {
@@ -172,6 +173,8 @@ export default function LeadDetail({ profile }) {
               <dt>Aangemaakt</dt><dd>{fmtDate(owner.created_at)}</dd>
             </dl>
           </section>
+
+          {(house.existing_site_url || owner.sitecheck) && <Sitecheck key={owner.updated_at} owner={owner} profile={profile} onSaved={load} />}
 
           <section className="card">
             <h2>Status en interesse</h2>
