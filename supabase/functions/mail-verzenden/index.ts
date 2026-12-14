@@ -86,6 +86,11 @@ Deno.serve(async (req) => {
   if (body.actie !== "verzenden") return json({ error: "Onbekende actie" }, 400);
 
   if (m.status === "verzonden") return json({ error: "Deze mail is al verzonden" }, 409);
+  // Nooit een lege mail versturen (13 dec ging er een zonder onderwerp en met alleen aanhef en groet de deur uit).
+  const kern = (tekst || "").split("\n").map((r) => r.trim())
+    .filter((r) => r && !/^(hoi|hallo|beste|dag|hi|hello|dear|liebe|lieber|sehr geehrte)\b/i.test(r) && !/^(groet|groeten|met vriendelijke groet|hartelijke groet|iemke|kind regards|best|viele grüße)\b/i.test(r))
+    .join(" ");
+  if (!onderwerp || kern.length < 20) return json({ error: "Onderwerp of tekst is leeg; niet verzonden." }, 400);
   const { data: geblokt } = await admin.from("suppression_list").select("id").ilike("email", m.aan).limit(1);
   if (geblokt?.length) return json({ error: `${m.aan} staat op de afmeldlijst; niet verzonden.` }, 409);
 
