@@ -4,7 +4,7 @@ import { Card, Rijen, SaveBar, useConcept } from '../lib.jsx'
 // Gastenreviews op de site: houses.content.reviews (losse reviews) en content.reviewScores (totaalscore per platform).
 // Regels (ACM): echte gasten, bron erbij, ook kritische reviews tonen. Verbergen mag alleen met een geldige reden.
 export const BRONNEN = ['Eigen gasten', 'Eigen site', 'Gastenboek', 'Per mail of brief', 'Google']
-export const PLATFORMS = ['Booking.com', 'Airbnb', 'Google', 'Tripadvisor', 'Vrbo']
+export const PLATFORMS = ['Booking.com', 'Airbnb', 'Google', 'Tripadvisor', 'Expedia', 'Vrbo']
 export const REDENEN = ['Bevat persoonsgegevens', 'Beledigend of discriminerend', 'Geen echte gast', 'Gaat niet over het huis']
 
 const nieuw = () => ({ id: Math.random().toString(36).slice(2, 10), name: '', from: '', date: new Date().toISOString().slice(0, 7), score: '', scale: 10, text: '', source: 'Eigen gasten', stay: '', hidden: false, added_by: 'eigenaar' })

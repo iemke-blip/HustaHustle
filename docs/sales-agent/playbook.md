@@ -45,7 +45,7 @@ buiten gaat staat klaar als concept en wacht op Iemke.
 
 ## Harde regels (AVG en platforms)
 
-1. Geen scraping van Airbnb, Booking, Vrbo, Marktplaats of andere platforms, en geen
+1. Geen scraping van Airbnb, Booking, Expedia, Vrbo, Marktplaats of andere platforms, en geen
    contact via hun berichtensystemen. Een advertentie op zo'n platform mag alleen als
    link + "eerst gezien" in het CRM; contactgegevens alleen van de **eigen site** van de
    eigenaar of uit een bericht dat de eigenaar zelf stuurde.
