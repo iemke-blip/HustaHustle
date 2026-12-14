@@ -6,6 +6,16 @@ import { INTEREST, PLATFORMS, SOURCES, STATUSES, fmtDate, sourceLabel, statusLab
 
 export const CATEGORIEEN = [['eigenaar', 'Huiseigenaren'], ['makelaar', 'Makelaars'], ['facility', 'Facility-bedrijven'], ['', 'Alles']]
 
+// Kans bij leads met een eigen website (owners.kans, afgeleid uit owners.sitecheck).
+export const KANS = [['hoog', 'Hoog'], ['midden', 'Midden'], ['laag', 'Laag'], ['overslaan', 'Overslaan']]
+export const KANS_UITLEG = {
+  hoog: 'Eigen site mist direct boeken en is verouderd, traag of slecht vindbaar',
+  midden: 'Staat op Booking/Airbnb/Expedia zonder gekoppelde agenda of direct boeken',
+  laag: 'Goede eigen site; alleen contactformulier of aanvraag, niet op de platforms',
+  overslaan: 'Site is al direct boekbaar met gekoppelde agenda',
+}
+const kansLabel = (k) => (KANS.find(([x]) => x === k) || [])[1]
+
 const siteToken = (r) => (r.houses || []).flatMap((h) => h.previews || []).map((p) => p.token).find(Boolean)
 const heeftSite = (r) => !!siteToken(r)
 const isBenaderd = (r) => r.status !== 'gevonden' || (r.contacts || []).some((c) => c.channel === 'mail')
@@ -22,13 +32,14 @@ export default function Leads() {
   const [onlyNew, setOnlyNew] = useState(false)
   const [site, setSite] = useState('')
   const [benaderd, setBenaderd] = useState('')
+  const [kans, setKans] = useState('')
   const [cat, setCatState] = useState(() => { try { return localStorage.getItem('leads.categorie') || 'eigenaar' } catch { return 'eigenaar' } })
   const setCat = (c) => { setCatState(c); setStatus(''); try { localStorage.setItem('leads.categorie', c) } catch { /* geen opslag */ } }
 
   useEffect(() => {
     supabase
       .from('owners')
-      .select('id, name, email, categorie, phone, status, interest, source, country, region, utm_campaign, listing_platform, listing_new, listing_first_seen, updated_at, houses(name, existing_site_url, previews(token)), contacts(channel), mail_concepten(status), assigned:profiles!owners_assigned_to_fkey(full_name)')
+      .select('id, name, email, categorie, phone, status, interest, kans, source, country, region, utm_campaign, listing_platform, listing_new, listing_first_seen, updated_at, houses(name, existing_site_url, previews(token)), contacts(channel), mail_concepten(status), assigned:profiles!owners_assigned_to_fkey(full_name)')
       .eq('is_test', false)
       .order('updated_at', { ascending: false })
       .limit(1000)
@@ -68,11 +79,14 @@ export default function Leads() {
       if (site === 'zonder' && heeftSite(r)) return false
       if (benaderd === 'wel' && !isBenaderd(r)) return false
       if (benaderd === 'niet' && isBenaderd(r)) return false
+      if (kans === 'geen' && r.houses?.some((h) => h.existing_site_url)) return false
+      if (kans === 'nietgecheckt' && (r.kans || !r.houses?.some((h) => h.existing_site_url))) return false
+      if (kans && !['geen', 'nietgecheckt'].includes(kans) && r.kans !== kans) return false
       if (!needle) return true
       const hay = [r.name, r.email, r.phone, r.region, ...(r.houses || []).map((h) => h.name)].join(' ').toLowerCase()
       return hay.includes(needle)
     })
-  }, [inCat, status, source, country, campaign, platform, onlyNew, site, benaderd, q])
+  }, [inCat, status, source, country, campaign, platform, onlyNew, site, benaderd, kans, q])
 
   if (rows === null) return <p>Laden…</p>
 
@@ -127,6 +141,12 @@ export default function Leads() {
           <option value="wel">Wel benaderd</option>
           <option value="niet">Nog niet benaderd</option>
         </select>
+        <select value={kans} onChange={(e) => setKans(e.target.value)} title="Kans bij leads met een eigen website">
+          <option value="">Kans eigen site: alle</option>
+          {KANS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          <option value="nietgecheckt">Eigen site, nog niet gecheckt</option>
+          <option value="geen">Geen eigen site</option>
+        </select>
         <label className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} /> Nieuwe advertenties
         </label>
@@ -149,6 +169,7 @@ export default function Leads() {
                 <th>Status</th>
                 <th>Voorbeeldsite</th>
                 <th>Mails</th>
+                <th>Kans</th>
                 <th>Interesse</th>
                 <th>Bron</th>
                 <th>Gebied</th>
@@ -167,6 +188,7 @@ export default function Leads() {
                   <td><span className={`badge s-${r.status}`}>{statusLabel(r.status)}</span></td>
                   <td>{siteToken(r) ? <a href={`https://huusta.com/p/?intern#${siteToken(r)}`} target="_blank" rel="noreferrer">Bekijk</a> : <span className="muted">nog niet</span>}</td>
                   <td><MailDots verzonden={(r.contacts || []).filter((c) => c.channel === 'mail').length} klaar={(r.mail_concepten || []).filter((m) => m.status === 'concept').length} /></td>
+                  <td>{r.kans ? <span className={`badge k-${r.kans}`} title={KANS_UITLEG[r.kans]}>{kansLabel(r.kans)}</span> : r.houses?.some((h) => h.existing_site_url) ? <span className="muted small">check</span> : <span className="muted">–</span>}</td>
                   <td>{INTEREST[r.interest]}</td>
                   <td>{sourceLabel(r.source)}</td>
                   <td>{[r.region, r.country].filter(Boolean).join(', ')}</td>
