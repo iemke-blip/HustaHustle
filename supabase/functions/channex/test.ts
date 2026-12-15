@@ -82,7 +82,8 @@ class Q {
   neq(k: string, v: any) { this.f.push((r) => r[k] !== v); return this; }
   gte(k: string, v: any) { this.f.push((r) => r[k] >= v); return this; }
   not(k: string, _o: string, _v: null) { this.f.push((r) => r[k] != null); return this; }
-  order(_k: string) { return this; }
+  order(_k: string, _o?: unknown) { return this; }
+  limit(_n: number) { return this; }
   single() { this.een = "single"; return this; }
   maybeSingle() { this.een = "maybe"; return this; }
   nieuw(r: Row): Row { return { id: crypto.randomUUID(), created_at: new Date(Date.now() + this.db.seq++).toISOString(), ...r }; }

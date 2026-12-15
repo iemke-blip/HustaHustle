@@ -85,6 +85,34 @@ schoolvakanties in Nederland, Duitsland en België, feestdagen en jaarlijks teru
 Geef alleen periodes waarvan je de datum met redelijke zekerheid weet; zeg in let_op dat de eigenaar de data moet controleren.
 ${ctx}`,
   },
+  // Antwoordvoorstel in de gasteninbox (bericht of review). De eigenaar past het aan en verstuurt zelf.
+  gastantwoord: {
+    schema: z.object({
+      tekst: z.string(),
+      taal: z.string().describe("taal van het antwoord, bijv. Duits"),
+      let_op: z.string().describe("wat de eigenaar moet nakijken of aanvullen; leeg als niets"),
+    }),
+    max: 1500,
+    prompt: (i, ctx) => {
+      const review = i.soort === "review";
+      const gesprek = Array.isArray(i.berichten)
+        ? (i.berichten as { afzender?: string; tekst?: string }[]).slice(-15)
+          .map((b) => `${b.afzender === "gast" ? "Gast" : b.afzender === "eigenaar" ? "Eigenaar" : "Systeem"}: ${b.tekst ?? ""}`).join("\n")
+        : "";
+      return `${review
+        ? `Schrijf een kort openbaar antwoord van de eigenaar op deze review op ${i.platform || "het boekingsplatform"} (score ${i.score ?? "onbekend"} van 10). Bedank de gast, ga in op wat de gast noemt, blijf vriendelijk en zakelijk bij kritiek, en geef geen excuses voor dingen die niet in de review staan. Maximaal 80 woorden.
+Review van ${i.gast || "de gast"}:
+"""${i.tekst ?? ""}"""`
+        : `Schrijf een antwoord van de eigenaar op het laatste bericht van de gast (via ${i.platform || "het boekingsplatform"}). Beantwoord de vraag concreet als het antwoord in de gegevens van het huis staat; staat het er niet in, schrijf dan dat de eigenaar het navraagt en zet in let_op wat er nog ingevuld moet worden. Kort en hartelijk, geen ondertekening met een naam.
+Deel geen telefoonnummer, mailadres of links naar buiten het platform (dat staan Airbnb en Booking niet toe) en beloof geen kortingen, terugbetalingen of andere data.
+Gesprek tot nu toe:
+${gesprek}`}
+Schrijf in dezelfde taal als de gast. ${i.aanwijzing ? `Aanwijzing van de eigenaar: ${i.aanwijzing}` : ""}
+
+Gegevens van het huis:
+${ctx}`;
+    },
+  },
   social: {
     schema: z.object({ posts: z.array(z.object({ kanaal: z.string(), tekst: z.string(), hashtags: z.array(z.string()) })) }),
     max: 2500,
@@ -100,6 +128,8 @@ function context(h: Record<string, unknown>): string {
   return [
     `naam: ${h.name ?? ""}`, `land: ${h.country ?? ""}`, `regio: ${h.region ?? ""}`, `max gasten: ${c.guests ?? h.sleeps ?? ""}`,
     ...["place", "size", "intro", "houseT", "houseP", "pills", "rooms", "amenities", "coords"].map(pick),
+    // Voor antwoorden aan gasten: huisregels, inchecken en prijzen.
+    ...(String(h.__tool) === "gastantwoord" ? ["rules", "checkin", "checkout", "pricing", "places", "faq"].map(pick) : []),
   ].filter(Boolean).join("\n");
 }
 
@@ -141,7 +171,7 @@ Deno.serve(async (req) => {
       fallbacks: "default",
       system: SYSTEM,
       output_config: { effort: "low", format: betaZodOutputFormat(tool.schema) },
-      messages: [{ role: "user", content: tool.prompt(body.input ?? {}, context(house)) }],
+      messages: [{ role: "user", content: tool.prompt(body.input ?? {}, context({ ...house, __tool: body.tool })) }],
     });
     await admin.from("ai_usage").insert({
       owner_id: house.owner_id, tool: body.tool,

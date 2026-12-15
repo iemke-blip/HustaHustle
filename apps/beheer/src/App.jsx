@@ -14,9 +14,10 @@ import Promotie from './pages/Promotie.jsx'
 import Kanalen from './pages/Kanalen.jsx'
 import Platforms from './pages/Platforms.jsx'
 import Reviews from './pages/Reviews.jsx'
+import Inbox from './pages/Inbox.jsx'
 
 const NAV = [
-  ['/', 'Overzicht'], ['/teksten', 'Teksten'], ['/fotos', 'Foto’s'], ['/faciliteiten', 'Faciliteiten'],
+  ['/', 'Overzicht'], ['/inbox', 'Inbox gasten'], ['/teksten', 'Teksten'], ['/fotos', 'Foto’s'], ['/faciliteiten', 'Faciliteiten'],
   ['/omgeving', 'Omgeving, weer en webcam'], ['/reviews', 'Reviews'], ['/prijzen', 'Prijzen'], ['/kanalen', 'Kanalen en boekingen'], ['/platforms', 'Op Booking en Airbnb'], ['/promotie', 'Promotie'],
 ]
 
@@ -107,6 +108,7 @@ function Beheer({ session }) {
             <Route path="/fotos" element={<Fotos />} />
             <Route path="/faciliteiten" element={<Faciliteiten />} />
             <Route path="/omgeving" element={<Omgeving />} />
+            <Route path="/inbox" element={<Inbox />} />
             <Route path="/reviews" element={<Reviews />} />
             <Route path="/prijzen" element={<Prijzen />} />
             <Route path="/kanalen" element={<Kanalen />} />
