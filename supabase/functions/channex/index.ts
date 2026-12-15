@@ -6,6 +6,11 @@
 //   kanalen  eenmalige link naar het Channex-scherm waarin de eigenaar Airbnb/Booking koppelt (iframe)
 //   ophalen  openstaande boekingen bij Channex ophalen (vangnet als een webhook gemist is)
 //   status   is Channex ingesteld, welke kanalen hangen eraan
+// Gasteninbox (zie berichten.ts), body { actie, house_id, ... }:
+//   inbox            gesprekken en reviews (verversen: true haalt eerst nieuwe op bij Channex)
+//   gesprek          { gesprek_id } berichten van één gesprek, markeert als gelezen
+//   stuur            { gesprek_id, tekst } antwoord naar de gast via Airbnb/Booking/Expedia
+//   review_antwoord  { review_id, tekst } openbaar antwoord op een review
 // Van Channex (webhook, header x-huusta-secret): { event, property_id, payload }
 // Nachtelijke run (GitHub Actions, header x-huusta-secret): { actie: "nacht" }
 //
@@ -14,6 +19,10 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { afgeleidGeheim, channexConfig, cx, cxAll, ChannexError } from "./api.ts";
 import { beschikbaarheid, tarieven, type Unit } from "./ari.ts";
+import {
+  beantwoordReview, berichtWebhook, BERICHT_EVENTS, mailMelder, openGesprek, stuurBericht,
+  verversGesprekken, verversReviews, zorgVoorBerichtenApp,
+} from "./berichten.ts";
 
 const DAGEN = 500; // Channex bewaart standaard 500 dagen vooruit
 const cors = {
@@ -135,9 +144,13 @@ async function koppel(ctx: Ctx, houseId: string) {
   }
 
   const webhook = await zorgVoorWebhook();
+  const berichtenApp = await zorgVoorBerichtenApp(pid!).catch(async (e) => {
+    await log(ctx, houseId, "koppel", false, `Berichten-app niet aangezet: ${(e as Error).message}`);
+    return "fout";
+  });
   await ctx.admin.from("onboarding_steps").update({ status: "bezig", updated_at: new Date().toISOString() })
     .eq("owner_id", house.owner_id).eq("step", "kanalen").eq("status", "open");
-  await log(ctx, houseId, "koppel", true, `Gekoppeld aan Channex (${units.length} eenheden)`, { property_id: pid, webhook });
+  await log(ctx, houseId, "koppel", true, `Gekoppeld aan Channex (${units.length} eenheden)`, { property_id: pid, webhook, berichtenApp });
   return { property_id: pid, eenheden: units.length, ...(await sync(ctx, houseId)) };
 }
 
@@ -147,7 +160,7 @@ async function zorgVoorWebhook() {
   const geheim = await afgeleidGeheim(channexConfig().key);
   const webhook = {
     callback_url: url, property_id: null, is_global: true, is_active: true, send_data: true,
-    event_mask: "booking;booking_unmapped_room;booking_unmapped_rate;sync_error;new_channel;disconnect_channel",
+    event_mask: ["booking", "booking_unmapped_room", "booking_unmapped_rate", "sync_error", "new_channel", "disconnect_channel", ...BERICHT_EVENTS].join(";"),
     headers: { "x-huusta-secret": geheim }, request_params: {},
   };
   const alle = await cxAll("/webhooks");
@@ -252,6 +265,7 @@ async function ophalen(ctx: Ctx) {
 
 async function webhook(ctx: Ctx, body: any) {
   const ev = body.event as string;
+  if (BERICHT_EVENTS.includes(ev)) return berichtWebhook(ctx, body, deps.melden(ctx));
   if (ev === "booking" || ev?.startsWith("booking_new") || ev === "booking_modification" || ev === "booking_cancellation") {
     const revId = body.payload?.revision_id;
     if (!revId) return ophalen(ctx);
@@ -279,6 +293,7 @@ async function webhook(ctx: Ctx, body: any) {
 // Te vervangen in tests (zie test.ts): de databaseclients.
 export const deps = {
   admin: (): SupabaseClient => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!),
+  melden: (ctx: Ctx) => mailMelder(ctx),
   user: (req: Request): SupabaseClient => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   }),
@@ -303,6 +318,9 @@ export async function handler(req: Request): Promise<Response> {
         const { data: huizen } = await ctx.admin.from("houses").select("id, name").not("channex_property_id", "is", null);
         for (const h of huizen ?? []) {
           res[h.name ?? h.id] = await sync(ctx, h.id).catch((e) => ({ fout: (e as Error).message }));
+          // Vangnet voor gemiste webhooks: reviews bijwerken (stil als de berichten-app er niet is).
+          const { data: hp } = await ctx.admin.from("houses").select("channex_property_id").eq("id", h.id).single();
+          await verversReviews(ctx, h.id, hp!.channex_property_id).catch(() => {});
         }
         return json(res);
       }
@@ -350,6 +368,27 @@ export async function handler(req: Request): Promise<Response> {
         });
         return json({ url: `${cfg.server}/auth/exchange?${q}` });
       }
+      case "inbox": {
+        if (!house.channex_property_id) return json({ gesprekken: [], reviews: [], gekoppeld: false });
+        const fouten: string[] = [];
+        if (body.verversen) {
+          const pid = house.channex_property_id;
+          const beide = () => Promise.all([verversGesprekken(ctx, house.id, pid), verversReviews(ctx, house.id, pid)]);
+          await beide().catch(async (e) => {
+            // 403 = berichten-app staat nog niet aan voor dit huis: aanzetten en opnieuw proberen.
+            if (e instanceof ChannexError && e.status === 403) { await zorgVoorBerichtenApp(pid); return beide(); }
+            throw e;
+          }).catch((e) => fouten.push((e as Error).message));
+        }
+        const { data: gesprekken } = await ctx.admin.from("gast_gesprekken").select("*").eq("house_id", house.id)
+          .order("laatste_at", { ascending: false, nullsFirst: false }).limit(200);
+        const { data: reviews } = await ctx.admin.from("platform_reviews").select("*").eq("house_id", house.id)
+          .order("ontvangen_at", { ascending: false, nullsFirst: false }).limit(200);
+        return json({ gekoppeld: true, gesprekken: gesprekken ?? [], reviews: reviews ?? [], fouten });
+      }
+      case "gesprek": return json(await openGesprek(ctx, house.id, body.gesprek_id ?? ""));
+      case "stuur": return json(await stuurBericht(ctx, house.id, body.gesprek_id ?? "", body.tekst, user.id));
+      case "review_antwoord": return json(await beantwoordReview(ctx, house.id, body.review_id ?? "", body.tekst));
       default: return json({ error: "Onbekende actie" }, 400);
     }
   } catch (e) {
