@@ -77,7 +77,9 @@ export default function Onboarding({ owner, onChange }) {
   }) }
   const withdraw = (a) => run(async () => { must(await supabase.from('agreements').update({ status: 'ingetrokken' }).eq('id', a.id)) })
   const pk = packages.find((p) => p.code === offer.package)
-  const defaultFirst = pk ? (offer.billing === 'jaar' ? pk.first_year : Number(pk.setup) + Number(pk.monthly)) : null
+  const terms = Number(pk?.setup_terms || 1)
+  const firstTerm = pk ? (terms > 1 ? Number(pk.setup) - Math.round((Number(pk.setup) / terms) * 100) / 100 * (terms - 1) : Number(pk.setup)) : 0
+  const defaultFirst = pk ? (offer.billing === 'jaar' ? pk.first_year : Math.round((firstTerm + Number(pk.monthly)) * 100) / 100) : null
 
   const start = () => run(async () => { must(await supabase.rpc('onboarding_start', { p_owner: owner.id })) })
   const setStatus = (s, status) => run(async () => { must(await supabase.from('onboarding_steps').update({ status }).eq('id', s.id)) })
@@ -111,7 +113,7 @@ export default function Onboarding({ owner, onChange }) {
         <div className="stack" style={{ gap: 6, marginBottom: 12 }}>
           {offers.map((a) => (
             <div key={a.id} className="small">
-              <b>{a.package}</b> · {a.billing === 'jaar' ? 'eerste jaar in één keer' : 'opzet + per maand'} · eerste betaling {eur(a.first_amount)} excl. btw ·{' '}
+              <b>{a.package}</b> · {a.billing === 'jaar' ? 'eerste jaar in één keer' : a.setup_terms > 1 ? `opzet in ${a.setup_terms} termijnen + per maand` : 'opzet + per maand'} · eerste betaling {eur(a.first_amount)} excl. btw ·{' '}
               <span className="badge">{OFFER_STATUS[a.status] || a.status}</span>
               {a.token && ['verstuurd', 'geaccepteerd'].includes(a.status) && <> · <button type="button" className="link" onClick={() => navigator.clipboard?.writeText(`https://huusta.com/offerte/#${a.token}`)}>Kopieer link</button> · <button type="button" className="link" onClick={() => withdraw(a)} disabled={busy}>Intrekken</button></>}
               {a.accepted_at && <div className="muted">Akkoord van {a.accepted_name} op {fmtDate(a.accepted_at)}{a.paid_at && `, betaald ${fmtDate(a.paid_at)}`}</div>}
@@ -120,7 +122,7 @@ export default function Onboarding({ owner, onChange }) {
         </div>
       )}
       {subs.map((sb) => (
-        <p key={sb.id} className="small">Abonnement {sb.package}: <b>{SUB_STATUS[sb.status] || sb.status}</b>, {eur(sb.amount)} per maand excl. btw, afschrijven vanaf {new Date(sb.start_date).toLocaleDateString('nl-NL')}{!sb.mollie_subscription_id && <span className="error small"> (nog niet in Mollie)</span>}</p>
+        <p key={sb.id} className="small">{sb.soort === 'opzet_termijn' ? 'Opzettermijnen' : 'Abonnement'} {sb.package}: <b>{SUB_STATUS[sb.status] || sb.status}</b>, {eur(sb.amount)} per {sb.soort === 'opzet_termijn' ? 'termijn' : 'maand'} excl. btw, afschrijven vanaf {new Date(sb.start_date).toLocaleDateString('nl-NL')}{!sb.mollie_subscription_id && <span className="error small"> (nog niet in Mollie)</span>}</p>
       ))}
       {invoices.length > 0 && (
         <p className="small muted">Facturen: {invoices.map((i) => `${i.number || 'concept'} ${eur(i.amount)} ${i.status}`).join(' · ')}</p>
@@ -129,7 +131,7 @@ export default function Onboarding({ owner, onChange }) {
         <form onSubmit={makeOffer} className="stack" style={{ gap: 8, marginBottom: 16 }}>
           <div className="grid2">
             <label>Pakket<select value={offer.package} onChange={(e) => setOffer({ ...offer, package: e.target.value })}>
-              {packages.map((p) => <option key={p.code} value={p.code}>{p.name} ({eur(p.monthly)} p/m)</option>)}
+              {packages.map((p) => <option key={p.code} value={p.code}>{p.name} ({eur(p.monthly)} p/m, opzet {eur(p.setup)}{p.setup_terms > 1 ? ` in ${p.setup_terms} termijnen` : ''})</option>)}
             </select></label>
             <label>Betaalwijze<select value={offer.billing} onChange={(e) => setOffer({ ...offer, billing: e.target.value })}>
               <option value="maand">Opzet + per maand</option><option value="jaar">Eerste jaar in één bedrag</option>

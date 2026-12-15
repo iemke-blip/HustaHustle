@@ -39,6 +39,10 @@ async function mollie(method: string, path: string, body?: unknown) {
 const incl = (excl: number, vat: number) => Math.round(excl * (100 + vat)) / 100;
 const money = (v: number) => ({ currency: "EUR", value: v.toFixed(2) });
 const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+// Opzet in termijnen: gelijke vervolgtermijnen, de eerste vangt het afrondingsverschil op.
+const termijn = (setup: number, terms: number) => Math.round((setup / terms) * 100) / 100;
+const eersteTermijn = (setup: number, terms: number) =>
+  terms > 1 ? Math.round((setup - termijn(setup, terms) * (terms - 1)) * 100) / 100 : setup;
 function addMonths(d: Date, n: number) {
   const r = new Date(d);
   r.setUTCMonth(r.getUTCMonth() + n);
@@ -72,10 +76,12 @@ async function accepteer(req: Request, body: { token?: string; naam?: string; bi
   const s = db();
   // Klant kiest op de offerte zelf: per maand of het eerste jaar vooruit (met korting).
   if ((body.billing === "maand" || body.billing === "jaar") && body.billing !== a.billing && a.status !== "geaccepteerd") {
-    const { data: pk } = await s.from("packages").select("setup, monthly, first_year").eq("code", a.package).maybeSingle();
+    const { data: pk } = await s.from("packages").select("first_year").eq("code", a.package).maybeSingle();
     if (pk) {
       a.billing = body.billing;
-      a.first_amount = body.billing === "jaar" ? Number(pk.first_year) : Number(pk.setup) + Number(pk.monthly);
+      a.first_amount = body.billing === "jaar"
+        ? Number(pk.first_year)
+        : eersteTermijn(Number(a.setup_price), Number(a.setup_terms || 1)) + Number(a.monthly_price);
       await s.from("agreements").update({ billing: a.billing, first_amount: a.first_amount }).eq("id", a.id);
     }
   }
@@ -97,8 +103,11 @@ async function accepteer(req: Request, body: { token?: string; naam?: string; bi
   }
 
   const pkg = a.packageName;
+  const terms = a.billing === "maand" ? Number(a.setup_terms || 1) : 1;
   const description = a.billing === "jaar"
     ? `Huusta ${pkg}: opzet + eerste 12 maanden`
+    : terms > 1
+    ? `Huusta ${pkg}: opzet termijn 1 van ${terms} + eerste maand`
     : `Huusta ${pkg}: opzet + eerste maand`;
   const amount = incl(Number(a.first_amount), Number(a.vat_rate));
   const p = await mollie("POST", "/payments", {
@@ -174,6 +183,37 @@ async function eersteBetaald(p: any) {
     await s.from("tasks").insert({ owner_id: a.owner_id, title: `Abonnement handmatig aanmaken in Mollie (${subErr})` });
   }
 
+  // Opzet in termijnen (Plus/Premium): termijn 2..n maandelijks, gelijk met het maandabonnement.
+  const terms = a.billing === "maand" ? Number(a.setup_terms || 1) : 1;
+  if (terms > 1) {
+    const t = termijn(Number(a.setup_price), terms);
+    let tId: string | null = null;
+    let tErr: string | null = null;
+    try {
+      const ts = await mollie("POST", `/customers/${p.customerId}/subscriptions`, {
+        amount: money(incl(t, Number(a.vat_rate))),
+        interval: "1 month",
+        times: terms - 1,
+        startDate: isoDate(start),
+        description: `Huusta ${a.package} opzet, termijn 2 tot en met ${terms} (${a.id.slice(0, 8)})`,
+        mandateId: p.mandateId,
+        webhookUrl: FN_URL,
+        metadata: { agreement_id: a.id, owner_id: a.owner_id, soort: "opzet_termijn" },
+      });
+      tId = ts.id;
+    } catch (e) {
+      tErr = (e as Error).message;
+    }
+    await s.from("subscriptions").insert({
+      owner_id: a.owner_id, agreement_id: a.id, package: a.package, amount: t, vat_rate: a.vat_rate,
+      start_date: isoDate(start), mollie_customer_id: p.customerId, mollie_mandate_id: p.mandateId,
+      mollie_subscription_id: tId, status: "actief", soort: "opzet_termijn",
+    });
+    if (tErr) {
+      await s.from("tasks").insert({ owner_id: a.owner_id, title: `Opzettermijnen handmatig aanmaken in Mollie (${tErr})` });
+    }
+  }
+
   // Onboarding starten en de eerste drie stappen afvinken.
   await s.rpc("onboarding_start", { p_owner: a.owner_id, p_package: a.package });
   await s.from("onboarding_steps").update({ status: "klaar" }).eq("owner_id", a.owner_id)
@@ -195,7 +235,8 @@ async function abonnementBetaling(p: any) {
     const nr = paid ? (await s.rpc("next_invoice_number")).data : null;
     const today = new Date();
     await s.from("invoices").insert({
-      owner_id: sub.owner_id, subscription_id: sub.id, agreement_id: sub.agreement_id, kind: "maand",
+      owner_id: sub.owner_id, subscription_id: sub.id, agreement_id: sub.agreement_id,
+      kind: sub.soort === "opzet_termijn" ? "termijn" : "maand",
       description: p.description, number: nr, amount, amount_excl: sub.amount,
       vat: Math.round((amount - Number(sub.amount)) * 100) / 100, mollie_payment_id: p.id,
       status: paid ? "betaald" : failed ? "mislukt" : "open", paid_at: paid ? today.toISOString() : null,
