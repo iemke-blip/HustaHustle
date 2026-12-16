@@ -27,3 +27,9 @@ Uitrollen: kopieer deze map naar `p/` op de site waar `/voorbeeld/template/` sta
   Wisseldag (13 dec): `pricing.changeover` en `seasons[].changeover` ('vrij' of een dag, leeg = basis); de kalender
   maakt andere aankomst-/vertrekdagen en te korte verblijven grijs (CalendarMonth `closed`), Channex krijgt
   closed_to_arrival/closed_to_departure.
+- Direct boeken (16 dec): blok "Waarom direct bij ons boeken?" (`VHDirect` in `kit/Extra.jsx`, na de beschikbaarheid) met de extra's
+  die de eigenaar op mijn.huusta.com/Promotie aanzet (`content.direct = { extras: { <sleutel>: { aan, tekst } }, eigen: [{ titel, tekst }] }`),
+  plus de terugkeercode voor oud-gasten (`content.terugkeer = { aan, code, pct, min_nights }`). Live alleen wat aan staat; voorbeeldsites
+  zonder keuze tonen een gemarkeerd voorbeeld. Het boekscherm heeft een kortingscodeveld (aanbiedingen met code + terugkeercode,
+  `kortingscode()` in prijs.js) en de lijst "Inbegrepen als je direct boekt"; de gastenmap toont de terugkeercode.
+  Let op: codes staan in de publieke content; bij echt online boeken (Mollie) de code ook op de server controleren.

@@ -119,3 +119,18 @@ export function magVertrek(aankomst, vertrek, p) {
   const w = wisseldag(aankomst, p)
   return w == null || weekdag(vertrek) === w
 }
+
+// Kortingscode in het boekingsformulier van de eigen site (aanbiedingen met code en de terugkeercode voor oud-gasten).
+// codes: [{ code, pct, from, to, min_nights, titel }]; from/to gelden voor de aankomstdatum. Geeft { code, pct, titel } of null.
+export function kortingscode(invoer, codes, aankomst, nachten) {
+  const k = String(invoer || '').trim().toUpperCase()
+  if (!k) return null
+  for (const c of codes || []) {
+    if (!c || String(c.code || '').trim().toUpperCase() !== k || !(Number(c.pct) > 0)) continue
+    if (c.from && aankomst < c.from) continue
+    if (c.to && aankomst > c.to) continue
+    if (Number(c.min_nights) > 0 && nachten < Number(c.min_nights)) continue
+    return { code: k, pct: Math.min(100, Number(c.pct)), titel: c.titel || '' }
+  }
+  return null
+}

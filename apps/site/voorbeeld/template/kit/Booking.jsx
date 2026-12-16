@@ -26,6 +26,11 @@ function PayMethod({ id, label, sub, sel, set }) {
     <span style={{ display: 'flex', flexDirection: 'column' }}><strong style={{ fontSize: 17 }}>{label}</strong><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{sub}</span></span>
   </button>;
 }
+const CT = {
+  nl: { veld: 'Kortingscode', opt: 'optioneel', toep: 'Toepassen', code: 'Kortingscode', ok: p => 'Je krijgt ' + p + '% korting op het verblijf.', fout: 'Deze code werkt niet', foutP: 'Controleer de code. Sommige codes gelden alleen in een bepaalde periode of vanaf een aantal nachten.' },
+  en: { veld: 'Discount code', opt: 'optional', toep: 'Apply', code: 'Discount code', ok: p => 'You get ' + p + '% off your stay.', fout: 'This code does not work', foutP: 'Please check the code. Some codes only apply in certain periods or from a minimum number of nights.' },
+  de: { veld: 'Rabattcode', opt: 'optional', toep: 'Anwenden', code: 'Rabattcode', ok: p => 'Sie erhalten ' + p + ' % Rabatt auf den Aufenthalt.', fout: 'Dieser Code funktioniert nicht', foutP: 'Bitte prüfen Sie den Code. Manche Codes gelten nur in bestimmten Zeiträumen oder ab einer Mindestzahl von Nächten.' },
+};
 function BookingScreen({ m, n, house, onNav, unit }) {
   const U = window.VH_DATA.units[unit] || window.VH_DATA.units[Object.keys(window.VH_DATA.units)[0]];
   const vhS = window.vhS;
@@ -36,6 +41,9 @@ function BookingScreen({ m, n, house, onNav, unit }) {
   const [kids, setKids] = React.useState(Math.max(0, Math.min(2, (U.max || 8) - Math.max(1, Math.min(6, (U.max || 8) - 2)))));
   const [pay, setPay] = React.useState('ideal');
   const [err, setErr] = React.useState(false);
+  const [code, setCode] = React.useState('');
+  const [codeIn, setCodeIn] = React.useState('');
+  const [codeFout, setCodeFout] = React.useState(false);
   const nights = K.nachten;
   const guests = adults + kids;
   // Prijs volgens de prijsregels (Home.jsx vhVerblijf); zonder prijsregels de oude schatting met de hoogste prijs.
@@ -44,6 +52,10 @@ function BookingScreen({ m, n, house, onNav, unit }) {
   const lines = [ok ? { label: nights + ' ' + u('nachten') + (vhS('prijsSchatting', false) ? ' (' + u('schatting') + ')' : ''), amount: R.sub }
     : { label: nights + ' ' + u('nachten') + ' × ' + eur(U.top) + ' ' + vhS('peakLabel', '(krokus)'), amount: nights * U.top }];
   if (ok && R.korting) lines.push({ label: (KL[R.korting.soort][document.documentElement.lang] || KL[R.korting.soort].nl) + ' ' + R.korting.pct + '%', amount: -R.korting.bedrag });
+  // Kortingscode (aanbiedingen met code en terugkeercode voor oud-gasten, preview.js zet vhS('codes')), over de verblijfsprijs.
+  const lgC = document.documentElement.lang;
+  const KC = code && window.VHPrijs && window.VHPrijs.kortingscode ? window.VHPrijs.kortingscode(code, vhS('codes', []), K.iso(K.start), nights) : null;
+  if (KC) { const basis = ok ? R.totaal : nights * U.top; lines.push({ label: (CT[lgC] || CT.nl).code + ' ' + KC.code + ' (' + KC.pct + '%)', amount: -Math.round(basis * KC.pct / 100) }); }
   if (!ok || U.clean > 0) lines.push({ label: u('Eindschoonmaak'), amount: U.clean });
   lines.push({ label: u('Toeristenbelasting') + ' (' + adults + ' × ' + nights + ' × € 3,50, ' + u('schatting') + ')', amount: Math.round(adults * nights * 3.5) });
   const total = lines.reduce((s, l) => s + l.amount, 0);
@@ -59,6 +71,14 @@ function BookingScreen({ m, n, house, onNav, unit }) {
       <span style={{ display: 'flex', gap: 10 }}><Icon name="key-round" />{u('Aankomst vanaf 16:00, vertrek voor 10:00')}</span>
       <span style={{ display: 'flex', gap: 10 }}><Icon name="shield-check" />{u('Gratis annuleren tot 30 dagen voor aankomst')}</span>
     </div>
+    {vhS('codes', []).length > 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <FormField label={(CT[lgC] || CT.nl).veld} optionalLabel={(CT[lgC] || CT.nl).opt} value={codeIn} onChange={e => { setCodeIn(e.target.value); setCodeFout(false); }} style={{ flex: '1 1 200px' }} />
+        <Button variant="secondary" onClick={() => { const ok2 = window.VHPrijs && window.VHPrijs.kortingscode && window.VHPrijs.kortingscode(codeIn, vhS('codes', []), K.iso(K.start), nights); setCode(ok2 ? codeIn : ''); setCodeFout(!ok2); }}>{(CT[lgC] || CT.nl).toep}</Button>
+      </div>
+      {KC && <span style={{ fontSize: 16, color: 'var(--text-2)' }}>{(CT[lgC] || CT.nl).ok(KC.pct)}</span>}
+      {codeFout && <ErrorMessage title={(CT[lgC] || CT.nl).fout}>{(CT[lgC] || CT.nl).foutP}</ErrorMessage>}
+    </div>}
     <ErrorMessage variant="info" title={u('Geen extra kosten later')}>{u('Het totaal rechts is het totaal. Borg € 300 wordt niet afgeschreven, alleen gereserveerd.')}</ErrorMessage></Card>;
   if (step === 2) body = <Card><h2 style={{ fontSize: 26 }}>{u('Jouw gegevens')}</h2>
     <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '1fr 1fr', gap: 16 }}>
@@ -95,6 +115,7 @@ function BookingScreen({ m, n, house, onNav, unit }) {
         {!m && <div style={{ position: 'sticky', top: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span style={vhLabel}>{house.name}</span><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{stayLine}</span>
           <PriceBlock lines={lines} cta={null} totalLabel={u('Totaal')} />
+          {window.VHDirectKort && <window.VHDirectKort lang={lg} />}
         </div>}
       </div>
     </Container>

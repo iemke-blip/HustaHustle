@@ -297,3 +297,70 @@ function PhotoOverlay({ m, onClose, house }) {
 }
 Object.assign(window, { VHBlog: Blog, VHAreaPhotos: AreaPhotos, VHSfeer: Sfeer, VHPractical: Practical, VHFood: FoodSection, VH_ROOMS: ROOMS, VHRoomTour: RoomTour, VHFloorPlan: FloorPlan, VHPhotoOverlay: PhotoOverlay, vhRoomList: roomList, vhRoomUnits: roomUnits, VH_ROOM_PHOTOS: ROOM_PHOTOS, VH_AMEN: AMEN });
 })();
+// Voordelen van direct boeken (Iemke 16 dec). De eigenaar zet extra's aan op mijn.huusta.com (Promotie); preview.js
+// zet vhS('direct') = { items: [{ key, tekst }], eigen: [{ titel, tekst }], terugkeer: { pct } | null, voorbeeld? }.
+// Zonder vhS('direct') (voorbeeldhuizen) een voorbeeldset; null (live site zonder keuze) = geen blok.
+// Eigen tekst van de eigenaar vervangt de standaarduitleg (blijft in zijn eigen taal, zoals zijn andere teksten).
+(() => {
+const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
+const { Button, Icon, ErrorMessage } = NS;
+const { VHSection: Section, VHSectionHead: SectionHead, vhLabel, vhS } = window;
+const DIRECT = {
+  geenkosten: ['badge-percent', { nl: ['Geen boekingskosten', 'Je betaalt alleen de prijs van het huis, zonder boekingskosten van een platform.'], en: ['No booking fees', 'You only pay the price of the house, without booking fees from a platform.'], de: ['Keine Buchungsgebühren', 'Sie zahlen nur den Preis des Hauses, ohne Buchungsgebühren einer Plattform.'] }],
+  besteprijs: ['tag', { nl: ['Altijd de beste prijs', 'Hier betaal je nooit meer dan op andere sites.'], en: ['Always the best price', 'You never pay more here than on other sites.'], de: ['Immer der beste Preis', 'Hier zahlen Sie nie mehr als auf anderen Seiten.'] }],
+  welkom: ['gift', { nl: ['Welkomstpakket', 'Bij aankomst staat er iets lekkers voor je klaar.'], en: ['Welcome pack', 'Something tasty is waiting for you when you arrive.'], de: ['Willkommenspaket', 'Bei Ankunft wartet eine kleine Überraschung auf Sie.'] }],
+  vroeglaat: ['clock', { nl: ['Eerder in, later uit', 'Als het past, mag je eerder inchecken of later vertrekken.'], en: ['Early check-in, late check-out', 'When possible, you can check in earlier or leave later.'], de: ['Früher an, später ab', 'Wenn es passt, dürfen Sie früher einchecken oder später abreisen.'] }],
+  beddengoed: ['bed-double', { nl: ['Bedden opgemaakt', 'Beddengoed en handdoeken zijn inbegrepen.'], en: ['Beds made up', 'Bed linen and towels are included.'], de: ['Betten bezogen', 'Bettwäsche und Handtücher sind inklusive.'] }],
+  sauna: ['flame', { nl: ['Sauna inbegrepen', 'Gebruik van de sauna zonder extra kosten.'], en: ['Sauna included', 'Use of the sauna at no extra cost.'], de: ['Sauna inklusive', 'Nutzung der Sauna ohne Aufpreis.'] }],
+  parkeren: ['car', { nl: ['Gratis parkeren', 'Parkeren bij het huis zonder extra kosten.'], en: ['Free parking', 'Parking at the house at no extra cost.'], de: ['Kostenlos parken', 'Parken am Haus ohne Aufpreis.'] }],
+  annuleren: ['shield-check', { nl: ['Soepeler annuleren', 'Ruimere annuleringsvoorwaarden dan via de boekingsplatforms.'], en: ['More flexible cancellation', 'More generous cancellation terms than on the booking platforms.'], de: ['Flexiblere Stornierung', 'Großzügigere Stornobedingungen als über die Buchungsplattformen.'] }],
+  partner: ['ticket', { nl: ['Korting in de buurt', 'Korting bij een van onze favoriete adressen in de buurt.'], en: ['Discount nearby', 'A discount at one of our favourite places nearby.'], de: ['Rabatt in der Nähe', 'Rabatt bei einer unserer Lieblingsadressen in der Nähe.'] }],
+  contact: ['message-circle', { nl: ['Direct contact met de eigenaar', 'Je vragen gaan rechtstreeks naar ons, zonder tussenpersoon.'], en: ['Talk to the owner directly', 'Your questions come straight to us, no middleman.'], de: ['Direkter Kontakt zum Eigentümer', 'Ihre Fragen gehen direkt an uns, ohne Vermittler.'] }],
+};
+const DT = {
+  nl: { k: 'Direct boeken', t: 'Waarom direct bij ons boeken?', p: 'Boek je via deze site, dan krijg je er dit bij.', terug: ['Korting als je terugkomt', p => p + '% korting op je volgende verblijf als je weer direct boekt.'], cta: 'Bekijk beschikbaarheid',
+    vb: 'Zo werkt het', vbP: 'Dit is een voorbeeld. Welke voordelen jouw gasten krijgen als ze direct boeken, zet je zelf aan in je beheeromgeving: een welkomstpakket, eerder inchecken, korting voor terugkerende gasten of iets eigens. Zo kiezen gasten eerder voor je eigen site dan voor Booking of Airbnb, en hou jij de commissie zelf.', kort: 'Inbegrepen als je direct boekt' },
+  en: { k: 'Book direct', t: 'Why book directly with us?', p: 'Book through this site and you get the following.', terug: ['Discount when you return', p => p + '% off your next stay when you book directly again.'], cta: 'See availability',
+    vb: 'How it works', vbP: 'This is an example. You choose which perks your guests get for booking directly in your owner dashboard: a welcome pack, early check-in, a discount for returning guests or something of your own.', kort: 'Included when you book direct' },
+  de: { k: 'Direkt buchen', t: 'Warum direkt bei uns buchen?', p: 'Wenn Sie über diese Seite buchen, bekommen Sie Folgendes dazu.', terug: ['Rabatt, wenn Sie wiederkommen', p => p + ' % Rabatt auf Ihren nächsten Aufenthalt, wenn Sie wieder direkt buchen.'], cta: 'Verfügbarkeit ansehen',
+    vb: 'So funktioniert es', vbP: 'Dies ist ein Beispiel. Welche Vorteile Ihre Gäste bei einer Direktbuchung bekommen, legen Sie selbst in Ihrer Verwaltung fest: ein Willkommenspaket, früher Check-in, Rabatt für Stammgäste oder etwas Eigenes.', kort: 'Inklusive bei Direktbuchung' },
+};
+const VOORBEELD = { voorbeeld: true, items: ['geenkosten', 'welkom', 'vroeglaat', 'beddengoed', 'annuleren', 'contact'].map(key => ({ key, tekst: '' })), eigen: [], terugkeer: { pct: 10 } };
+// Lijst van [icoon, titel, tekst] in de gekozen taal.
+function directLijst(lang) {
+  const D = vhS('direct', VOORBEELD);
+  if (!D) return null;
+  const T = DT[lang] || DT.nl;
+  const rows = (D.items || []).filter(x => DIRECT[x.key]).map(x => { const [ic, tx] = DIRECT[x.key]; const [h, p] = tx[lang] || tx.nl; return [ic, h, x.tekst || p]; });
+  if (D.terugkeer && D.terugkeer.pct > 0) rows.push(['repeat', T.terug[0], T.terug[1](D.terugkeer.pct)]);
+  (D.eigen || []).forEach(e => rows.push(['sparkles', e.titel, e.tekst]));
+  return rows.length ? { rows, voorbeeld: !!D.voorbeeld } : null;
+}
+function Direct({ m, lang, onNav }) {
+  const L = directLijst(lang);
+  if (!L) return null;
+  const T = DT[lang] || DT.nl;
+  return <Section m={m} id="direct-boeken">
+    <SectionHead m={m} kicker={T.k} title={T.t}>{T.p}</SectionHead>
+    {L.voorbeeld && <div style={{ marginBottom: 24 }}><ErrorMessage variant="info" title={T.vb}>{T.vbP}</ErrorMessage></div>}
+    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,minmax(0,1fr))', gap: m ? 16 : 24 }}>
+      {L.rows.map(([ic, h, p], i) => <div key={i} style={{ display: 'flex', gap: 14, padding: 20, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)' }}>
+        <span style={{ width: 44, height: 44, flex: 'none', display: 'grid', placeItems: 'center', borderRadius: 'var(--radius-md)', background: 'var(--accent-soft)', color: 'var(--accent-text)' }}><Icon name={ic} size={22} /></span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h3 style={{ fontSize: 19 }}>{h}</h3>{p && <p style={{ fontSize: 16, color: 'var(--text-2)', margin: 0 }}>{p}</p>}</div>
+      </div>)}
+    </div>
+    {onNav && <div style={{ marginTop: 24 }}><Button iconRight="arrow-right" full={m} onClick={() => onNav('boeken')}>{T.cta}</Button></div>}
+  </Section>;
+}
+// Korte versie voor het boekscherm.
+function DirectKort({ lang }) {
+  const L = directLijst(lang);
+  if (!L || L.voorbeeld) return null;
+  const T = DT[lang] || DT.nl;
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <span style={vhLabel}>{T.kort}</span>
+    {L.rows.map(([ic, h], i) => <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 16 }}><span style={{ color: 'var(--accent-text)', display: 'inline-flex' }}><Icon name={ic} size={18} /></span>{h}</span>)}
+  </div>;
+}
+Object.assign(window, { VHDirect: Direct, VHDirectKort: DirectKort });
+})();
