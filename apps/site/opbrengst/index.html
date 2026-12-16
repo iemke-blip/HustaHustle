@@ -125,7 +125,8 @@ details li{margin:.3rem 0}
 <li><strong>Bezetting.</strong> Per maand nemen we aan hoe vaak een goed gepresenteerd huis verhuurd is (bijvoorbeeld aan de kust 85 tot 90% in juli en augustus, rond 10% in de winter). Over het jaar komt dat neer op ongeveer een derde van de nachten. Dat zijn voorzichtige schattingen; de bandbreedte loopt van 25% minder tot 20% meer bezetting.</li>
 <li><strong>Eigen gebruik.</strong> De weken dat je er zelf bent, halen we af van de maanden die je kiest: de drukste of de rustigste.</li>
 <li><strong>Extra boekingen met een eigen site.</strong> Wie je huis op Airbnb of Booking.com ziet, zoekt het vaak daarna op Google op en komt zo op je eigen site. De prijs is daar hetzelfde als op de platforms, maar wie direct boekt krijgt er iets bij: een welkomstpakket, gratis sauna, korting op de skipas, beddengoed en handdoeken inbegrepen. Bij hotels is dit gemeten als het 'billboard-effect': hotels die op Expedia stonden, kregen 7 tot 26% meer boekingen via hun eigen kanalen (Cornell University, 2009 tot 2011). Voor vakantiehuizen is er nog geen eigen meting. We rekenen daarom standaard met +10%, aan de voorzichtige kant van die uitkomst; je kunt het zelf aanpassen. De kosten van de extra's (bijvoorbeeld een welkomstpakket) zijn niet meegerekend.</li>
-<li><strong>Kosten.</strong> Airbnb en Booking.com rekenen we met 15% commissie, een verhuurbureau met 28%, directe betalingen met 1,5% betaalkosten en het Huusta Basis-pakket met € 49 per maand (voorstel, excl. btw, eenmalige opzet niet meegerekend).</li>
+<li><strong>Kosten.</strong> Airbnb en Booking.com rekenen we met 15% commissie, een verhuurbureau met 28%, directe betalingen met 1,5% betaalkosten en de Huusta-pakketten met € 49 (Basis), € 99 (Plus) of € 149 (Premium) per maand, excl. btw. De eenmalige opzet (€ 195 of € 500) is niet meegerekend.</li>
+<li><strong>Verschil tussen de pakketten.</strong> Basis: eigen site naast de platforms, de agenda's lopen via iCal. Plus: een live koppeling (channel manager) met Airbnb, Booking.com en Expedia, met prijzen en beschikbaarheid direct gelijk en alle gastberichten op één plek. Dat geeft minder geblokkeerde nachten en snellere antwoorden; we rekenen met +5% boekingen, een aanname zonder eigen meting. Premium: daarbovenop dynamic pricing, prijzen die meebewegen met vakanties en drukte. AirDNA zag dat huizen met dynamische prijzen 14% meer opbrengst per beschikbare nacht hadden dan huizen met vaste prijzen (VS, 2026); wij rekenen voorzichtig met +10%. De promotie van Premium (blogs, social, je huis als merk) rekenen we als 10% meer gasten die direct boeken. Premium is nog niet beschikbaar.</li>
 <li><strong>Niet meegerekend:</strong> schoonmaak, toeristenbelasting, energie, onderhoud, verzekering en belasting over de huurinkomsten. Die verschillen per land en per huis.</li>
 </ul>
 </details>
@@ -163,7 +164,12 @@ var BEZET={
  bergen:[.60,.75,.60,.15,.05,.20,.50,.55,.25,.08,.03,.45],
  noorden:[.20,.35,.35,.20,.15,.45,.75,.65,.25,.12,.08,.25]};
 var MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
-var COMM_PLATFORM=.15,COMM_BUREAU=.28,BETAAL=.015,HUUSTA=49*12;
+var COMM_PLATFORM=.15,COMM_BUREAU=.28,BETAAL=.015;
+// Pakketten (prijzen 15 dec 2026). boek = extra boekingen, prijs = hogere opbrengst per nacht, direct = extra deel directe boekingen.
+var PAKKETTEN=[
+ {id:'basis',naam:'Basis',pm:49,boek:0,prijs:0,direct:0,uitleg:'eigen site, agenda via iCal'},
+ {id:'plus',naam:'Plus',pm:99,boek:.05,prijs:0,direct:0,uitleg:'live koppeling met alle platforms, gasteninbox: +5% boekingen'},
+ {id:'premium',naam:'Premium',pm:149,boek:.05,prijs:.10,direct:.10,soon:true,uitleg:'plus dynamic pricing (+10% opbrengst) en promotie (+10% direct)'}];
 var eur=function(v){return '€ '+Math.round(v).toLocaleString('nl-NL')};
 var r5=function(v){return Math.round(v/5)*5};
 var r100=function(v){return Math.round(v/100)*100};
@@ -222,14 +228,17 @@ function calc(){
   var o=r.mid.omzet,sh=parseFloat($('direct').value)/100;
   var plat=o*(1-COMM_PLATFORM),bur=o*(1-COMM_BUREAU),ex=1+parseFloat($('extra').value)/100;
   // Eigen site naast de platforms: platforms zijn de etalage, gasten zoeken je daarna op (billboard-effect) en boeken direct.
-  var hu=o*ex*(1-sh)*(1-COMM_PLATFORM)+o*ex*sh*(1-BETAAL)-HUUSTA;
-  r.netto={platform:plat,bureau:bur,huusta:hu};
+  // Per pakket (aannames, zie "Hoe rekenen we?"): extra boekingen, prijseffect en extra directe boekingen bovenop de eigen site.
+  var rows=PAKKETTEN.map(function(k){var e=ex*(1+k.boek),pr=1+k.prijs,d=Math.min(.9,sh+k.direct);
+    k.netto=o*e*pr*(1-d)*(1-COMM_PLATFORM)+o*e*pr*d*(1-BETAAL)-k.pm*12;k.d=d;return k});
+  r.netto={platform:plat,bureau:bur};rows.forEach(function(k){r.netto[k.id]=k.netto});
+  var best=rows.reduce(function(a,b){return b.netto>a.netto?b:a});
   $('netto').innerHTML=
    '<tr><td>Via een verhuurbureau<small>bureau rekent ca. 28%</small></td><td class="n">'+eur(r100(bur))+'</td></tr>'+
    '<tr><td>Alleen via Airbnb en Booking.com<small>ca. 15% commissie</small></td><td class="n">'+eur(r100(plat))+'</td></tr>'+
-   '<tr class="huusta"><td>Eigen site met Huusta, plus Airbnb en Booking.com<small>'+($('extra').value>0?'+'+$('extra').value+'% boekingen, ':'')+Math.round(sh*100)+'% boekt direct, zelfde prijs met extra\'s, zonder commissie; min € 49 per maand</small></td><td class="n">'+eur(r100(hu))+'</td></tr>';
-  var vb=hu-bur,vp=hu-plat;
-  $('verschil').textContent=vp>0?'Met een eigen site houd je ongeveer '+eur(r100(vp))+' per jaar meer over dan met alleen Airbnb en Booking.com, en '+eur(r100(vb))+' meer dan via een verhuurbureau.':'Bij deze getallen levert een eigen site nog weinig op ten opzichte van alleen Airbnb en Booking.com: dat verandert als meer gasten direct boeken.';
+   rows.map(function(k){return '<tr class="huusta"><td>Huusta '+k.naam+(k.soon?' <em>(binnenkort)</em>':'')+'<small>'+k.uitleg+'; '+Math.round(k.d*100)+'% direct; € '+k.pm+' per maand</small></td><td class="n">'+eur(r100(k.netto))+'<small>'+(k.netto>=plat?'+ ':'− ')+eur(r100(Math.abs(k.netto-plat)))+'</small></td></tr>'}).join('');
+  var vp=rows[0].netto-plat;
+  $('verschil').textContent=vp>0?'Al met Basis houd je ongeveer '+eur(r100(vp))+' per jaar meer over dan met alleen Airbnb en Booking.com. Met '+best.naam+' is dat '+eur(r100(best.netto-plat))+', en '+eur(r100(best.netto-bur))+' meer dan via een verhuurbureau.':'Bij deze getallen levert een eigen site nog weinig op ten opzichte van alleen Airbnb en Booking.com: dat verandert als meer gasten direct boeken.';
 }
 ['gasten','niveau','eigen','direct','extra'].forEach(function(id){$(id).addEventListener('input',calc)});
 calc();
@@ -253,7 +262,7 @@ f.addEventListener('submit',function(e){e.preventDefault();
   var tekst='Berekening op maat aangevraagd via huusta.com/opbrengst.\n'+
     'Invoer: '+r.land+', '+{kust:'kust',land:'platteland/meer',bergen:'bergen/ski',noorden:'Scandinavië'}[st.regio]+', '+r.gasten+' gasten, niveau '+$('niveau').selectedOptions[0].textContent+', eigen gebruik '+$('eigen').value+' wk ('+(st.wanneer==='hoog'?'hoogseizoen':'buiten seizoen')+'), '+$('direct').value+'% direct, +'+$('extra').value+'% boekingen door eigen site.\n'+
     'Indicatie: '+eur(r100(r.mid.omzet))+' bruto per jaar (bandbreedte '+eur(r100(r.lo.omzet))+' tot '+eur(r100(r.hi.omzet))+'), '+Math.round(r.mid.nachten)+' nachten, prijs rustige week '+eur(r.vanaf)+'.\n'+
-    'Netto: bureau '+eur(r100(r.netto.bureau))+', platforms '+eur(r100(r.netto.platform))+', eigen site met Huusta '+eur(r100(r.netto.huusta))+'.\n'+
+    'Netto: bureau '+eur(r100(r.netto.bureau))+', platforms '+eur(r100(r.netto.platform))+', Basis '+eur(r100(r.netto.basis))+', Plus '+eur(r100(r.netto.plus))+', Premium '+eur(r100(r.netto.premium))+'.\n'+
     (partner?'Partner: '+partner+'\n':'')+'Link: '+deelLink();
   var body={p_name:n.value.trim(),p_email:em.value.trim(),p_place:[plaats,r.land].filter(Boolean).join(', '),p_listing_url:l.value.trim()||null,p_phone:$('l-tel').value.trim()||null,p_message:tekst,p_utm:utm,p_website:$('l-website').value};
   var msg={email:'Dit e-mailadres lijkt niet te kloppen.',naam:'Vul je naam in.',te_vaak:'We hebben vandaag al een aanvraag van dit e-mailadres. We nemen contact met je op.'};
