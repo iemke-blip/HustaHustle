@@ -300,5 +300,47 @@
       "url": "https://huusta.com/p/#ca5dd92032bbfcd1feac6776"
     },
     "notitie": "Concept voor de mail rond de Second Home Beurs 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "propertissimo-137ab8c1",
+    "naam": "Propertissimo",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Nerja Este",
+      "plaats": "Nerja",
+      "foto": "https://ik.imagekit.io/propertissimo/infocasa/src_BZPAAP13040_333586_V0_8F72.jpg?tr=w-1600,ar-3-2,fo-auto",
+      "url": "https://huusta.com/p/#93d57effb4ecb07264298842"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs Maastricht 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "nelemans-29a4fbea",
+    "naam": "Nelemans Housing Solutions",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Daya Vieja",
+      "plaats": "Daya Vieja",
+      "foto": "https://nelemans.es/img/nieuwbouw-vrijstaande-woning-daya-vieja_186258_xl.jpg",
+      "url": "https://huusta.com/p/#8f35ac992f8c02e195c66474"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs Maastricht 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
+  },
+  {
+    "code": "casas-palmeras-a5c97425",
+    "naam": "Casas Palmeras",
+    "land": "Spanje",
+    "logo": null,
+    "concept": true,
+    "huis": {
+      "naam": "Villa Gran Alacant",
+      "plaats": "Gran Alacant",
+      "foto": "https://casaspalmeras.com/img/nieuwbouw-woningen-villa-gran-alacant_424288_xl.jpg",
+      "url": "https://huusta.com/p/#4881531bb387c99d79146b47"
+    },
+    "notitie": "Concept voor de mail rond de Second Home Beurs Maastricht 2027: alleen via deze link, niet in Google. Foto en huis uit hun eigen aanbod."
   }
 ]
