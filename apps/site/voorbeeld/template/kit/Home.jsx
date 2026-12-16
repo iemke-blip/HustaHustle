@@ -250,6 +250,7 @@ function HomeScreen(p) {
     <House {...p} />
     <window.VHSfeer m={m} />
     <Availability {...p} />
+    {window.VHDirect && <window.VHDirect m={m} lang={p.lang} onNav={p.onNav} />}
     <window.VHPractical m={m} />
     <Reviews {...p} />
     <Area {...p} />

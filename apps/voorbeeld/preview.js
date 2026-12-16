@@ -205,10 +205,33 @@
     // Gasten in de zoekbalk: nooit meer dan het huis toelaat (standaard 6, of minder als het maximum lager is).
     if (guests) ov.guests = Math.min(6, guests) + t(' gasten', ' guests', ' Gäste');
     var note = PI ? PI.note : pick(price.note, '');
-    var out = { site: site, data: data, ov: ov, note: note, lang: L };
+    directBoeken(c, site, L);
+    var out ={ site: site, data: data, ov: ov, note: note, lang: L };
     // Lege blokken aanvullen met feiten en (op voorbeeldsites) uitleg hoe we ze vullen; zie aanvul.js.
     if (window.VH_AANVUL) window.VH_AANVUL(h, c, out, LIVE);
     return out;
+  }
+
+  // Direct boeken (Iemke 16 dec): extra's die de eigenaar op mijn.huusta.com (Promotie) aanzet, plus de terugkeercode
+  // voor oud-gasten. content.direct = { extras: { <sleutel>: { aan, tekst } }, eigen: [{ titel, tekst }] },
+  // content.terugkeer = { aan, code, pct, min_nights }. Het blok staat in kit/Extra.jsx (VHDirect).
+  // Live: alleen wat de eigenaar aanzette (anders geen blok). Voorbeeldsite: zonder eigen keuze een gemarkeerd voorbeeld.
+  // site.codes = geldige kortingscodes voor het boekingsformulier (aanbiedingen met code + terugkeercode).
+  function directBoeken(c, site, L) {
+    var dx = c.direct || {}, ex = dx.extras || {};
+    var items = Object.keys(ex).filter(function (k) { return ex[k] && ex[k].aan; })
+      .map(function (k) { return { key: k, tekst: String(ex[k].tekst || '').trim() }; });
+    var eigen = (dx.eigen || []).filter(function (e) { return e && String(e.titel || '').trim(); })
+      .map(function (e) { return { titel: String(e.titel).trim(), tekst: String(e.tekst || '').trim() }; });
+    var tk = c.terugkeer || {};
+    var terug = tk.aan && Number(tk.pct) > 0 && String(tk.code || '').trim() ? { pct: Number(tk.pct), code: String(tk.code).trim().toUpperCase(), min: Number(tk.min_nights) || 0 } : null;
+    if (items.length || eigen.length || terug) site.direct = { items: items, eigen: eigen, terugkeer: terug ? { pct: terug.pct } : null };
+    else site.direct = LIVE ? null : { voorbeeld: true, items: ['geenkosten', 'welkom', 'vroeglaat', 'beddengoed', 'annuleren', 'contact'].map(function (k) { return { key: k, tekst: '' }; }), eigen: [], terugkeer: { pct: 10 } };
+    site.terugkeer = terug;
+    var vandaag = new Date().toISOString().slice(0, 10);
+    site.codes = (c.promos || []).filter(function (p) { return p && p.active && String(p.code || '').trim() && Number(p.pct) > 0 && (!p.to || p.to >= vandaag); })
+      .map(function (p) { return { code: String(p.code).trim(), pct: Number(p.pct), from: p.from || '', to: p.to || '', min_nights: Number(p.min_nights) || 0, titel: p.title || '' }; });
+    if (terug) site.codes.push({ code: terug.code, pct: terug.pct, min_nights: terug.min, titel: L === 'en' ? 'Returning guest' : L === 'de' ? 'Stammgast' : 'Terugkerende gast' });
   }
 
   // Heeft de eigenaar prijsregels ingesteld? (een basisprijs of minstens één seizoen met prijs)
