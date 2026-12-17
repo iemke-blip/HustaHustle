@@ -153,8 +153,9 @@ details li{margin:.3rem 0}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var P=window.VHPrijs;
-// Prijs per nacht in een rustige week voor 6 gasten, per type streek (afgeleid uit de Booking-metingen van dec 2026).
-var BASIS={kust:185,land:195,bergen:280,noorden:205};
+// Prijs per nacht in een rustige week voor 6 gasten, per type streek (afgeleid uit de Booking-metingen van dec 2026;
+// bergen 17 dec 20% lager na vergelijking met marktgemiddelden van AirDNA voor Saalbach en Zell am See).
+var BASIS={kust:185,land:195,bergen:225,noorden:205};
 // Prijsniveau per land t.o.v. het gemiddelde (aanname).
 var LANDEN=[['Spanje',.95,'kust'],['Frankrijk',1.1,'kust'],['Italië',1.1,'land'],['Portugal',.95,'kust'],['Oostenrijk',1,'bergen'],['Zwitserland',1.3,'bergen'],['Kroatië',1,'kust'],['Griekenland',1,'kust'],['Duitsland',.85,'land'],['België',.85,'land'],['Noorwegen',1.05,'noorden'],['Zweden',.9,'noorden'],['Anders',1,'kust']];
 // Bezetting per maand (jan..dec) voor een goed gepresenteerd huis (aanname).
