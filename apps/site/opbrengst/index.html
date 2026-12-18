@@ -65,10 +65,11 @@ details summary{cursor:pointer;font-weight:700}
 details li{margin:.3rem 0}
 .cta{margin-top:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1.5rem;scroll-margin-top:1rem}
 .cta ul{padding-left:1.2rem;margin:.4rem 0}
+label.check{display:flex;gap:.5rem;align-items:flex-start;font-weight:400;font-size:.9rem}label.check input{width:auto;margin-top:.3rem}
 .ok{color:#1f5b47;font-weight:600;margin:0}.fout{color:#b3261e;margin:0}
 .share{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:1rem;font-size:.9rem;color:var(--hh-ink-2)}
 </style></head><body>
-<header><div class="wrap"><a href="/" aria-label="Huusta home"><img src="/assets/huusta/logo-horizontal.svg" alt="huusta.com"></a><a class="btn" href="#maatwerk">Berekening op maat</a></div></header>
+<header><div class="wrap"><a href="/" aria-label="Huusta home"><img src="/assets/huusta/logo-horizontal.svg" alt="huusta.com"></a><a class="btn" href="#maatwerk">Rapport per mail</a></div></header>
 <main class="wrap">
 <h1>Wat kan je vakantiehuis opbrengen?</h1>
 <p class="lead">Heb je een tweede huis in het buitenland, of ben je er een aan het zoeken? Vul een paar dingen in en zie wat verhuur ongeveer oplevert per jaar en per maand, en wat je overhoudt via Airbnb, Booking.com, een verhuurbureau of je eigen site.</p>
@@ -132,19 +133,20 @@ details li{margin:.3rem 0}
 </details>
 
 <section class="card cta" id="maatwerk">
-<div><h2>Wil je een berekening op maat?</h2>
-<p>We zoeken echte vergelijkbare huizen in jouw buurt op en rekenen je huis (of het huis dat je wilt kopen) door met hun prijzen. Je krijgt de uitkomst binnen twee werkdagen per mail.</p>
-<ul><li>Gratis en zonder verplichting</li><li>Met de referentiehuizen erbij, zodat je ziet waar het op gebaseerd is</li><li>Liever eerst mailen? <a href="mailto:hallo@huusta.com">hallo@huusta.com</a></li></ul></div>
+<div><h2>Krijg je rapport per mail</h2>
+<p>Je berekening, met de opbrengst per maand en wat je overhoudt per manier van verhuren, meteen in je inbox. Handig om te bewaren of te delen.</p>
+<ul><li>Gratis en zonder verplichting</li><li>Vul je de plaats van het huis in, dan krijg je binnen twee werkdagen ook een berekening op maat, met echte vergelijkbare huizen in jouw buurt</li><li>Liever eerst mailen? <a href="mailto:hallo@huusta.com">hallo@huusta.com</a></li></ul></div>
 <form id="leadform" novalidate>
 <label>Naam<input id="l-naam" autocomplete="name" required></label>
 <label>E-mail<input id="l-email" type="email" autocomplete="email" required></label>
-<label>Plaats of streek van het huis <small>(zo precies mogelijk)</small><input id="l-plaats" placeholder="bijv. Jávea, Costa Blanca"></label>
+<label>Plaats of streek van het huis <small>(niet verplicht, voor de berekening op maat)</small><input id="l-plaats" placeholder="bijv. Jávea, Costa Blanca"></label>
 <label>Link naar het huis <small>(niet verplicht: advertentie, eigen site of makelaar)</small><input id="l-link" type="url" placeholder="https://"></label>
-<label>Telefoon <small>(niet verplicht)</small><input id="l-tel" type="tel" autocomplete="tel"></label>
+<label class="check"><input id="l-ok-mail" type="checkbox"> <span>Huusta mag me af en toe mailen met tips over verhuren (hooguit een paar keer per maand). Afmelden kan altijd.</span></label>
 <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><input id="l-website" tabindex="-1" autocomplete="off"></div>
-<button class="btn" type="submit">Stuur mij een berekening op maat</button>
-<p class="ok" id="l-ok" role="status" hidden>Dank je wel! Je krijgt de berekening binnen twee werkdagen per mail.</p>
+<button class="btn" type="submit">Mail mij mijn rapport</button>
+<p class="ok" id="l-ok" role="status" hidden>Verstuurd! Je rapport staat binnen een paar minuten in je inbox. Niets ontvangen? Kijk even bij je spam.</p>
 <p class="fout" id="l-err" role="alert" hidden></p>
+<p class="note" style="margin:0">We gebruiken je gegevens alleen voor dit rapport en, als je dat aanvinkt, voor tips. Zie onze <a href="/voorwaarden/">voorwaarden</a>.</p>
 </form>
 </section>
 <p class="note" style="margin-top:1.5rem">Meer weten over wat een eigen site met Huusta inhoudt? Zie <a href="/alles/">alles wat Huusta voor je huis doet</a>.</p>
@@ -250,7 +252,7 @@ function deelLink(){var u=new URL(location.origin+location.pathname);
   ['partner','ref','utm_source','utm_medium','utm_campaign'].forEach(function(k){if(q.get(k))u.searchParams.set(k,q.get(k))});return u.toString()}
 $('deel').addEventListener('click',function(){var l=deelLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(function(){$('deel-ok').textContent='Gekopieerd'},function(){$('deel-ok').textContent=l})});
 
-// Berekening op maat: komt als lead in het CRM (bron website, pagina opbrengst) met de invoer en de uitkomst.
+// Rapport per mail (Iemke 18 dec): edge function opbrengst-rapport verstuurt het meteen en zet de lead in het CRM.
 var f=$('leadform');
 f.addEventListener('submit',function(e){e.preventDefault();
   var n=$('l-naam'),em=$('l-email'),l=$('l-link'),ok=true;
@@ -258,17 +260,15 @@ f.addEventListener('submit',function(e){e.preventDefault();
   var err=$('l-err');err.hidden=true;if(!ok){err.textContent='Vul je naam en een geldig e-mailadres in (en een volledige link, of laat dat veld leeg).';err.hidden=false;return}
   var b=f.querySelector('button'),bt=b.textContent;b.disabled=true;b.textContent='Even geduld…';
   var partner=q.get('partner')||q.get('ref')||null;
-  var utm={pagina:'opbrengst'};['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){if(q.get(k))utm[k]=q.get(k)});if(partner)utm.partner=partner;
-  var r=laatst,plaats=$('l-plaats').value.trim();
-  var tekst='Berekening op maat aangevraagd via huusta.com/opbrengst.\n'+
-    'Invoer: '+r.land+', '+{kust:'kust',land:'platteland/meer',bergen:'bergen/ski',noorden:'Scandinavië'}[st.regio]+', '+r.gasten+' gasten, niveau '+$('niveau').selectedOptions[0].textContent+', eigen gebruik '+$('eigen').value+' wk ('+(st.wanneer==='hoog'?'hoogseizoen':'buiten seizoen')+'), '+$('direct').value+'% direct, +'+$('extra').value+'% boekingen door eigen site.\n'+
-    'Indicatie: '+eur(r100(r.mid.omzet))+' bruto per jaar (bandbreedte '+eur(r100(r.lo.omzet))+' tot '+eur(r100(r.hi.omzet))+'), '+Math.round(r.mid.nachten)+' nachten, prijs rustige week '+eur(r.vanaf)+'.\n'+
-    'Netto: bureau '+eur(r100(r.netto.bureau))+', platforms '+eur(r100(r.netto.platform))+', Basis '+eur(r100(r.netto.basis))+', Plus '+eur(r100(r.netto.plus))+', Premium '+eur(r100(r.netto.premium))+'.\n'+
-    (partner?'Partner: '+partner+'\n':'')+'Link: '+deelLink();
-  var body={p_name:n.value.trim(),p_email:em.value.trim(),p_place:[plaats,r.land].filter(Boolean).join(', '),p_listing_url:l.value.trim()||null,p_phone:$('l-tel').value.trim()||null,p_message:tekst,p_utm:utm,p_website:$('l-website').value};
-  var msg={email:'Dit e-mailadres lijkt niet te kloppen.',naam:'Vul je naam in.',te_vaak:'We hebben vandaag al een aanvraag van dit e-mailadres. We nemen contact met je op.'};
-  fetch('https://vnkqiorzrawvhysrbkmj.supabase.co/rest/v1/rpc/website_aanvraag',{method:'POST',headers:{'apikey':'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0','Content-Type':'application/json'},body:JSON.stringify(body)})
-  .then(function(x){return x.json()}).then(function(d){if(d&&d.ok){f.querySelectorAll('input,button').forEach(function(x){x.disabled=true});b.textContent='Verstuurd';$('l-ok').hidden=false;if(window.plausible)window.plausible('opbrengst-maatwerk',{props:{partner:partner||'geen'}})}else throw new Error((d&&d.error)||'x')})
+  var utm={};['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){if(q.get(k))utm[k]=q.get(k)});
+  var r=laatst,nt=r.netto;
+  var body={naam:n.value.trim(),email:em.value.trim(),plaats:$('l-plaats').value.trim(),link:l.value.trim(),toestemming:$('l-ok-mail').checked,partner:partner,utm:utm,website:$('l-website').value,
+    invoer:{land:r.land,ligging:st.regio,gasten:r.gasten,niveau:$('niveau').value,eigen:+$('eigen').value,wanneer:st.wanneer,direct:+$('direct').value,extra:+$('extra').value},
+    uitkomst:{bruto:r.mid.omzet,laag:r.lo.omzet,hoog:r.hi.omzet,nachten:r.mid.nachten,prijs:r.mid.nachten?r.mid.omzet/r.mid.nachten:0,vanaf:r.vanaf,
+      maanden:r.m.map(function(x){return {mi:x.mi,omzet:x.omzet}}),netto:{bureau:nt.bureau,platform:nt.platform,basis:nt.basis,plus:nt.plus,premium:nt.premium}}};
+  var msg={email:'Dit e-mailadres lijkt niet te kloppen.',naam:'Vul je naam in.',te_vaak:'We hebben vandaag al twee rapporten naar dit adres gestuurd. Kijk in je inbox (of spam).',afgemeld:'Dit adres heeft zich afgemeld voor mail van Huusta. Mail ons op hallo@huusta.com als je het rapport toch wilt.'};
+  fetch('https://vnkqiorzrawvhysrbkmj.supabase.co/functions/v1/opbrengst-rapport',{method:'POST',headers:{'apikey':'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0','Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(x){return x.json()}).then(function(d){if(d&&d.ok){f.querySelectorAll('input,button').forEach(function(x){x.disabled=true});b.textContent='Verstuurd';$('l-ok').hidden=false;if(window.plausible)window.plausible('opbrengst-rapport',{props:{partner:partner||'geen'}})}else throw new Error((d&&d.error)||'x')})
   .catch(function(e){err.textContent=msg[e.message]||'Versturen lukte niet. Probeer het zo nog eens, of mail ons op hallo@huusta.com.';err.hidden=false;b.disabled=false;b.textContent=bt})});
 })();
 </script>
