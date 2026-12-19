@@ -54,6 +54,7 @@ Alles draait op één Cloudflare-worker (`hustahustle`, zie `wrangler.jsonc` en 
 | mijn.huusta.com | beheeromgeving voor eigenaren | `apps/beheer` |
 | huusta.com | landingspagina, voorbeeldhuizen (`/voorbeeld/<id>/`) | `apps/site` |
 | huusta.com/p/#token | voorbeeldsite per eigenaar | `apps/voorbeeld` |
+| huusta.com/proefsite/ | eigenaar maakt zelf een gratis proefsite (edge function `proefsite`) | `apps/site/proefsite` |
 | www.huusta.com | stuurt door naar huusta.com | |
 | <elk adres>/api/klimaat | klimaatoverzicht per maand voor de gastenwebsites (Open-Meteo-archief, 30 dagen gecachet) | `worker/klimaat.js` |
 

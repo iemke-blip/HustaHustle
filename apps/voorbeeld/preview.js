@@ -428,6 +428,23 @@
       window.Babel.transformScriptTags();
     }
     if (!LIVE && (h.content || {}).vergelijker) vergelijkKnop();
+    if (!LIVE && (h.content || {}).proef) proefBalk();
+  }
+
+  // Zelfgemaakte proefsite (huusta.com/proefsite): balk met de weg naar live zetten.
+  function proefBalk() {
+    var d = document.createElement('div');
+    d.setAttribute('style', 'position:fixed;left:16px;bottom:' + (window.innerWidth < 720 ? 92 : 16) + 'px;z-index:9999;display:flex;gap:10px;align-items:center;flex-wrap:wrap;' +
+      'max-width:calc(100% - 32px);background:#fff;color:#01292f;font:500 14px/1.3 system-ui,sans-serif;padding:10px 10px 10px 16px;' +
+      'border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25)');
+    var t = document.createElement('span');
+    t.textContent = 'Je gratis proefsite';
+    var a = document.createElement('a');
+    a.href = location.origin + '/#pakketten'; // absoluut: <base> wijst naar de fotomap
+    a.textContent = 'Zet hem live';
+    a.setAttribute('style', 'background:#01292f;color:#fff;font-weight:600;padding:10px 16px;border-radius:999px;text-decoration:none');
+    d.appendChild(t); d.appendChild(a);
+    document.body.appendChild(d);
   }
 
   // Knop naar de vergelijker (/p/vergelijk.html, zelfde token): huidige site naast het voorbeeld.
