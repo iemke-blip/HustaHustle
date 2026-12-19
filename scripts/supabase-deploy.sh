@@ -49,6 +49,7 @@ sales-agent --no-verify-jwt
 mail-verzenden
 resend-webhook --no-verify-jwt
 opbrengst-rapport --no-verify-jwt
+proefsite --no-verify-jwt
 LIJST
 
 # Resend: openen meten (geen klikken, Iemke 13 dec) en webhook naar resend-webhook.
