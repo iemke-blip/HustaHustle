@@ -275,7 +275,8 @@ Deno.serve(async (req) => {
     proef: { datum: nu.slice(0, 10), link: link || null, platform, eigen_site: eigenUrl, bron: "huusta.com/proefsite" },
   };
   const huis = {
-    owner_id: owner!.id, name: huisnaam || null, country: land === "Anders" ? null : land, region: plaats || null,
+    // Plaats alleen in content.place: met dezelfde waarde ook in region toont de site "Jávea · Jávea · Spanje".
+    owner_id: owner!.id, name: huisnaam || null, country: land === "Anders" ? null : land, region: null,
     listing_urls: platform && link ? [link] : [], sleeps: gasten, template, languages: ["nl", "en", "de"], content,
   };
   let { data: house, error: hErr } = await admin.from("houses").insert({ ...huis, existing_site_url: eigenUrl }).select("id").single();
