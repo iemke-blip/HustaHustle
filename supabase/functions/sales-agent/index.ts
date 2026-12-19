@@ -104,6 +104,29 @@ async function zoek(body: { query?: string; page?: number }) {
   });
 }
 
+// Google Maps-plaatsen via Serper (geen scraping van Google Maps zelf). Voor leadroute 5 (E2):
+// vakantiehuizen per gebied, met of zonder website.
+async function kaart(body: { query?: string; page?: number }) {
+  const key = Deno.env.get("SERPER_API_KEY");
+  if (!key) return json({ error: "SERPER_API_KEY ontbreekt" }, 500);
+  const query = (body.query ?? "").trim();
+  if (query.length < 3 || query.length > 200) return json({ error: "Zoekopdracht te kort of te lang" }, 400);
+  const page = Math.min(Math.max(Number(body.page) || 1, 1), 5);
+  const res = await fetch("https://google.serper.dev/places", {
+    method: "POST",
+    headers: { "X-API-KEY": key, "Content-Type": "application/json" },
+    body: JSON.stringify({ q: query, gl: "nl", hl: "nl", page }),
+  });
+  if (!res.ok) return json({ error: `Serper gaf fout ${res.status}: ${(await res.text()).slice(0, 200)}` }, 502);
+  const serp = await res.json();
+  const places = (serp.places ?? []).map((p: Record<string, unknown>) => ({
+    title: p.title ?? "", address: p.address ?? "", category: p.category ?? "",
+    phone: p.phoneNumber ?? null, website: p.website ?? null,
+    rating: p.rating ?? null, reviews: p.ratingCount ?? null, cid: p.cid ?? null,
+  }));
+  return json({ query, page, credits: serp.credits ?? null, places });
+}
+
 async function pagina(body: { url?: string }) {
   const url = publicHttpUrl(body.url ?? "");
   if (!url) return json({ error: "Ongeldige url" }, 400);
@@ -274,11 +297,12 @@ Deno.serve(async (req) => {
   try {
     switch (body.action) {
       case "zoek": return await zoek(body as never);
+      case "kaart": return await kaart(body as never);
       case "pagina": return await pagina(body as never);
       case "foto": return await foto(body as never);
       case "reviews": return await reviews(body as never);
       case "omgeving": return await omgeving(body as never);
-      default: return json({ error: "Onbekende actie (zoek, pagina, foto, reviews, omgeving)" }, 400);
+      default: return json({ error: "Onbekende actie (zoek, kaart, pagina, foto, reviews, omgeving)" }, 400);
     }
   } catch (e) {
     return json({ error: String(e).slice(0, 300) }, 500);
