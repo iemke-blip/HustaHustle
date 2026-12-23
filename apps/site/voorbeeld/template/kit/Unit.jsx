@@ -89,7 +89,7 @@ function UnitScreen(p) {
       </div>
       {window.vhS('unitMoreText', 'Met meer? Heuboden + Kammerl samen of het hele huis boek je via “Kies je week”, voor maximaal 10 gasten.') && <p style={{ fontSize: 16, color: 'var(--text-2)', marginTop: 16 }}>{window.vhS('unitMoreText', 'Met meer? Heuboden + Kammerl samen of het hele huis boek je via “Kies je week”, voor maximaal 10 gasten.')}</p>}
     </Section>
-    <VHFooter m={m} house={house} lang={lang} />
+    <VHFooter m={m} house={house} lang={lang} onNav={onNav} />
     {m && U.from > 0 && <StickyBookBar position="sticky" from={U.from} unit={X.nightS} cta={'Boek ' + name} onCta={book} />}
   </div>;
 }

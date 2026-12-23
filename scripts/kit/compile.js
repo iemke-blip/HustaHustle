@@ -6,7 +6,7 @@ const Babel = require('@babel/standalone');
 const [dir, ...names] = process.argv.slice(2);
 const parts = names.map((n) => {
   const src = fs.readFileSync(path.join(dir, n + '.jsx'), 'utf8');
-  const out = Babel.transform(src, { presets: ['env', 'react'], sourceType: 'script', compact: false, comments: false, filename: n + '.jsx' }).code;
+  const out = Babel.transform(src, { presets: ['env', 'react'], sourceType: 'script', minified: true, comments: false, filename: n + '.jsx' }).code;
   return `/* ${n}.jsx */\n${out}`;
 });
 fs.writeFileSync(path.join(dir, 'kit.bundle.js'), parts.join('\n;\n'));

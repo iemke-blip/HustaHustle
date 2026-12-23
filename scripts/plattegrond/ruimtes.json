@@ -1,0 +1,36 @@
+{
+ "de": {
+  "Badestamp": "Badezuber",
+  "Badkamer": "Bad",
+  "Badkamers": "Bäder",
+  "Buitendouche": "Außendusche",
+  "Keuken": "Küche",
+  "Poolhouse": "Poolhaus",
+  "Sauna": "Sauna",
+  "Skiruimte": "Skiraum",
+  "Slaapkamer 1": "Schlafzimmer 1",
+  "Slaapkamer 2": "Schlafzimmer 2",
+  "Slaapkamer 3": "Schlafzimmer 3",
+  "Slaapkamer 4": "Schlafzimmer 4",
+  "Slaapkamer 5": "Schlafzimmer 5",
+  "Woonkamer": "Wohnzimmer",
+  "Werkkamer": "Arbeitszimmer"
+ },
+ "en": {
+  "Badestamp": "Hot tub",
+  "Badkamer": "Bathroom",
+  "Badkamers": "Bathrooms",
+  "Buitendouche": "Outdoor shower",
+  "Keuken": "Kitchen",
+  "Poolhouse": "Pool house",
+  "Sauna": "Sauna",
+  "Skiruimte": "Ski room",
+  "Slaapkamer 1": "Bedroom 1",
+  "Slaapkamer 2": "Bedroom 2",
+  "Slaapkamer 3": "Bedroom 3",
+  "Slaapkamer 4": "Bedroom 4",
+  "Slaapkamer 5": "Bedroom 5",
+  "Woonkamer": "Living room",
+  "Werkkamer": "Study"
+ }
+}

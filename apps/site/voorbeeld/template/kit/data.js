@@ -72,15 +72,14 @@ window.VH_UNITINFO = {
 (function () {
   var DAG = 864e5;
   var nu = new Date(), vandaag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate());
-  // Standaard: de eerste zaterdag over minstens vier weken, een week lang.
-  var s0 = new Date(vandaag.getTime() + 28 * DAG);
-  s0 = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + ((6 - s0.getDay() + 7) % 7));
-  var store = { start: s0, end: new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 7), wacht: false, gekozen: false, subs: [] };
+  // De kalender opent op de huidige maand, zonder gekozen week (Iemke 23 dec). leeg = de gast koos nog niets;
+  // start is dan alleen het ijkpunt voor de prijsregels, niet een gekozen datum.
+  var store = { start: vandaag, end: vandaag, leeg: true, wacht: false, gekozen: false, off: 0, subs: [] };
   var meld = function () { store.subs.forEach(function (f) { f(function (x) { return x + 1; }); }); };
   var loc = function (lang) { return lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'nl-NL'; };
   var naam = function (y, m, lang) { var s = new Date(y, m, 1).toLocaleDateString(loc(lang), { month: 'long', year: 'numeric' }); return s.charAt(0).toUpperCase() + s.slice(1); };
   function kies(y, m, d) {
-    var dt = new Date(y, m, d);
+    var dt = new Date(y, m, d); store.leeg = false;
     var R = regels(), nn = Math.round((dt - store.start) / DAG);
     var vOk = !R || vertrekOk(R, ymd(store.start), ymd(dt), nn);
     if (store.wacht && dt > store.start && nn <= 28 && vOk) { store.end = dt; store.wacht = false; store.gekozen = true; }
@@ -93,25 +92,20 @@ window.VH_UNITINFO = {
   // Kan een verblijf hier beginnen? Alleen op een toegestane aankomstdag waarop de eigenaar een prijs heeft.
   var aankomstOk = function (R, iso) { return R.V.magAankomst(iso, R.P) && !!R.V.prijsVoor(iso, R.P); };
   var vertrekOk = function (R, a, iso, nn) { return nn <= 28 && R.V.magVertrek(a, iso, R.P) && !!R.V.verblijf(a, nn, R.P); };
-  // Eén keer, zodra de prijsregels er zijn (Iemke 13 dec): begin de kalender bij de eerste periode met een prijs,
-  // met een geldige voorbeeldweek, in plaats van in een maand waarin de eigenaar niet verhuurt.
+  // Eén keer, zodra de prijsregels er zijn: verhuurt de eigenaar deze en volgende maand niet, dan opent de kalender
+  // in de eerste maand waarin een gast wel kan aankomen (Iemke 13 dec), anders gewoon op de huidige maand.
   function init() {
     if (store.init) return; var R = regels(); if (!R) return; store.init = true;
-    if (store.gekozen || store.wacht) return;
+    if (!store.leeg) return;
     for (var i = 0; i < 730; i++) {
-      var dt = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + i), a = ymd(dt);
-      if (!aankomstOk(R, a)) continue;
-      var mn = Math.max(1, R.V.minNachten(a, R.P)), opties = [Math.max(7, mn)];
-      for (var x = mn; x <= 28; x++) opties.push(x); // liefst een week, anders de kortste geldige
-      for (var j = 0; j < opties.length; j++) { var n = opties[j];
-        var e = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
-        if (vertrekOk(R, a, ymd(e), n)) {
-          store.start = dt; store.end = e; store.off = (dt.getFullYear() - vandaag.getFullYear()) * 12 + dt.getMonth() - vandaag.getMonth(); return;
-        }
-      }
+      var dt = new Date(vandaag.getFullYear(), vandaag.getMonth(), vandaag.getDate() + i);
+      if (!aankomstOk(R, ymd(dt))) continue;
+      store.start = store.end = dt;
+      var off = (dt.getFullYear() - vandaag.getFullYear()) * 12 + dt.getMonth() - vandaag.getMonth();
+      if (off > 1 && !store.off) store.off = off;
+      return;
     }
   }
-  store.off = (store.start.getFullYear() - vandaag.getFullYear()) * 12 + store.start.getMonth() - vandaag.getMonth();
   var maandVan = function (k) { var f = new Date(vandaag.getFullYear(), vandaag.getMonth() + store.off + k, 1); return { y: f.getFullYear(), m: f.getMonth(), first: f, days: new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate() }; };
   window.VHKal = {
     // Hook: geeft per zichtbare maand (k = 0, 1) de props voor CalendarMonth. De zichtbare maand is gedeeld
@@ -125,7 +119,7 @@ window.VH_UNITINFO = {
           var M = maandVan(k), y = M.y, m = M.m, first = M.first, days = M.days, last = new Date(y, m, days);
           var past = first > vandaag ? 0 : last < vandaag ? days : vandaag.getDate() - 1;
           var s = store.start, e = store.end, range;
-          if (s && e && !(e < first || s > last)) range = [s < first ? 0 : s.getDate(), e > last ? 32 : e.getDate()];
+          if (!store.leeg && !(e < first || s > last)) range = [s < first ? 0 : s.getDate(), e > last ? 32 : e.getDate()];
           var booked = vol ? Array.from({ length: days }, function (_, i) { return i + 1; }) : [];
           // Prijsregels (wisseldag, minimum verblijf, periodes zonder prijs): dagen die nu niet te kiezen zijn worden
           // grijs. Eerst aankomstdagen; na de aankomst de mogelijke vertrekdagen.
@@ -139,7 +133,7 @@ window.VH_UNITINFO = {
               if (!ok) closed.push(d);
             }
           }
-          return { month: naam(y, m, lang), days: days, startOffset: (first.getDay() + 6) % 7, past: past, booked: booked, closed: closed, range: range,
+          return { month: naam(y, m, lang), days: days, startOffset: (first.getDay() + 6) % 7, past: past, booked: booked, closed: closed, range: range, today: store.off + k === 0 ? vandaag.getDate() : undefined,
             onSelect: function (d) { kies(y, m, d); },
             onPrev: function () { store.off = Math.max(0, store.off - 1); meld(); },
             onNext: function () { store.off = Math.min(23, store.off + 1); meld(); } };
@@ -147,7 +141,8 @@ window.VH_UNITINFO = {
         start: store.start, end: store.end,
         // gekozen: de gast koos zelf aankomst én vertrek (dan toont het prijsblok de prijs voor die periode);
         // wacht: aankomst gekozen, vertrek nog niet.
-        gekozen: store.gekozen, wacht: store.wacht,
+        gekozen: store.gekozen, wacht: store.wacht, leeg: store.leeg,
+        klaar: !store.leeg && !store.wacht && store.end > store.start,
         iso: function (d) { return ymd(d || store.start); },
         nachten: Math.round((store.end - store.start) / DAG),
         // Laagste prijs per nacht in de zichtbare maanden (aantal = 1 of 2), voor "vanaf" dat meebeweegt.

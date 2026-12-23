@@ -13,7 +13,8 @@ cp -a apps/crm/dist dist/crm
 cp -a apps/beheer/dist dist/beheer
 cp -a apps/site dist/site
 # Template-JSX vooraf vertalen (snelle voorbeeld- en klantsites, geen Babel in de browser).
-(cd scripts/kit && npm ci --silent) && node scripts/kit/compile.js dist/site/voorbeeld/template/kit Chrome Live Share Extra Home Unit Booking Omgeving Guest App
+(cd scripts/kit && npm ci --silent) && node scripts/kit/compile.js dist/site/voorbeeld/template/kit Chrome Live Share Extra Home Unit Booking Omgeving Guest Privacy App
+node scripts/kit/css.js dist/site/voorbeeld/template
 # Previewlinks: bron is apps/voorbeeld (README blijft buiten de site).
 mkdir -p dist/site/p && cp apps/voorbeeld/index.html apps/voorbeeld/vergelijk.html apps/voorbeeld/preview.js apps/voorbeeld/base.js apps/voorbeeld/aanvul.js dist/site/p/
 # Prijsregels ook in de browser (prijs per periode, kortingen, schatting): zelfde bron als beheer en Channex.

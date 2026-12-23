@@ -2,6 +2,8 @@
    Switch template with data-template on <html> or any wrapper:
    alpenlicht | hutte | hutte-licht | raster | zomerdal | zomerdal-winter | boutique
    Owner accent: override --accent / --on-accent / --accent-text with one of --accent-alt-1..4. */
+/* Cijfers en kleine koppen: standaard de kopletter; Boutique en Longboard zetten ze in de gewone letter. */
+:root,[data-template]{--font-num:var(--font-display);--font-sub:var(--font-display);--sub-weight:var(--display-weight)}
 :root,[data-template="alpenlicht"]{
 --font-display:'Overpass',system-ui,sans-serif;--font-body:'Overpass',system-ui,sans-serif;--font-label:var(--font-body);
 --display-weight:800;--display-tracking:-0.02em;--display-style:normal;/* @kind other */--label-transform:none;/* @kind other */--label-tracking:0;--label-weight:700;--btn-transform:none;/* @kind other */--btn-tracking:0;--btn-weight:700;
@@ -86,7 +88,7 @@
 --focus-ring:0 0 0 3px var(--surface-page),0 0 0 5px var(--accent);
 --success:var(--green-600);--success-soft:var(--green-100);--warning:var(--amber-600);--warning-soft:var(--amber-100);--danger:var(--red-600);--danger-soft:var(--red-100);
 }
-[data-template="boutique"]{
+[data-template="boutique"]{--font-num:var(--font-body);
 --font-display:'Bodoni Moda',Didot,Georgia,serif;--font-body:'Hanken Grotesk',system-ui,sans-serif;--font-label:var(--font-body);
 --display-weight:400;--display-tracking:-0.01em;--display-style:normal;/* @kind other */--label-transform:none;/* @kind other */--label-tracking:0;--label-weight:500;--btn-transform:none;/* @kind other */--btn-tracking:0;--btn-weight:500;
 --surface-page:var(--bou-sand);--surface-alt:var(--bou-sand-2);--surface-card:var(--bou-linen);--surface-sunken:var(--bou-sand-2);--surface-inverse:var(--bou-stone);--on-inverse:var(--bou-sand);
@@ -115,7 +117,7 @@
 --deco-band:repeating-linear-gradient(90deg,var(--spi-navy) 0 14px,var(--spi-white) 14px 28px);/* @kind other */--deco-band-h:10px;
 --success:var(--green-600);--success-soft:var(--green-100);--warning:var(--amber-600);--warning-soft:var(--amber-100);--danger:var(--red-600);--danger-soft:var(--red-100);
 }
-[data-template="longboard"]{
+[data-template="longboard"]{--font-num:var(--font-body);--font-sub:var(--font-body);--sub-weight:700;
 --font-display:'Shrikhand','Cooper Black',Georgia,serif;--font-body:'Karla',system-ui,sans-serif;--font-label:var(--font-body);
 --display-weight:400;--display-tracking:0.005em;--display-style:normal;/* @kind other */--label-transform:none;/* @kind other */--label-tracking:0;--label-weight:700;--btn-transform:none;/* @kind other */--btn-tracking:0;--btn-weight:700;
 --surface-page:var(--lon-sand);--surface-alt:var(--lon-mint-soft);--surface-card:var(--lon-shell);--surface-sunken:var(--lon-sand-2);--surface-inverse:var(--lon-ink);--on-inverse:var(--lon-sand);

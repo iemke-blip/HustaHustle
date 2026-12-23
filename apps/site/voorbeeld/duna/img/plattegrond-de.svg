@@ -1,47 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 616 619" font-family="system-ui,-apple-system,Segoe UI,sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
-<rect width="100%" height="100%" fill="#fff"/>
-<text x="28" y="36" font-size="18" font-weight="600" fill="#2b2a27">Erdgeschoss</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 644 642" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/><defs>
+<pattern id="fpHduna" width="80" height="20" patternUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="#ead9be"/><path d="M0 0H80M0 10H80M20 0V10M60 10V20" stroke="#d9c4a2" stroke-width=".8"/></pattern>
+<pattern id="fpTduna" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="#e6ebe8"/><path d="M0 0H20M0 0V20" stroke="#cdd6d2" stroke-width="1"/></pattern></defs>
+<text x="22" y="36" font-size="19" font-weight="700" fill="#2b2a27">Erdgeschoss</text>
 <g data-room="Wohnzimmer" data-room-nl="Woonkamer" style="cursor:pointer">
-<rect x="28.0" y="52.0" width="350.0" height="224.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="182.0" y1="276.0" x2="224.0" y2="276.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="203.0" y="168.0" font-size="15" text-anchor="middle" fill="#2b2a27">Wohnküche</text>
+<rect class="vl" x="22" y="48" width="375" height="240" fill="url(#fpHduna)"/>
+<rect class="m" x="59.5" y="103" width="130" height="87.5" rx="2.5" fill="#d8cdbb" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="67" y="75.5" width="115" height="45" rx="7" fill="#c9cfc4" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="76" y="88.5" width="97" height="29" rx="4" fill="#dfe3da" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M124.5 88.5L124.5 117.5" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="124.5" cy="150.5" rx="21" ry="15" fill="#cfae7e" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="31" y="135.5" width="21" height="40" rx="2" fill="#6b665d" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="41.5" cy="155.5" rx="6.5" ry="6.5" fill="#f0a35a" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="232" y="53" width="157.5" height="31" rx="1" fill="#f4f1ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="242" y="58" width="31" height="20" rx="3" fill="#cfd9dc" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="358.5" cy="61.5" rx="5" ry="5" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="358.5" cy="75" rx="5" ry="5" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="373.5" cy="61.5" rx="5" ry="5" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="373.5" cy="75" rx="5" ry="5" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="270.8" y="126.7" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="270.8" y="181.2" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="300.8" y="126.7" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="300.8" y="181.2" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="330.8" y="126.7" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="330.8" y="181.2" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="265.8" y="141.8" width="90" height="42.5" rx="4" fill="#cfae7e" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="156.9" y="212.6" width="105.2" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="209.5" y="232" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Wohnküche</text>
 </g>
 <g data-room="Schlafzimmer 1" data-room-nl="Slaapkamer 1" style="cursor:pointer">
-<rect x="378.0" y="52.0" width="210.0" height="224.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="462.0" y1="276.0" x2="504.0" y2="276.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="483.0" y="168.0" font-size="15" text-anchor="middle" fill="#2b2a27">Schlafzimmer 1</text>
+<rect class="vl" x="397" y="48" width="225" height="240" fill="url(#fpHduna)"/>
+<rect class="m" x="467" y="54" width="85" height="100" rx="4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="467" y="90" width="85" height="64" rx="4" fill="#b9c4d6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="473" y="59" width="33.5" height="18" rx="5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="512.5" y="59" width="33.5" height="18" rx="5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="446" y="55" width="18" height="18" rx="3" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="555" y="55" width="18" height="18" rx="3" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="429.9" y="212.6" width="159.2" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="509.5" y="232" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Schlafzimmer 1</text>
 </g>
 <g data-room="Schlafzimmer 2" data-room-nl="Slaapkamer 2" style="cursor:pointer">
-<rect x="28.0" y="276.0" width="168.0" height="158.7" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="91.0" y1="276.0" x2="133.0" y2="276.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="112.0" y="359.3" font-size="15" text-anchor="middle" fill="#2b2a27">Schlafzimmer 2</text>
+<rect class="vl" x="22" y="288" width="180" height="170" fill="url(#fpHduna)"/>
+<rect class="m" x="69.5" y="352" width="85" height="100" rx="4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="69.5" y="352" width="85" height="64" rx="4" fill="#b9c4d6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="75.5" y="429" width="33.5" height="18" rx="5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="115" y="429" width="33.5" height="18" rx="5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="48.5" y="433" width="18" height="18" rx="3" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="157.5" y="433" width="18" height="18" rx="3" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="32.4" y="319.2" width="159.2" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="112" y="338.6" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Schlafzimmer 2</text>
 </g>
 <g data-room="Bäder" data-room-nl="Badkamers" style="cursor:pointer">
-<rect x="196.0" y="276.0" width="102.7" height="158.7" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="229.4" y1="276.0" x2="265.3" y2="276.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="247.3" y="359.3" font-size="15" text-anchor="middle" fill="#2b2a27">Bad 1</text>
+<rect class="vl" x="202" y="288" width="110" height="170" fill="url(#fpTduna)"/>
+<rect class="m" x="207" y="408" width="45" height="45" rx="2.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="229.5" cy="430.5" rx="3.5" ry="3.5" fill="#9aa5a8" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M207 408L252 408" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="284.5" y="441" width="20" height="11" rx="1.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="294.5" cy="429" rx="10" ry="13.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="207" y="368" width="22.5" height="30" rx="2.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="218.5" cy="383" rx="6.5" ry="9.5" fill="#dbe6ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="226" y="319.2" width="62" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="257" y="338.6" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Bad 1</text>
 </g>
 <g>
-<rect x="298.7" y="276.0" width="65.3" height="158.7" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="319.9" y1="276.0" x2="342.8" y2="276.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="331.3" y="359.3" font-size="13" text-anchor="middle" fill="#2b2a27">Flur</text>
+<rect class="vl" x="312" y="288" width="70" height="170" fill="#e3dccf"/>
+<rect class="lb" x="321.4" y="360" width="51.2" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="347" y="379.4" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Flur</text>
 </g>
 <g data-room="Schlafzimmer 3" data-room-nl="Slaapkamer 3" style="cursor:pointer">
-<rect x="364.0" y="276.0" width="130.7" height="158.7" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="408.3" y1="276.0" x2="450.3" y2="276.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="429.3" y="359.3" font-size="15" text-anchor="middle" fill="#2b2a27">Schlafzimmer 3</text>
+<rect class="vl" x="382" y="288" width="140" height="170" fill="url(#fpHduna)"/>
+<rect class="m" x="407" y="352" width="45" height="100" rx="4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="407" y="352" width="45" height="64" rx="4" fill="#d8b99a" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="413" y="429" width="33" height="18" rx="5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M452 433L463 433" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M452 417L463 417" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M452 401L463 401" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M452 385L463 385" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M463 438L463 378" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="386" y="310" width="132" height="44.4" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="452" y="328.7" font-size="17.2" font-weight="600" text-anchor="middle" fill="#2b2a27">Schlafzimmer</text><text x="452" y="348" font-size="17.2" font-weight="600" text-anchor="middle" fill="#2b2a27">3</text>
 </g>
 <g data-room="Bäder" data-room-nl="Badkamers" style="cursor:pointer">
-<rect x="494.7" y="276.0" width="93.3" height="158.7" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="525.0" y1="276.0" x2="557.7" y2="276.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="541.3" y="359.3" font-size="13" text-anchor="middle" fill="#2b2a27">Bad 2</text>
+<rect class="vl" x="522" y="288" width="100" height="170" fill="url(#fpTduna)"/>
+<rect class="m" x="527" y="408" width="45" height="45" rx="2.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="549.5" cy="430.5" rx="3.5" ry="3.5" fill="#9aa5a8" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M527 408L572 408" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="594.5" y="441" width="20" height="11" rx="1.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="604.5" cy="429" rx="10" ry="13.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="527" y="368" width="22.5" height="30" rx="2.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="538.5" cy="383" rx="6.5" ry="9.5" fill="#dbe6ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="541" y="319.2" width="62" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="572" y="338.6" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Bad 2</text>
 </g>
-<line x1="126.0" y1="52" x2="154.0" y2="52" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="238.0" y1="52" x2="266.0" y2="52" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="350.0" y1="52" x2="378.0" y2="52" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="462.0" y1="52" x2="490.0" y2="52" stroke="#9cc3d5" stroke-width="5"/>
+<path d="M22 48h375v240h-375zM397 48h225v240h-225zM22 288h180v170h-180zM202 288h110v170h-110zM312 288h70v170h-70zM382 288h140v170h-140zM522 288h100v170h-100z" fill="none" stroke="#3a3833" stroke-width="5" stroke-linejoin="round"/>
+<path d="M188.2 288h42.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M488.2 288h42.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M90.8 288h42.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M235.8 288h42.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M333 288h28" stroke="#e3dccf" stroke-width="6"/>
+<path d="M430.8 288h42.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M552 288h40" stroke="#e3dccf" stroke-width="6"/>
+<path d="M66 48h32" stroke="#fff" stroke-width="5"/><path d="M66 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M186 48h32" stroke="#fff" stroke-width="5"/><path d="M186 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M306 48h32" stroke="#fff" stroke-width="5"/><path d="M306 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M426 48h32" stroke="#fff" stroke-width="5"/><path d="M426 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M546 48h32" stroke="#fff" stroke-width="5"/><path d="M546 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M66 458h32" stroke="#fff" stroke-width="5"/><path d="M66 458h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M186 458h32" stroke="#fff" stroke-width="5"/><path d="M186 458h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M306 458h32" stroke="#fff" stroke-width="5"/><path d="M306 458h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M426 458h32" stroke="#fff" stroke-width="5"/><path d="M426 458h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M546 458h32" stroke="#fff" stroke-width="5"/><path d="M546 458h32" stroke="#6fa8bf" stroke-width="2"/>
 <g>
-<rect x="28" y="444.7" width="560.0" height="112.0" fill="#eef3ee" stroke="#8a857a" stroke-dasharray="6 5" stroke-width="1.5"/>
-<text x="308.0" y="504.7" font-size="15" text-anchor="middle" fill="#2b2a27">Terrasse</text></g>
-<text x="28" y="597" font-size="14" fill="#8a857a">Schematisch, zur Orientierung. Nicht maßstabsgetreu.</text>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphNzdiYjQ0Mi01M2YyLTQ2YzgtOTc4ZS0zZmRlYWExODAyMWMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaJaoSSVC0eeZENA44/HJGvwAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo1ZWE0NDI1Yy0yMmJiLTQwN2ItYTEwYy03MzRjZWNiYWQzNmJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoqJB84VMUkW6vt9cd+hTY/AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg9iah7amm8lnNJlg4F2nRQHWJxirfJYZujiGzuvSwkdSkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaLRCpevbQMWXGp0hgRZgzjkAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIP5ZmyglWgfmE0d54xZUUo8Znq+kN0FUnD9ziFQrC47qZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQ2lZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmE3N2JiNDQyLTUzZjItNDZjOC05NzhlLTNmZGVhYTE4MDIxYy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmQ3MGYwMTA5LTE4ZjUtNGRmNi04ZDIwLTJlNDkxMjgxZTk2OXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD2JqHtqabyWc0mWDgXadFAdYnGKt8lhm6OIbO69LCR1KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggYMbAPJ3eRjJQtoNm4o9J+zGseG2EfolI68+LZbL/MBuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggU7rjNla7cSDkY1li0P8P3w9KplxeHmPS3Qonr+bEkUN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQO85/v6dUQC1pB55UsBpFn8kCyjjuSCh1GrYYWTSSdOtfF9pFwm4a4nffUp0wgT6twgLGtG5d5VS+cAZ0+P1JEo=</c2pa:manifest></metadata></svg>
+<rect class="vl" x="22" y="464" width="600" height="120" fill="#dcc7a3" stroke="#8d857a" stroke-width="1.5"/>
+<path d="M24.5 484L619.5 484" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M24.5 504L619.5 504" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M24.5 524L619.5 524" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M24.5 544L619.5 544" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M24.5 564L619.5 564" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="100.3" y="487.8" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="100.3" y="542.2" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="132" y="487.8" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="132" y="542.2" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="163.7" y="487.8" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="163.7" y="542.2" width="20" height="18" rx="4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="94.5" y="502.8" width="95" height="42.5" rx="4" fill="#cfae7e" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="502" y="479" width="37.5" height="90" rx="5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="502" y="479" width="37.5" height="25" rx="5" fill="#e8d6b6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="557" y="479" width="37.5" height="90" rx="5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="557" y="479" width="37.5" height="25" rx="5" fill="#e8d6b6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="274.8" y="511" width="94.4" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="322" y="530.4" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Terrasse</text>
+</g>
+<text x="22" y="622" font-size="15" fill="#6f695f">Schematisch, zur Orientierung. Nicht maßstabsgetreu.</text></svg>

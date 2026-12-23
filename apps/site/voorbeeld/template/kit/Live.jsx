@@ -12,6 +12,8 @@ const BASE = () => 'https://api.open-meteo.com/v1/forecast?timezone=' + encodeUR
 let cache = null;
 function loadWeather() {
   if (cache) return cache;
+  // Ligging van dit huis onbekend: geen weer, nooit dat van een ander huis.
+  if (window.VH_SITE && !window.VH_SITE.weather) return Promise.reject(new Error('geen ligging'));
   const w = W();
   const valley = fetch(BASE() + '&latitude=' + w.lat + '&longitude=' + w.lon + (w.elev ? '&elevation=' + w.elev : '') + '&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&current=snow_depth&forecast_days=5').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const mountain = w.mtn ? fetch(BASE() + '&latitude=' + w.mtn.lat + '&longitude=' + w.mtn.lon + '&elevation=' + w.mtn.elev + '&current=snow_depth').then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
@@ -24,14 +26,16 @@ function loadWeather() {
   cache.catch(() => { cache = null; });
   return cache;
 }
-function LiveWeather({ empty, style, lang }) {
+function LiveWeather({ style, lang, onFail }) {
   const X = window.VH_I18N ? window.VH_I18N.T(lang || 'nl') : null;
   const [w, setW] = React.useState(null);
   const [failed, setFailed] = React.useState(false);
-  React.useEffect(() => { let on = true; loadWeather().then(x => on && setW(() => x)).catch(() => on && setFailed(true)); return () => { on = false; }; }, []);
+  React.useEffect(() => { let on = true; loadWeather().then(x => on && setW(() => x)).catch(() => { if (on) { setFailed(true); if (onFail) onFail(); } }); return () => { on = false; }; }, []);
   const loc = W();
   if (w) { const f = w(X); return <WeatherCard location={loc.label} days={f.days} snow={f.snow} updated={f.updated} style={style} />; }
-  return <WeatherCard location={loc.label} empty={empty} snow={loc.mtn ? undefined : null} updated={failed ? X.sample : X.loading} style={style} />;
+  // Geen verbinding met de weerdienst: niets tonen, nooit voorbeeldcijfers.
+  if (failed) return null;
+  return <div role="status" style={{ minHeight: 220, display: 'grid', placeItems: 'center', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', color: 'var(--text-2)', ...style }}>{X.loading}</div>;
 }
 
 // Klimaat door het jaar: gemiddelden per maand voor de plek van het huis (10 jaar Open-Meteo/ERA5),
@@ -166,4 +170,28 @@ function LiveMap({ ratio = '16/10', places }) {
   return <div ref={ref} role="region" aria-label="Kaart van de omgeving" style={{ aspectRatio: ratio, width: '100%', borderRadius: 'var(--radius-photo, var(--radius-lg))', overflow: 'hidden', background: 'var(--surface-sunken)', zIndex: 0, position: 'relative' }}></div>;
 }
 Object.assign(window, { VHLiveWeather: LiveWeather, VHLiveMap: LiveMap, VHClimate: Climate });
+// Webcam: { src, href, title, bron }. Met src het beeld zelf (alleen als de beheerder van de camera dat toestaat), altijd
+// klikbaar naar de bron; zonder src een link naar de camera. title mag per taal: { nl, de, en }.
+window.vhWebcam = lang => {
+  const w = (window.VH_SITE || {}).webcam;
+  if (!w || !(w.src || w.href)) return null;
+  const t = w.title && typeof w.title === 'object' ? w.title[lang] || w.title.nl : w.title;
+  return { ...w, href: w.href || w.src, title: t || window.VH_I18N.T(lang).cam };
+};
+const CAM = { nl: ['Live, beeld van ', 'Kijk live op ', 'opent een nieuw venster'], de: ['Live, Bild von ', 'Live ansehen auf ', 'öffnet ein neues Fenster'], en: ['Live, image from ', 'Watch live on ', 'opens a new window'] };
+window.VHWebcam = ({ lang }) => {
+  const c = window.vhWebcam(lang), T = CAM[lang] || CAM.nl, Icon = window.VakantiehuisplatformDesignSystem_2f09bb.Icon;
+  const [stuk, setStuk] = React.useState(false);
+  if (!c) return null;
+  let bron = c.bron; if (!bron) try { bron = new URL(c.href, location.href).hostname.replace(/^www\./, ''); } catch (e) { bron = ''; }
+  const beeld = c.src && !stuk;
+  return <a href={c.href} target="_blank" rel="noopener" aria-label={c.title + ', ' + (beeld ? T[0] : T[1]) + bron + ' (' + T[2] + ')'} style={{ display: 'flex', flexDirection: 'column', gap: 12, color: 'var(--text-1)', textDecoration: 'none' }}>
+    {beeld && <img src={c.src} alt="" loading="lazy" onError={() => setStuk(true)} style={{ display: 'block', width: '100%', aspectRatio: '16/9', objectFit: 'cover', borderRadius: 'var(--radius-photo)', background: 'var(--surface-sunken)' }} />}
+    <span style={{ display: 'flex', alignItems: 'center', gap: 14, ...(beeld ? {} : { padding: '18px 0', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }) }}>
+      {!beeld && <Icon name="video" size={24} />}
+      <span style={{ flex: 1, display: 'flex', flexDirection: 'column', lineHeight: 1.4 }}><strong style={{ fontSize: 17 }}>{c.title}</strong><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{(beeld ? T[0] : T[1]) + bron}</span></span>
+      <Icon name="external-link" size={18} />
+    </span>
+  </a>;
+};
 })();
