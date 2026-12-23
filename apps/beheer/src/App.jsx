@@ -5,6 +5,7 @@ import { HuisContext } from './lib.jsx'
 import Login from './pages/Login.jsx'
 import Welkom from './pages/Welkom.jsx'
 import Overzicht from './pages/Overzicht.jsx'
+import Agenda from './pages/Agenda.jsx'
 import Teksten from './pages/Teksten.jsx'
 import Fotos from './pages/Fotos.jsx'
 import Faciliteiten from './pages/Faciliteiten.jsx'
@@ -17,7 +18,7 @@ import Reviews from './pages/Reviews.jsx'
 import Inbox from './pages/Inbox.jsx'
 
 const NAV = [
-  ['/', 'Overzicht'], ['/inbox', 'Inbox gasten'], ['/teksten', 'Teksten'], ['/fotos', 'Foto’s'], ['/faciliteiten', 'Faciliteiten'],
+  ['/', 'Overzicht'], ['/agenda', 'Agenda'], ['/inbox', 'Inbox gasten'], ['/teksten', 'Teksten'], ['/fotos', 'Foto’s'], ['/faciliteiten', 'Faciliteiten'],
   ['/omgeving', 'Omgeving, weer en webcam'], ['/reviews', 'Reviews'], ['/prijzen', 'Prijzen'], ['/kanalen', 'Kanalen en boekingen'], ['/platforms', 'Op Booking en Airbnb'], ['/promotie', 'Promotie'],
 ]
 
@@ -104,6 +105,7 @@ function Beheer({ session }) {
           {isStaff && <p className="staffbar">Je kijkt mee als medewerker van Huusta bij {owner.name || owner.email}. Wijzigingen worden echt opgeslagen.</p>}
           <Routes>
             <Route path="/" element={<Overzicht />} />
+            <Route path="/agenda" element={<Agenda />} />
             <Route path="/teksten" element={<Teksten />} />
             <Route path="/fotos" element={<Fotos />} />
             <Route path="/faciliteiten" element={<Faciliteiten />} />
