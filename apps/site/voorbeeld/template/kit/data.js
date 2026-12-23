@@ -67,8 +67,8 @@ window.VH_UNITINFO = {
 };
 
 // Echte datumkiezer (Iemke 13 dec): maanden vanaf vandaag, bladeren met de pijltjes, aankomst en vertrek
-// aanklikken. Eén keuze gedeeld door home, appartementpagina en boeken. Beschikbaarheid is (nog) niet
-// gekoppeld, dus er staan geen verzonnen bezette dagen meer in; alleen dagen in het verleden zijn dicht.
+// aanklikken. Eén keuze gedeeld door home, appartementpagina en boeken. Op live sites staan bezette nachten uit
+// window.VH_BOEK (rpc boek_info, zie preview.js); voorbeeldsites hebben geen (en dus ook geen verzonnen) bezette dagen.
 (function () {
   var DAG = 864e5;
   var nu = new Date(), vandaag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate());
@@ -78,11 +78,27 @@ window.VH_UNITINFO = {
   var meld = function () { store.subs.forEach(function (f) { f(function (x) { return x + 1; }); }); };
   var loc = function (lang) { return lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'nl-NL'; };
   var naam = function (y, m, lang) { var s = new Date(y, m, 1).toLocaleDateString(loc(lang), { month: 'long', year: 'numeric' }); return s.charAt(0).toUpperCase() + s.slice(1); };
+  // Bezette nachten voor de gekozen eenheid. Eenheden die een deel delen sluiten elkaar uit; zonder eenheid = hele huis.
+  // Aankomen op iemands vertrekdag en vertrekken op iemands aankomstdag kan wel.
+  function bezet(van, tot) {
+    var B = window.VH_BOEK; if (!B || !B.bezet || !B.bezet.length) return false;
+    var U = B.units || [], ik = U.length === 1 ? U[0] : U.filter(function (u) { return u.title === window.VH_UNIT; })[0];
+    return B.bezet.some(function (b) {
+      if (!(b.van < tot && b.tot > van)) return false;
+      var u = b.unit_id && U.filter(function (x) { return x.id === b.unit_id; })[0];
+      return !ik || !u || (u.parts || []).some(function (p) { return (ik.parts || []).indexOf(p) >= 0; });
+    });
+  }
+  var plus1 = function (dt) { return ymd(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 1)); };
+  var nachtBezet = function (dt) { return bezet(ymd(dt), plus1(dt)); };
   function kies(y, m, d) {
-    var dt = new Date(y, m, d); store.leeg = false;
+    var dt = new Date(y, m, d);
+    if (nachtBezet(dt) && !(store.wacht && dt > store.start && !bezet(ymd(store.start), ymd(dt)))) return;
+    store.leeg = false;
     var R = regels(), nn = Math.round((dt - store.start) / DAG);
-    var vOk = !R || vertrekOk(R, ymd(store.start), ymd(dt), nn);
+    var vOk = (!R || vertrekOk(R, ymd(store.start), ymd(dt), nn)) && !bezet(ymd(store.start), ymd(dt));
     if (store.wacht && dt > store.start && nn <= 28 && vOk) { store.end = dt; store.wacht = false; store.gekozen = true; }
+    else if (nachtBezet(dt)) { meld(); return; }
     // Eerste klik = alleen aankomst (geen vaste week meer, Iemke 13 dec); de tweede klik kiest het vertrek.
     else { store.start = dt; store.end = dt; store.wacht = true; }
     meld();
@@ -99,7 +115,7 @@ window.VH_UNITINFO = {
     if (!store.leeg) return;
     for (var i = 0; i < 730; i++) {
       var dt = new Date(vandaag.getFullYear(), vandaag.getMonth(), vandaag.getDate() + i);
-      if (!aankomstOk(R, ymd(dt))) continue;
+      if (!aankomstOk(R, ymd(dt)) || nachtBezet(dt)) continue;
       store.start = store.end = dt;
       var off = (dt.getFullYear() - vandaag.getFullYear()) * 12 + dt.getMonth() - vandaag.getMonth();
       if (off > 1 && !store.off) store.off = off;
@@ -121,6 +137,10 @@ window.VH_UNITINFO = {
           var s = store.start, e = store.end, range;
           if (!store.leeg && !(e < first || s > last)) range = [s < first ? 0 : s.getDate(), e > last ? 32 : e.getDate()];
           var booked = vol ? Array.from({ length: days }, function (_, i) { return i + 1; }) : [];
+          if (!vol) for (var q = past + 1; q <= days; q++) {
+            var dq = new Date(y, m, q);
+            if (nachtBezet(dq) && !(store.wacht && dq > store.start && !bezet(ymd(store.start), ymd(dq)))) booked.push(q);
+          }
           // Prijsregels (wisseldag, minimum verblijf, periodes zonder prijs): dagen die nu niet te kiezen zijn worden
           // grijs. Eerst aankomstdagen; na de aankomst de mogelijke vertrekdagen.
           var R = regels(), closed = [];
@@ -128,7 +148,7 @@ window.VH_UNITINFO = {
             var a = ymd(store.start);
             for (var d = past + 1; d <= days; d++) {
               var dt = new Date(y, m, d), iso = ymd(dt), nn = Math.round((dt - store.start) / DAG);
-              var ok = store.wacht && dt > store.start ? vertrekOk(R, a, iso, nn) || (nn >= R.V.minNachten(a, R.P) && aankomstOk(R, iso))
+              var ok = store.wacht && dt > store.start ? (vertrekOk(R, a, iso, nn) && !bezet(a, iso)) || (nn >= R.V.minNachten(a, R.P) && aankomstOk(R, iso) && !nachtBezet(dt))
                 : store.wacht && iso === a ? true : aankomstOk(R, iso);
               if (!ok) closed.push(d);
             }
@@ -143,6 +163,8 @@ window.VH_UNITINFO = {
         // wacht: aankomst gekozen, vertrek nog niet.
         gekozen: store.gekozen, wacht: store.wacht, leeg: store.leeg,
         klaar: !store.leeg && !store.wacht && store.end > store.start,
+        // Gekozen periode is (intussen, of na wisselen van appartement) bezet.
+        bezet: !store.leeg && !store.wacht && store.end > store.start && bezet(ymd(store.start), ymd(store.end)),
         iso: function (d) { return ymd(d || store.start); },
         nachten: Math.round((store.end - store.start) / DAG),
         // Laagste prijs per nacht in de zichtbare maanden (aantal = 1 of 2), voor "vanaf" dat meebeweegt.

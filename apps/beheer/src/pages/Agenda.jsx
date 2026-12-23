@@ -13,6 +13,8 @@ const kort = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('nl-NL', { wee
 
 export const soort = (b) => (b.source === 'blokkade' ? 'zelf' : b.source === 'channex' ? 'platform' : 'eigen')
 export const via = (b) => (b.source === 'blokkade' ? 'Blokkade' : b.source === 'site' ? 'Eigen site' : b.source === 'handmatig' ? 'Zelf ingevoerd' : b.ota_name || 'Platform')
+// Een gast die nog aan het betalen is houdt de dagen kort vast; na afloop telt de rij niet meer mee.
+export const geldig = (b) => !b.hold_until || Date.parse(b.hold_until) > Date.now()
 export const wie = (b) => (b.source === 'blokkade' ? b.notes || 'Geblokkeerd' : b.guest_name || 'Gast')
 
 // Weken (maandag eerst) die de maand dekken; maand is 0-11.
@@ -69,7 +71,7 @@ export default function Agenda() {
       supabase.from('house_units').select('*').eq('house_id', house.id).order('sort'),
     ])
     if (b.error) setError(b.error.message)
-    setRows(b.data || []); setUnits(u.data || [])
+    setRows((b.data || []).filter(geldig)); setUnits(u.data || [])
   }, [house.id, lijst])
   useEffect(() => { setOpen(null); load() }, [load])
 
@@ -119,8 +121,9 @@ export default function Agenda() {
         <p className="legenda small"><span className="eigen">Eigen site of zelf ingevoerd</span><span className="platform">Airbnb, Booking.com, Expedia</span><span className="zelf">Zelf in je huis of dicht</span></p>
         {open && (
           <div className="agenda-detail">
-            <div><b>{wie(open)}</b> <span className="muted">{via(open)}{deel(open) ? ` · ${deel(open)}` : ''}</span></div>
+            <div><b>{wie(open)}</b> <span className="muted">{via(open)}{open.hold_until ? ' (nog niet betaald)' : ''}{deel(open) ? ` · ${deel(open)}` : ''}</span></div>
             <div>{kort(open.arrival)} tot {kort(open.departure)} · {Math.round((ms(open.departure) - ms(open.arrival)) / DAG)} nachten{open.adults ? ` · ${open.adults + (open.children || 0)} gasten` : ''}{open.amount ? ` · ${eur(open.amount)}` : ''}</div>
+            {open.nummer && <Link to="/betalen">Naar de boeking</Link>}
             <button type="button" className="link" onClick={() => setOpen(null)}>Sluiten</button>
           </div>
         )}

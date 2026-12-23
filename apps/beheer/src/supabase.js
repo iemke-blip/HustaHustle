@@ -54,3 +54,14 @@ export async function ical(actie, houseId) {
   }
   return data
 }
+
+// Boekingen via de eigen site: betaalaccount, ontvangen (overboeking binnen), annuleer.
+export async function boeken(actie, houseId, extra = {}) {
+  const { data, error } = await supabase.functions.invoke('boeken', { body: { ...extra, actie, house_id: houseId } })
+  if (error) {
+    let msg = 'Dat lukte niet. Probeer het zo nog eens.'
+    try { msg = (await error.context.json()).error || msg } catch { /* standaardtekst */ }
+    throw new Error(msg)
+  }
+  return data
+}

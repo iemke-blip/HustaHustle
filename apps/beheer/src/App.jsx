@@ -15,11 +15,12 @@ import Promotie from './pages/Promotie.jsx'
 import Kanalen from './pages/Kanalen.jsx'
 import Platforms from './pages/Platforms.jsx'
 import Reviews from './pages/Reviews.jsx'
+import Betalen from './pages/Betalen.jsx'
 import Inbox from './pages/Inbox.jsx'
 
 const NAV = [
   ['/', 'Overzicht'], ['/agenda', 'Agenda'], ['/inbox', 'Inbox gasten'], ['/teksten', 'Teksten'], ['/fotos', 'Foto’s'], ['/faciliteiten', 'Faciliteiten'],
-  ['/omgeving', 'Omgeving, weer en webcam'], ['/reviews', 'Reviews'], ['/prijzen', 'Prijzen'], ['/kanalen', 'Kanalen en boekingen'], ['/platforms', 'Op Booking en Airbnb'], ['/promotie', 'Promotie'],
+  ['/omgeving', 'Omgeving, weer en webcam'], ['/reviews', 'Reviews'], ['/prijzen', 'Prijzen'], ['/betalen', 'Boeken en betalen'], ['/kanalen', 'Kanalen en boekingen'], ['/platforms', 'Op Booking en Airbnb'], ['/promotie', 'Promotie'],
 ]
 
 export default function App() {
@@ -113,6 +114,7 @@ function Beheer({ session }) {
             <Route path="/inbox" element={<Inbox />} />
             <Route path="/reviews" element={<Reviews />} />
             <Route path="/prijzen" element={<Prijzen />} />
+            <Route path="/betalen" element={<Betalen />} />
             <Route path="/kanalen" element={<Kanalen />} />
             <Route path="/platforms" element={<Platforms />} />
             <Route path="/promotie" element={<Promotie />} />

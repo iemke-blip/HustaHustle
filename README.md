@@ -17,7 +17,7 @@ Eén codebase voor drie onderdelen:
 | --- | --- |
 | Database, logins, rollen | Supabase (Postgres + Auth + Row Level Security) |
 | Kanaalbeheer Airbnb/Booking | Channex (API) |
-| Betalingen | Mollie (abonnement maandfee, Connect voor gastbetalingen) |
+| Betalingen | Mollie voor het Huusta-abonnement. Gasten betalen rechtstreeks aan de eigenaar: per overboeking, of online via een betaaldienst (edge function `boeken`, voorbereid voor Stripe Connect) |
 | Zoek-API leadgenerator | Serper (Google-resultaten), SerpAPI als reserve |
 | Systeemmail | Resend |
 | Mailreeks | Google Workspace-mailbox op apart maildomein |
