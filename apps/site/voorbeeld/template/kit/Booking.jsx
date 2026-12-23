@@ -100,7 +100,7 @@ function BookingScreen({ m, n, house, onNav, unit }) {
       <PayMethod id="bancontact" label="Bancontact" sub={u('Voor Belgische rekeningen')} sel={pay} set={setPay} />
       <PayMethod id="card" label="Creditcard" sub="Visa, Mastercard, American Express" sel={pay} set={setPay} />
     </div>
-    <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, color: 'var(--text-2)' }}><Icon name="lock" size={18} />{u('Veilig betalen via Mollie. Je betaalt nu 30% aanbetaling:')} {eur(Math.round(total * .3))}.</span></Card>;
+    <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, color: 'var(--text-2)' }}><Icon name="lock" size={18} />{u('Veilig online betalen. Je betaalt nu 30% aanbetaling:')} {eur(Math.round(total * .3))}.</span></Card>;
   if (step === 4) body = <Card><ErrorMessage variant="success" title={u('Je boeking is bevestigd')}>{u('Boekingsnummer')} {vhS('bookingNo', 'TRB-2027-0213')}. {u('Je ontvangt binnen 5 minuten een e-mail.')}</ErrorMessage>
     <span style={{ fontSize: 17 }}>{stayLine}</span>
     <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}><Button icon="book-open" onClick={() => onNav('gastenmap')}>{u('Naar je gastenmap')}</Button><Button variant="secondary" onClick={() => onNav('gastomgeving')}>{u('Mijn boeking')}</Button></div>
@@ -133,5 +133,7 @@ function BookingScreen({ m, n, house, onNav, unit }) {
     </div>}
   </div>;
 }
-window.VHBooking = BookingScreen;
+// Live sites boeken echt (BoekLive.jsx); dit scherm is alleen voor voorbeeldsites.
+window.VHBooking = p => window.VH_MODE === 'live' ? <window.VHBoekLive {...p} /> : <BookingScreen {...p} />;
+window.VHBoekDelen = { Counter, Card };
 })();

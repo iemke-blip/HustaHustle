@@ -1,0 +1,19 @@
+# Elke ochtend: gastmails voor boekingen op de eigen site (restbetaling, aankomstinformatie) en vangnet voor
+# mislukte mails en gemiste betaalmeldingen. Elke mail gaat hooguit één keer per boeking.
+name: Gastmails boekingen
+on:
+  schedule:
+    - cron: '23 7 * * *'   # 08:23 Amsterdam (wintertijd)
+  workflow_dispatch:
+jobs:
+  dag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dagelijkse run
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          if [ -z "$RESEND_API_KEY" ]; then echo "RESEND_API_KEY niet ingesteld; overslaan."; exit 0; fi
+          geheim=$(printf 'huusta-boeken:%s' "$RESEND_API_KEY" | sha256sum | cut -d' ' -f1)
+          curl -sS --fail-with-body -X POST "https://vnkqiorzrawvhysrbkmj.supabase.co/functions/v1/boeken" \
+            -H "Content-Type: application/json" -H "x-huusta-secret: $geheim" -d '{"actie":"dag"}'

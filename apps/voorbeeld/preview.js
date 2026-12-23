@@ -15,7 +15,7 @@
   var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
   var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
   var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
-  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Unit', 'Booking', 'Omgeving', 'Guest', 'Privacy', 'App'];
+  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
 
   function message(title, text) {
     document.getElementById('root').innerHTML =
@@ -166,6 +166,11 @@
     var eigenFrom = {}; UN.forEach(function (u) { eigenFrom[u.name] = Number(u.from) > 0; });
     Object.keys(data.units).forEach(function (k) { var x = data.units[k];
       x.pf = UN.length > 1 && !eigenFrom[k] && !PI ? null : PM && hf > 0 && x.from > 0 ? x.from / hf : 1; }); // schatting: geldt per eenheid
+    // Live: percentage en maximum van de verhuurbare eenheid (scherm Kanalen), dezelfde als waarmee de server en de platforms rekenen.
+    var BU = (LIVE && window.VH_BOEK && window.VH_BOEK.units) || [];
+    Object.keys(data.units).forEach(function (k) { var x = data.units[k];
+      var bu = BU.length === 1 ? BU[0] : BU.filter(function (q) { return q.title.trim().toLowerCase() === k.trim().toLowerCase(); })[0];
+      if (bu) { if (PM) x.pf = Number(bu.pct) / 100 || 1; x.max = bu.max || x.max; } });
     var o = c.owner || {};
     data.owner = { name: pick(o.name, ''), photo: have.owner ? 'img/owner.jpg' : '', title: pick(o.title, eigenaarTitel(o, t)),
       intro: pick(o.intro, ''), cv: (o.cv || []) };
@@ -372,11 +377,16 @@
     if (LIVE) {
       var slug = slugFromHost();
       if (!/^[a-z0-9-]{3,40}$/.test(slug)) { message('Deze site bestaat niet', 'Controleer het adres.'); return null; }
-      var r = await fetch(SUPA + '/rest/v1/rpc/site_get', {
-        method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_slug: slug }),
-      });
-      var site = r.ok ? await r.json() : null;
+      var vraag = function (naam) {
+        return fetch(SUPA + '/rest/v1/rpc/' + naam, {
+          method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_slug: slug }),
+        }).then(function (r) { return r.ok ? r.json() : null; });
+      };
+      window.VH_FN = SUPA + '/functions/v1/boeken'; window.VH_KEY = KEY; window.VH_SLUG = slug;
+      // boek_info: bezette periodes, eenheden en regels (geen gastgegevens). Mislukt dit, dan blijft de site gewoon werken.
+      var beide = await Promise.all([vraag('site_get'), vraag('boek_info').catch(function () { return null; })]);
+      var site = beide[0]; window.VH_BOEK = beide[1];
       if (!site) message('Deze site is (nog) niet online', 'Kom binnenkort terug, of kijk op huusta.com.');
       return site;
     }

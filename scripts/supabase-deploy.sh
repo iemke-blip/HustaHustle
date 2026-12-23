@@ -28,7 +28,8 @@ done
 if [ -n "${MOLLIE_API_KEY:-}" ]; then
   supabase secrets set --project-ref "$REF" MOLLIE_API_KEY="$MOLLIE_API_KEY" >/dev/null && echo "Secret MOLLIE_API_KEY bijgewerkt"
 fi
-for naam in CHANNEX_API_KEY CHANNEX_BASE_URL RESEND_API_KEY RESEND_WEBHOOK_SECRET; do
+for naam in CHANNEX_API_KEY CHANNEX_BASE_URL RESEND_API_KEY RESEND_WEBHOOK_SECRET \
+  STRIPE_SECRET_KEY STRIPE_PUBLISHABLE_KEY STRIPE_TEST_SECRET_KEY STRIPE_TEST_PUBLISHABLE_KEY; do
   if [ -n "${!naam:-}" ]; then
     supabase secrets set --project-ref "$REF" "$naam=${!naam}" >/dev/null && echo "Secret $naam bijgewerkt"
   fi
@@ -61,7 +62,24 @@ mail-verzenden
 resend-webhook --no-verify-jwt
 opbrengst-rapport --no-verify-jwt
 proefsite --no-verify-jwt
+boeken --no-verify-jwt
 LIJST
+
+# Stripe: webhook voor de accounts van eigenaren (betaald, verlopen, terugbetaald, account goedgekeurd).
+# Geen ondertekengeheim nodig: de functie boeken haalt de stand altijd zelf op bij Stripe.
+for sleutel in "${STRIPE_TEST_SECRET_KEY:-}" "${STRIPE_SECRET_KEY:-}"; do
+  [ -z "$sleutel" ] && continue
+  ST="https://api.stripe.com/v1/webhook_endpoints"; HOOK="https://$REF.supabase.co/functions/v1/boeken"
+  if curl -sS "$ST?limit=100" -u "$sleutel:" | jq -e --arg u "$HOOK" '.data[]? | select(.url==$u)' >/dev/null; then
+    echo "Stripe-webhook bestaat al (${sleutel:3:4})"
+  else
+    curl -sS -o /dev/null -w "Stripe-webhook aanmaken (${sleutel:3:4}): %{http_code}\n" "$ST" -u "$sleutel:" \
+      -d "url=$HOOK" -d connect=true -d "description=Huusta gastbetalingen" \
+      -d "enabled_events[]=checkout.session.completed" -d "enabled_events[]=checkout.session.async_payment_succeeded" \
+      -d "enabled_events[]=checkout.session.async_payment_failed" -d "enabled_events[]=checkout.session.expired" \
+      -d "enabled_events[]=charge.refunded" -d "enabled_events[]=account.updated" || true
+  fi
+done
 
 # Resend: openen meten (geen klikken, Iemke 13 dec) en webhook naar resend-webhook.
 # Het ondertekengeheim gaat direct van Resend naar de Supabase-secrets en komt nergens in beeld.

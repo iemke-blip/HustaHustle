@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { channex, supabase } from '../supabase.js'
 import { Card, Rijen, eur, useHuis } from '../lib.jsx'
 import Ical from './Ical.jsx'
+import { geldig } from './Agenda.jsx'
 
 const vandaag = () => new Date().toISOString().slice(0, 10)
 const datum = (d) => new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -70,7 +71,7 @@ function Boekingen({ house, units, bookings, reload, bijwerken }) {
             {bookings.map((b) => (
               <tr key={b.id} style={b.status === 'geannuleerd' ? { opacity: 0.5, textDecoration: 'line-through' } : undefined}>
                 <td>{datum(b.arrival)}</td><td>{datum(b.departure)}</td><td>{naam(b.unit_id)}</td>
-                <td>{b.source === 'blokkade' ? <span className="pill">Blokkade</span> : (b.ota_name || b.source)}{b.status === 'geannuleerd' && ' (geannuleerd)'}</td>
+                <td>{b.source === 'blokkade' ? <span className="pill">Blokkade</span> : (b.ota_name || (b.source === 'site' ? 'Eigen site' : b.source === 'handmatig' ? 'Zelf ingevoerd' : b.source))}{b.status === 'geannuleerd' && ' (geannuleerd)'}</td>
                 <td>{b.guest_name || b.notes || '–'}{b.adults ? <span className="muted small"> · {b.adults + (b.children || 0)} pers.</span> : null}</td>
                 <td>{b.amount ? eur(b.amount) : '–'}</td>
                 <td>{b.source === 'blokkade' && <button className="link danger" onClick={() => weg(b.id)}>Verwijder</button>}</td>
@@ -111,7 +112,7 @@ export default function Kanalen() {
       supabase.from('channex_log').select('*').eq('house_id', house.id).order('created_at', { ascending: false }).limit(8),
       supabase.from('houses').select('*').eq('id', house.id).single(),
     ])
-    setUnits(u.data || []); setBookings(b.data || []); setLog(l.data || [])
+    setUnits(u.data || []); setBookings((b.data || []).filter(geldig)); setLog(l.data || [])
     if (h.data) setHouse(h.data)
   }, [house.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); channex('status', house.id).then(setInfo, () => setInfo({ ingesteld: false })) }, [house.id]) // eslint-disable-line react-hooks/exhaustive-deps
