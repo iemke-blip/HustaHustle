@@ -13,12 +13,13 @@
 //   review_antwoord  { review_id, tekst } openbaar antwoord op een review
 // Van Channex (webhook, header x-huusta-secret): { event, property_id, payload }
 // Nachtelijke run (GitHub Actions, header x-huusta-secret): { actie: "nacht" }
+// Database (trigger via pg_net, pg_cron elke 5 min, header x-huusta-secret = HUUSTA_INTERN_SECRET): { actie: "wachtrij" }
 //
 // Secrets: CHANNEX_API_KEY (verplicht), CHANNEX_BASE_URL (leeg = staging). Deploy met --no-verify-jwt.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { afgeleidGeheim, channexConfig, cx, cxAll, ChannexError } from "./api.ts";
-import { beschikbaarheid, tarieven, type Unit } from "./ari.ts";
+import { beschikbaarheidPerDag, tarievenPerDag, verschil, type PerDag, type Unit } from "./ari.ts";
 import {
   beantwoordReview, berichtWebhook, BERICHT_EVENTS, mailMelder, openGesprek, stuurBericht,
   verversGesprekken, verversReviews, zorgVoorBerichtenApp,
@@ -151,7 +152,7 @@ async function koppel(ctx: Ctx, houseId: string) {
   await ctx.admin.from("onboarding_steps").update({ status: "bezig", updated_at: new Date().toISOString() })
     .eq("owner_id", house.owner_id).eq("step", "kanalen").eq("status", "open");
   await log(ctx, houseId, "koppel", true, `Gekoppeld aan Channex (${units.length} eenheden)`, { property_id: pid, webhook, berichtenApp });
-  return { property_id: pid, eenheden: units.length, ...(await sync(ctx, houseId)) };
+  return { property_id: pid, eenheden: units.length, ...(await sync(ctx, houseId, { volledig: true })) };
 }
 
 // Eén globale webhook voor alle huizen: Channex meldt boekingen en kanaalwijzigingen aan deze functie.
@@ -174,24 +175,45 @@ async function zorgVoorWebhook() {
 // Synchroniseren: beschikbaarheid en prijzen naar Channex
 // ---------------------------------------------------------------------------
 
-async function sync(ctx: Ctx, houseId: string, alleenBeschikbaarheid = false) {
+type SyncOpties = { alleenBeschikbaarheid?: boolean; volledig?: boolean };
+
+// Stuurt beschikbaarheid en prijzen naar Channex. Standaard alleen wat sinds de vorige keer veranderd is
+// (vergeleken met channex_ari); volledig = alles voor 500 dagen (bij koppelen of "Nu bijwerken").
+// Per soort hooguit één API-aanroep, ook bij veel eenheden en datums.
+async function sync(ctx: Ctx, houseId: string, opties: SyncOpties | boolean = {}) {
+  const o: SyncOpties = typeof opties === "boolean" ? { alleenBeschikbaarheid: opties } : opties;
   const { house, units } = await laadHuis(ctx, houseId);
   const pid = house.channex_property_id;
   if (!pid) throw new Error("Dit huis is nog niet aan Channex gekoppeld.");
   const van = vandaag();
   const { data: bookings } = await ctx.admin.from("bookings").select("unit_id, arrival, departure, status")
     .eq("house_id", houseId).neq("status", "geannuleerd").gte("departure", van);
+  const { data: vorige } = o.volledig ? { data: [] } : await ctx.admin.from("channex_ari").select("soort, sleutel, waarden").eq("house_id", houseId);
+  const oud = (soort: string) => {
+    const rijen = (vorige ?? []).filter((r: any) => r.soort === soort);
+    return rijen.length ? Object.fromEntries(rijen.map((r: any) => [r.sleutel, r.waarden])) : null;
+  };
+  const bewaar = async (soort: string, per: PerDag<unknown>) => {
+    const rijen = Object.entries(per).map(([sleutel, waarden]) => ({ house_id: houseId, soort, sleutel, waarden, updated_at: new Date().toISOString() }));
+    if (rijen.length) await ctx.admin.from("channex_ari").upsert(rijen, { onConflict: "house_id,soort,sleutel" });
+  };
   try {
-    const av = beschikbaarheid(units, bookings ?? [], van, DAGEN).map((v) => ({ property_id: pid, ...v }));
+    const avNieuw = beschikbaarheidPerDag(units, bookings ?? [], van, DAGEN);
+    const av = verschil(avNieuw, oud("beschikbaarheid"), "room_type_id", (v) => ({ availability: v })).map((v) => ({ property_id: pid, ...v }));
     if (av.length) await cx("POST", "/availability", { values: av });
+    await bewaar("beschikbaarheid", avNieuw);
     let rs: unknown[] = [];
-    if (!alleenBeschikbaarheid) {
-      rs = tarieven(units, house.content?.pricing ?? {}, van, DAGEN, van).map((v) => ({ property_id: pid, ...v }));
+    if (!o.alleenBeschikbaarheid) {
+      const tNieuw = tarievenPerDag(units, house.content?.pricing ?? {}, van, DAGEN, van);
+      rs = verschil(tNieuw, oud("tarief"), "rate_plan_id", (v) => ({ ...v })).map((v) => ({ property_id: pid, ...v }));
       if (rs.length) await cx("POST", "/restrictions", { values: rs });
+      await bewaar("tarief", tNieuw);
     }
     await ctx.admin.from("houses").update({ channex_synced_at: new Date().toISOString(), channex_error: null }).eq("id", houseId);
-    const msg = alleenBeschikbaarheid ? `Beschikbaarheid bijgewerkt (${av.length} periodes)` : `Beschikbaarheid (${av.length}) en prijzen (${rs.length} periodes) verstuurd`;
-    await log(ctx, houseId, "sync", true, msg);
+    if (av.length || rs.length || o.volledig) {
+      const wat = o.volledig ? "Alles opnieuw verstuurd" : "Wijzigingen verstuurd";
+      await log(ctx, houseId, "sync", true, `${wat}: beschikbaarheid ${av.length}, prijzen ${rs.length} periodes`);
+    }
     return { beschikbaarheid: av.length, prijzen: rs.length };
   } catch (e) {
     const msg = (e as Error).message;
@@ -199,6 +221,30 @@ async function sync(ctx: Ctx, houseId: string, alleenBeschikbaarheid = false) {
     await log(ctx, houseId, "sync", false, msg);
     throw e;
   }
+}
+
+// Wachtrij (gevuld door databasetriggers): per huis de wijzigingen versturen.
+async function wachtrij(ctx: Ctx) {
+  const { data: open } = await ctx.admin.from("channex_wachtrij").select("id, house_id, pogingen")
+    .is("verwerkt_at", null).lt("pogingen", 10).order("id").limit(200);
+  const perHuis = new Map<string, any[]>();
+  for (const r of open ?? []) perHuis.set(r.house_id, [...(perHuis.get(r.house_id) ?? []), r]);
+  const res: Record<string, unknown> = {};
+  for (const [houseId, rijen] of perHuis) {
+    const ids = rijen.map((r) => r.id);
+    // Claimen, zodat een gelijktijdige aanroep dit huis overslaat.
+    const { data: geclaimd } = await ctx.admin.from("channex_wachtrij").update({ verwerkt_at: new Date().toISOString() })
+      .in("id", ids).is("verwerkt_at", null).select("id");
+    if (!geclaimd?.length) continue;
+    try {
+      res[houseId] = await sync(ctx, houseId);
+    } catch (e) {
+      const pogingen = Math.max(...rijen.map((r) => r.pogingen)) + 1;
+      await ctx.admin.from("channex_wachtrij").update({ verwerkt_at: null, pogingen, fout: (e as Error).message }).in("id", ids);
+      res[houseId] = { fout: (e as Error).message };
+    }
+  }
+  return res;
 }
 
 // ---------------------------------------------------------------------------
@@ -311,8 +357,13 @@ export async function handler(req: Request): Promise<Response> {
   // Channex (webhook) of de nachtelijke run: herkenbaar aan het gedeelde geheim.
   const geheim = req.headers.get("x-huusta-secret");
   if (geheim !== null) {
-    if (!cfg.key || geheim !== await afgeleidGeheim(cfg.key)) return json({ error: "Geen toegang" }, 401);
+    // Channex en de nachtrun gebruiken het afgeleide geheim; de database (pg_net/pg_cron) het interne.
+    const intern = Deno.env.get("HUUSTA_INTERN_SECRET");
+    const geldig = (cfg.key && geheim === await afgeleidGeheim(cfg.key)) || (!!intern && geheim === intern);
+    if (!geldig) return json({ error: "Geen toegang" }, 401);
+    if (!cfg.key) return json({ error: "Channex is nog niet ingesteld" }, 503);
     try {
+      if (body.actie === "wachtrij") return json(await wachtrij(ctx));
       if (body.actie === "nacht") {
         const res: Record<string, unknown> = { boekingen: await ophalen(ctx) };
         const { data: huizen } = await ctx.admin.from("houses").select("id, name").not("channex_property_id", "is", null);
@@ -355,7 +406,7 @@ export async function handler(req: Request): Promise<Response> {
   try {
     switch (body.actie) {
       case "koppel": return json(await koppel(ctx, house.id));
-      case "sync": return json(await sync(ctx, house.id));
+      case "sync": return json(await sync(ctx, house.id, { volledig: true }));
       case "ophalen": return json(await ophalen(ctx));
       case "kanalen": {
         if (!house.channex_property_id) return json({ error: "Koppel het huis eerst aan Channex." }, 400);

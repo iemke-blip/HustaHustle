@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { channex, supabase } from '../supabase.js'
 import { Card, Rijen, eur, useHuis } from '../lib.jsx'
+import Ical from './Ical.jsx'
 
 const vandaag = () => new Date().toISOString().slice(0, 10)
 const datum = (d) => new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -101,6 +102,7 @@ export default function Kanalen() {
   const [error, setError] = useState('')
   const [melding, setMelding] = useState('')
   const [frame, setFrame] = useState('')
+  const [pakket, setPakket] = useState(null)
 
   const load = useCallback(async () => {
     const [u, b, l, h] = await Promise.all([
@@ -113,8 +115,14 @@ export default function Kanalen() {
     if (h.data) setHouse(h.data)
   }, [house.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); channex('status', house.id).then(setInfo, () => setInfo({ ingesteld: false })) }, [house.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Pakket van de eigenaar: Basis koppelt via iCal, Plus en Premium live via Channex.
+  useEffect(() => {
+    supabase.from('agreements').select('package, accepted_at').eq('owner_id', house.owner_id).order('accepted_at', { ascending: false, nullsFirst: false }).limit(1)
+      .then(({ data }) => setPakket(data?.[0]?.package || ''))
+  }, [house.owner_id])
 
   const gekoppeld = !!house.channex_property_id
+  const basis = pakket === 'basis' && !gekoppeld
   async function doe(actie, label) {
     setBusy(actie); setError(''); setMelding('')
     try {
@@ -125,7 +133,8 @@ export default function Kanalen() {
     setBusy(''); load()
   }
   // Na een blokkade of een wijziging van de eenheden: Channex bijwerken (stil op de achtergrond).
-  const bijwerken = () => { if (gekoppeld) channex('sync', house.id).then(load, (e) => setError(e.message)) }
+  // Channex krijgt wijzigingen vanzelf (databasetrigger); hier alleen het scherm verversen.
+  const bijwerken = () => { if (gekoppeld) setTimeout(load, 4000) }
 
   return (
     <div className="stack">
@@ -133,11 +142,13 @@ export default function Kanalen() {
       <p className="muted">Eén kalender voor je eigen site, Airbnb en Booking.com. Je prijzen en beschikbaarheid gaan automatisch naar alle kanalen; boekingen komen hier binnen en sluiten de data overal.</p>
       {info?.test && <p className="staffbar">Testomgeving van Channex: boekingen en kanalen hier zijn niet echt.</p>}
 
-      <Card title="Koppeling" action={gekoppeld ? <span className="pill ok">Gekoppeld</span> : <span className="pill">Nog niet gekoppeld</span>}>
+      {basis && <Ical house={house} units={units} onGewijzigd={load} />}
+      {basis && <p className="muted small">Live koppeling met Airbnb en Booking.com, inclusief prijzen en gastberichten op één plek, zit in het Plus-pakket. Vraag ons gerust naar overstappen.</p>}
+      {!basis && <Card title="Koppeling" action={gekoppeld ? <span className="pill ok">Gekoppeld</span> : <span className="pill">Nog niet gekoppeld</span>}>
         {info && !info.ingesteld && <p className="muted">De koppeling wordt nog door Huusta aangezet.</p>}
         {gekoppeld ? (
           <>
-            <p className="small">Laatst bijgewerkt: {tijd(house.channex_synced_at)}. Elke nacht sturen we je prijzen opnieuw (voor last-minute- en vroegboekkorting).</p>
+            <p className="small">Laatst bijgewerkt: {tijd(house.channex_synced_at)}. Wijzig je prijzen, eenheden of boekingen, dan gaan de wijzigingen binnen een minuut naar alle kanalen. Elke nacht controleren we alles nog eens (voor last-minute- en vroegboekkorting).</p>
             {house.channex_error && <p className="error small">Laatste fout: {house.channex_error}</p>}
             <div className="row">
               <button onClick={() => doe('kanalen')} disabled={!!busy}>{busy === 'kanalen' ? 'Openen…' : 'Airbnb of Booking.com verbinden'}</button>
@@ -163,10 +174,11 @@ export default function Kanalen() {
             <button className="link" onClick={() => { setFrame(''); channex('status', house.id).then(setInfo, () => {}) }}>Klaar, sluiten</button>
           </>
         )}
-      </Card>
+      </Card>}
 
       <Eenheden house={house} units={units} setUnits={setUnits} onSaved={() => { if (gekoppeld) doe('koppel', 'Eenheden opgeslagen en doorgestuurd.') }} />
       <Boekingen house={house} units={units} bookings={bookings} reload={load} bijwerken={bijwerken} />
+      {!basis && !gekoppeld && <Ical house={house} units={units} onGewijzigd={load} />}
 
       {logboek.length > 0 && (
         <Card title="Logboek">

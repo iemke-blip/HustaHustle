@@ -5,7 +5,7 @@
 Deno.env.set("HUUSTA_TEST", "1");
 Deno.env.set("SUPABASE_URL", "https://vnkqiorzrawvhysrbkmj.supabase.co");
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { beschikbaarheid, tarieven, type Unit } from "./ari.ts";
+import { beschikbaarheid, beschikbaarheidPerDag, tarieven, tarievenPerDag, verschil, type Unit } from "./ari.ts";
 import { korting, magAankomst, magVertrek, minNachten, prijsVoor, schatting, vanaf, verblijf, wisseldag } from "./prijs.js";
 
 // ---------------------------------------------------------------------------
@@ -59,6 +59,29 @@ Deno.test("prijzen per eenheid volgen de prijsregels en het percentage", () => {
   assert(zonder.every((r) => r.stop_sell === true), "zonder prijs niet verkopen");
 });
 
+Deno.test("alleen wijzigingen: één prijsdag aanpassen geeft één bereik, niets aanpassen niets", () => {
+  const pricing = { base: 200, min_nights: 2 };
+  const oud = tarievenPerDag(units, pricing, "2027-06-01", 60, "2027-01-01");
+  // Volledige sync: per eenheid één bereik (geen weekendtoeslag), samen in één aanroep.
+  const vol = verschil(oud, null, "rate_plan_id", (v) => ({ ...v }));
+  assertEquals(vol.length, units.length);
+  assertEquals(verschil(oud, oud, "rate_plan_id", (v) => ({ ...v })), []);
+  // Seizoen van 3 dagen erbij: alleen die dagen, per eenheid één bereik.
+  const nieuw = tarievenPerDag(units, { ...pricing, seasons: [{ from: "2027-06-10", to: "2027-06-12", price: 300 }] }, "2027-06-01", 60, "2027-01-01");
+  const d = verschil(nieuw, oud, "rate_plan_id", (v) => ({ ...v })) as any[];
+  assertEquals(d.length, units.length);
+  const huis = d.find((r) => r.rate_plan_id === "rp-huis");
+  assertEquals([huis.date_from, huis.date_to, huis.rate], ["2027-06-10", "2027-06-12", "300.00"]);
+});
+
+Deno.test("alleen wijzigingen: boeking van boven klein raakt alleen die data en eenheden", () => {
+  const leeg = beschikbaarheidPerDag(units, [], "2027-02-01", 30);
+  const na = beschikbaarheidPerDag(units, [{ unit_id: "bk", arrival: "2027-02-10", departure: "2027-02-13", status: "nieuw" }], "2027-02-01", 30);
+  const d = verschil(na, leeg, "room_type_id", (v) => ({ availability: v })) as any[];
+  assertEquals(d.map((r) => r.room_type_id).sort(), ["rt-bk", "rt-boven", "rt-huis"]);
+  assert(d.every((r) => r.date_from === "2027-02-10" && r.date_to === "2027-02-12" && r.availability === 0));
+});
+
 // ---------------------------------------------------------------------------
 // Nagebootste database (alleen wat de functie gebruikt)
 // ---------------------------------------------------------------------------
@@ -81,6 +104,9 @@ class Q {
   eq(k: string, v: any) { this.f.push((r) => r[k] === v); return this; }
   neq(k: string, v: any) { this.f.push((r) => r[k] !== v); return this; }
   gte(k: string, v: any) { this.f.push((r) => r[k] >= v); return this; }
+  lt(k: string, v: any) { this.f.push((r) => r[k] < v); return this; }
+  in(k: string, v: any[]) { this.f.push((r) => v.includes(r[k])); return this; }
+  is(k: string, v: any) { this.f.push((r) => (r[k] ?? null) === v); return this; }
   not(k: string, _o: string, _v: null) { this.f.push((r) => r[k] != null); return this; }
   order(_k: string, _o?: unknown) { return this; }
   limit(_n: number) { return this; }

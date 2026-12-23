@@ -43,3 +43,14 @@ export async function channex(actie, houseId, extra = {}) {
   }
   return data
 }
+
+// iCal-agendakoppeling (Basis): links (exportlinks per eenheid) en ophalen (importagenda's nu ophalen).
+export async function ical(actie, houseId) {
+  const { data, error } = await supabase.functions.invoke('ical', { body: { actie, house_id: houseId } })
+  if (error) {
+    let msg = 'De agendakoppeling gaf een fout.'
+    try { msg = (await error.context.json()).error || msg } catch { /* standaardtekst */ }
+    throw new Error(msg)
+  }
+  return data
+}

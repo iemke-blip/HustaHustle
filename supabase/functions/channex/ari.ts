@@ -67,3 +67,63 @@ export function tarieven(units: Unit[], pricing: Record<string, unknown>, van: s
   }
   return values;
 }
+
+// ---------------------------------------------------------------------------
+// Alleen wijzigingen versturen (Channex: "delta updates on change events")
+// ---------------------------------------------------------------------------
+
+export type PerDag<T> = Record<string, Record<string, T>>; // sleutel (room type / rate plan) -> datum -> waarde
+
+export function beschikbaarheidPerDag(units: Unit[], bookings: Booking[], van: string, dagen: number): PerDag<number> {
+  const uit: PerDag<number> = {};
+  const datums = Array.from({ length: dagen }, (_, i) => plusDagen(van, i));
+  const bezet = Object.fromEntries(datums.map((d) => [d, bezetteDelen(units, bookings, d)]));
+  for (const u of units) {
+    if (!u.channex_room_type_id) continue;
+    const per: Record<string, number> = {};
+    for (const d of datums) per[d] = !u.active || u.parts.some((p) => bezet[d].has(p)) ? 0 : 1;
+    uit[u.channex_room_type_id] = per;
+  }
+  return uit;
+}
+
+export type Tarief = { rate?: string; min_stay_arrival?: number; stop_sell: boolean; closed_to_arrival?: boolean; closed_to_departure?: boolean };
+
+export function tarievenPerDag(units: Unit[], pricing: Record<string, unknown>, van: string, dagen: number, vandaag = van): PerDag<Tarief> {
+  const uit: PerDag<Tarief> = {};
+  for (const u of units) {
+    if (!u.channex_rate_plan_id) continue;
+    const pct = Number(u.price_pct) || 100;
+    const per: Record<string, Tarief> = {};
+    for (let i = 0; i < dagen; i++) {
+      const d = plusDagen(van, i);
+      const p = prijsVoor(d, pricing, vandaag);
+      if (!p || !u.active) { per[d] = { stop_sell: true }; continue; }
+      const w = wisseldag(d, pricing), dow = new Date(d + "T12:00:00Z").getUTCDay();
+      per[d] = { rate: Math.round((p * pct) / 100).toFixed(2), min_stay_arrival: u.min_nights || minNachten(d, pricing), stop_sell: false,
+        closed_to_arrival: !magAankomst(d, pricing), closed_to_departure: w != null && dow !== w };
+    }
+    uit[u.channex_rate_plan_id] = per;
+  }
+  return uit;
+}
+
+// Vergelijk met wat eerder is verstuurd; geef alleen de gewijzigde dagen terug, samengevoegd tot bereiken.
+// Zonder eerdere waarden (oud ontbreekt) gaat alles mee: dat is de volledige sync.
+export function verschil<T>(nieuw: PerDag<T>, oud: PerDag<T> | null, veld: string, waarde: (v: T) => Record<string, unknown>) {
+  const values: Record<string, unknown>[] = [];
+  for (const [sleutel, per] of Object.entries(nieuw)) {
+    const vorig = oud?.[sleutel];
+    let open: { date_from: string; date_to: string; v: T } | null = null;
+    const sluit = () => { if (open) values.push({ [veld]: sleutel, date_from: open.date_from, date_to: open.date_to, ...waarde(open.v) }); open = null; };
+    for (const d of Object.keys(per).sort()) {
+      const v = per[d];
+      const gewijzigd = !vorig || JSON.stringify(vorig[d]) !== JSON.stringify(v);
+      if (!gewijzigd) { sluit(); continue; }
+      if (open && JSON.stringify(open.v) === JSON.stringify(v) && plusDagen(open.date_to, 1) === d) open.date_to = d;
+      else { sluit(); open = { date_from: d, date_to: d, v }; }
+    }
+    sluit();
+  }
+  return values;
+}

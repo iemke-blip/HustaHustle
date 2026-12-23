@@ -34,6 +34,16 @@ for naam in CHANNEX_API_KEY CHANNEX_BASE_URL RESEND_API_KEY RESEND_WEBHOOK_SECRE
   fi
 done
 
+# Intern geheim voor aanroepen vanuit de database (pg_net/pg_cron) naar edge functions: staat in
+# Vault (naam huusta_intern) en als Supabase-secret HUUSTA_INTERN_SECRET. Eén keer aangemaakt, daarna hergebruikt.
+intern=$(sql "select decrypted_secret as s from vault.decrypted_secrets where name = 'huusta_intern'" | jq -r '.[0].s // empty')
+if [ -z "$intern" ]; then
+  intern=$(openssl rand -hex 32)
+  sql "select vault.create_secret('$intern', 'huusta_intern', 'Huusta: database naar edge functions')" >/dev/null && echo "Intern geheim aangemaakt"
+fi
+echo "::add-mask::$intern"
+supabase secrets set --project-ref "$REF" "HUUSTA_INTERN_SECRET=$intern" >/dev/null && echo "Secret HUUSTA_INTERN_SECRET bijgewerkt"
+
 # Edge functions: "naam [vlag]". Openbare functies (klanten, Mollie) met --no-verify-jwt.
 # Een functie waarvan de map (nog) niet in main staat wordt overgeslagen.
 while read -r fn flag; do
@@ -45,6 +55,7 @@ betaling --no-verify-jwt
 eigenaar-account --no-verify-jwt
 eigenaar-ai
 channex --no-verify-jwt
+ical --no-verify-jwt
 sales-agent --no-verify-jwt
 mail-verzenden
 resend-webhook --no-verify-jwt
