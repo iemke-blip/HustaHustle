@@ -1,17 +1,17 @@
 /* Huusta-huisstijl, zelfde tokens als het CRM */
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Rethink+Sans:wght@400;500;600;700&display=swap');
 
 :root {
-  --hh-lagoon: #01292f; --hh-lagoon-2: #0b3d44; --hh-lagoon-3: #164f57;
-  --hh-sun: #f5a017; --hh-sunset: #ec811d;
-  --hh-sea: #049ba8; --hh-sea-deep: #00707b; --hh-sea-soft: #dcf0f1;
-  --hh-sand: #fdf9f3; --hh-sand-2: #f5ede0; --hh-white: #ffffff;
-  --hh-ink: #01292f; --hh-ink-2: #3c5559; --hh-line: #e6dccd;
-  --hh-on-lagoon: #fdf9f3; --hh-on-lagoon-2: #c9d8d9;
-  --hh-font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-  --hh-font-body: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --r-sm: 8px; --r-md: 14px; --r-lg: 20px;
-  --shadow: 0 1px 2px rgba(1,41,47,.06), 0 10px 30px rgba(1,41,47,.08);
+  --hh-lagoon: #3f3a80; --hh-lagoon-2: #4d4892; --hh-lagoon-3: #5a55a3;
+  --hh-sun: #f9b43a; --hh-sunset: #3f3a80;
+  --hh-sea: #8d86cf; --hh-sea-deep: #3f3a80; --hh-sea-soft: #dcd8f3;
+  --hh-sand: #fff8f1; --hh-sand-2: #fdebd9; --hh-white: #ffffff;
+  --hh-ink: #01292f; --hh-ink-2: #3c5559; --hh-line: #eddccb;
+  --hh-on-lagoon: #ffffff; --hh-on-lagoon-2: #dedbf4;
+  --hh-font-display: 'Familjen Grotesk', Arial, sans-serif;
+  --hh-font-body: 'Rethink Sans', system-ui, sans-serif;
+  --r-sm: 3px; --r-md: 4px; --r-lg: 4px;
+  --shadow: none;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--hh-sand); color: var(--hh-ink); font: 16px/1.5 var(--hh-font-body); }
@@ -56,7 +56,7 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--hh-sea-dee
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--hh-sea); outline-offset: 1px; }
 textarea { resize: vertical; }
 
-button, .btn, .knop, .upload { font: inherit; font-weight: 600; font-size: 15px; padding: 10px 18px; border-radius: 999px; border: 0; background: var(--hh-lagoon); color: var(--hh-on-lagoon); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+button, .btn, .knop, .upload { font: inherit; font-weight: 600; font-size: 15px; padding: 10px 18px; border-radius: var(--r-sm); border: 0; background: var(--hh-lagoon); color: var(--hh-on-lagoon); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 button:disabled { opacity: .5; cursor: default; }
 button.secondary, .btn.secondary, .upload { background: var(--hh-sea-soft); color: var(--hh-sea-deep); }
 button.link { background: none; padding: 4px 6px; color: var(--hh-sea-deep); }
@@ -64,7 +64,7 @@ button.link.danger { color: #b42318; }
 .ai-btn { background: var(--hh-sun); color: var(--hh-ink); }
 .ai { display: inline-flex; flex-direction: column; gap: 4px; }
 
-.savebar { position: sticky; bottom: 12px; display: flex; gap: 14px; align-items: center; justify-content: flex-end; background: var(--hh-white); border: 1px solid var(--hh-line); border-radius: 999px; padding: 8px 8px 8px 20px; box-shadow: var(--shadow); }
+.savebar { position: sticky; bottom: 12px; display: flex; gap: 14px; align-items: center; justify-content: flex-end; background: var(--hh-white); border: 1px solid var(--hh-line); border-radius: var(--r-md); padding: 8px 8px 8px 20px; box-shadow: var(--shadow); }
 .savebar.dirty { border-color: var(--hh-sun); }
 
 .voorstel { background: #fff8ea; border: 1px solid #f3d9a4; border-radius: var(--r-md); padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
@@ -92,7 +92,7 @@ button.link.danger { color: #b42318; }
 
 .facs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .fac { padding: 10px 12px; border: 1px solid var(--hh-line); border-radius: var(--r-md); display: flex; flex-direction: column; gap: 8px; }
-.fac.on { border-color: var(--hh-sea); background: #f3fafa; }
+.fac.on { border-color: var(--hh-sea); background: #f5f3fc; }
 
 .keuzes { margin: 0; padding-left: 18px; }
 .weer { font-weight: 600; }
