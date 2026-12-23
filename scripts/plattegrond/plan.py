@@ -11,7 +11,7 @@ T = {
  'Poolhouse':('Poolhaus','Pool house'),'Salon':('Salon','Salon'),'Bijkeuken':('Hauswirtschaft','Utility'),
  'Droogkast':('Trockenraum','Drying room'),'Steiger':('Steg','Jetty'),'Overloop':('Flur','Landing'),
  'Pergola':('Pergola','Pergola'),'Werkkamer':('Arbeitszimmer','Study'),'Buitendouche':('Außendusche','Outdoor shower'),'Wasruimte':('Waschraum','Laundry'),
- 'Begane grond':('Erdgeschoss','Ground floor'),'Verdieping':('Obergeschoss','First floor'),
+ 'Begane grond':('Erdgeschoss','Ground floor'),'In de tuin':('Im Garten','In the garden'),'Gastenverblijf':('Gästehaus','Guest house'),'Verdieping':('Obergeschoss','First floor'),
  'Schematisch, ter indicatie. Niet op schaal.':('Schematisch, zur Orientierung. Nicht maßstabsgetreu.','Schematic, for guidance only. Not to scale.'),
  'Plattegrond':('Grundriss','Floor plan'),
 }
@@ -20,6 +20,7 @@ TRJ=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ruim
 RP=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rooms-plan.json'),encoding='utf8'))
 def roomkey(hid,lab):
     # plattegrondlabel -> ruimtenaam in roomPhotos (NL), of None
+    if hid not in RP: return None  # algemene voorbeeldplattegrond zonder eigen foto's
     names=[r[0] for r in RP[hid]['rooms']]
     if lab in names: return lab
     if lab.startswith('Badkamer'): return 'Badkamers' if 'Badkamers' in names else ('Badkamer' if 'Badkamer' in names else None)
@@ -50,10 +51,13 @@ H = {
                ('Verdieping',20,[(5.5,[('Suite Lavande',8),('Overloop',4),('Suite Olivier',8)])],None)],
  'raster': [('Begane grond',11,[(4.6,[('Woonkamer',5.2),('Eetkamer',3),('Keuken',2.8)]),(3,[('Werkkamer',4),('Badkamer 2',2.4),('Entree',2.2),('Bijkeuken',2.4)])],('Terras',2.2)),
             ('Verdieping',11,[(4.3,[('Slaapkamer 1',4.2),('Slaapkamer 2',3.6),('Slaapkamer 3',3.2)]),(3.3,[('Overloop',6),('Badkamer 1',5)])],None)],
+ # Algemeen voorbeeld voor kleine huizen: 2 slaapkamers en een los gastenverblijf in de tuin (geen voorbeeldhuis van ons).
+ 'klein': [('Begane grond',11,[(4.6,[('Woonkamer + keuken',6.6),('Slaapkamer 1',4.4)]),(3.2,[('Slaapkamer 2',4.6),('Badkamer',3.2),('Entree',2.4)])],('Zwembad',3)),
+           ('In de tuin',6,[(3.4,[('Gastenverblijf',3.7),('Badkamer',2.3)])],('Terras',1.8))],
 }
 # Bedden per slaapkamer: d = tweepersoons, e = twee losse bedden, s = stapelbed (gelijk aan de indeling op de site).
 BED={'almenruh':{'Slaapkamer 3':'e','Slaapkamer 4':'s'},'bura':{'Slaapkamer 3':'e'},'duna':{'Slaapkamer 3':'s'},
- 'ginestre':{'Slaapkamer 4':'e','Slaapkamer 5':'e'},'fjellro':{'Slaapkamer 3':'s'},'amandiers':{'Suite Olivier':'e'},'raster':{'Slaapkamer 3':'e'}}
+ 'ginestre':{'Slaapkamer 4':'e','Slaapkamer 5':'e'},'fjellro':{'Slaapkamer 3':'s'},'amandiers':{'Suite Olivier':'e'},'raster':{'Slaapkamer 3':'e'},'klein':{'Slaapkamer 2':'e'}}
 INK='#2b2a27'; MUR='#3a3833'; LIJN='#8d857a'; MUTE='#6f695f'
 VLOER={'hout':'#ead9be','tegel':'#e6ebe8','steen':'#e3dccf','dek':'#dcc7a3','gras':'#dfe8d3','water':'#bfe0ec'}
 def n(v): return f'{v:.1f}'.rstrip('0').rstrip('.')
@@ -113,6 +117,7 @@ class Kamer:
         s.r(x,y,b,h,'#f4efe6',.02); [s.l(x,y+h*i/9,x+b,y+h*i/9) for i in range(1,9)]
 def inrichten(k,hid,lab):
     if lab.startswith(('Slaapkamer','Suite')): k.slaap(BED[hid].get(lab,'d'),not lab.startswith('Suite'))
+    if lab=='Gastenverblijf': k.slaap('d',False)
     if lab=="Suite Platane": k.r(k.b-1.95,.25,1.7,.75,'#fff',.25); k.r(k.b-1.85,.35,1.5,.55,'#dbe6ea',.25)
     elif lab.startswith('Badkamer'): k.bad(k.b>=2.9)
     elif lab in ('Woonkamer','Salon'): k.zit(.2,k.b-.4)
@@ -201,6 +206,7 @@ def svg(hid,l):
     o.append(f'<text x="{pad}" y="{n(Ht-pad+2)}" font-size="15" fill="{MUTE}">{html.escape(tr("Schematisch, ter indicatie. Niet op schaal.",l))}</text></svg>')
     return '\n'.join(o)
 for hid in H:
-    d=os.path.join(OUT,hid,'img'); os.makedirs(d,exist_ok=True)
-    for l in ('nl','de','en'): open(os.path.join(d,f'plattegrond-{l}.svg'),'w',encoding='utf8').write(svg(hid,l))
+    # 'klein' hoort bij geen voorbeeldhuis: apart mapje, gebruikt via content.floorplanExample='klein' (apps/voorbeeld/aanvul.js).
+    d=os.path.join(OUT,'plattegronden') if hid=='klein' else os.path.join(OUT,hid,'img'); os.makedirs(d,exist_ok=True)
+    for l in ('nl','de','en'): open(os.path.join(d,(f'klein-{l}.svg' if hid=='klein' else f'plattegrond-{l}.svg')),'w',encoding='utf8').write(svg(hid,l))
 print('ok')

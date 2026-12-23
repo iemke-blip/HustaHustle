@@ -140,12 +140,15 @@
     }
     if (c.floorplan) site.floorplan = c.floorplan;
     else if (!live) {
-      site.floorplanExample = location.origin + '/voorbeeld/' + VB + '/img/plattegrond-' + L + '.svg';
-      site.floorplanNote = t('Voorbeeld van een plattegrond (van een van onze voorbeeldhuizen). Voor jouw huis maken we hem met RoomSketcher, ' +
+      // content.floorplanExample: een algemene voorbeeldplattegrond die beter past dan die van het voorbeeldhuis
+      // ('klein' = 2 slaapkamers en een los gastenverblijf in de tuin, scripts/plattegrond/plan.py).
+      var FPX = { klein: '/voorbeeld/plattegronden/klein-' }[c.floorplanExample];
+      site.floorplanExample = location.origin + (FPX ? FPX + L + '.svg' : '/voorbeeld/' + VB + '/img/plattegrond-' + L + '.svg');
+      site.floorplanNote = t('Voorbeeld van een plattegrond (' + (FPX ? 'niet van dit huis' : 'van een van onze voorbeeldhuizen') + '). Voor jouw huis maken we hem met RoomSketcher, ' +
         'van een schets, de maten of een filmpje met je telefoon. Gasten klikken dan op een ruimte en zien de foto’s van die kamer.',
-        'Example of a floor plan (from one of our example houses). For your house we make it with RoomSketcher, ' +
+        'Example of a floor plan (' + (FPX ? 'not of this house' : 'from one of our example houses') + '). For your house we make it with RoomSketcher, ' +
         'from a sketch, the measurements or a short video on your phone. Guests then click on a room and see the photos of that room.',
-        'Beispiel eines Grundrisses (von einem unserer Beispielhäuser). Für Ihr Haus erstellen wir ihn mit RoomSketcher, ' +
+        'Beispiel eines Grundrisses (' + (FPX ? 'nicht von diesem Haus' : 'von einem unserer Beispielhäuser') + '). Für Ihr Haus erstellen wir ihn mit RoomSketcher, ' +
         'aus einer Skizze, den Maßen oder einem kurzen Handyvideo. Gäste klicken dann auf einen Raum und sehen die Fotos dieses Zimmers.');
     }
 
