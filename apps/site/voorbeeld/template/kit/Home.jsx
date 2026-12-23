@@ -1,6 +1,6 @@
 (() => {
 const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
-const { Button, Icon, Photo, FeaturePill, ReviewScoreBadge, ReviewCard, SearchBar, CalendarMonth, PriceBlock, NearbyPlace, WeatherCard, WebcamCard, NewsletterBlock, ErrorMessage, StickyBookBar } = NS;
+const { Button, Icon, Photo, FeaturePill, ReviewScoreBadge, ReviewCard, SearchBar, CalendarMonth, PriceBlock, NearbyPlace, WeatherCard, NewsletterBlock, ErrorMessage, StickyBookBar } = NS;
 const { VHSection: Section, VHSectionHead: SectionHead, VHContainer: Container, VHHeader, VHFooter, vhLabel, vhT: t } = window;
 const I = window.VH_I18N;
 const vhS = window.vhS;
@@ -266,7 +266,7 @@ function Reviews({ m, empty, lang, tpl }) {
 function Area({ m, lang, empty, onNav }) {
   const X = I.T(lang), D = I.data(lang);
   const P = window.VH_DATA.places.slice(0, 4).map((p, i) => D && D.places && D.places[i] ? { ...p, category: D.places[i][0], distance: D.places[i][1], time: D.places[i][2], tip: D.places[i][3] } : p);
-  const cam = window.VH_SITE.webcam && window.VH_SITE.webcam.src ? window.VH_SITE.webcam : null;
+  const cam = window.vhWebcam(lang);
   // Geen weer (dienst onbereikbaar) en geen webcam: de plekken krijgen de hele breedte.
   const [geenWeer, setGeenWeer] = React.useState(false), kaal = geenWeer && !cam;
   return <Section m={m} alt id="omgeving">
@@ -275,7 +275,7 @@ function Area({ m, lang, empty, onNav }) {
       <div style={kaal && !m ? { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 40px' } : null}>{P.map((p, i) => <NearbyPlace key={p.name} {...p} style={i === P.length - 1 ? { borderBottom: 0 } : null} />)}</div>
       <div style={{ display: kaal ? 'none' : 'flex', flexDirection: 'column', gap: 20 }}>
         <window.VHLiveWeather lang={lang} onFail={() => setGeenWeer(true)} />
-        {cam && <WebcamCard src={cam.src} href={cam.href || cam.src} title={cam.title || X.cam} updated={cam.updated || 'live'} />}
+        <window.VHWebcam lang={lang} />
       </div>
     </div>
     <window.VHClimate m={m} lang={lang} style={{ marginTop: m ? 24 : 40 }} />

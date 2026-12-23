@@ -15,7 +15,7 @@
   var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
   var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
   var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
-  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Unit', 'Booking', 'Omgeving', 'Guest', 'App'];
+  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Unit', 'Booking', 'Omgeving', 'Guest', 'Privacy', 'App'];
 
   function message(title, text) {
     document.getElementById('root').innerHTML =
@@ -68,6 +68,8 @@
     var site = B.site;
     site.tpl = h.template || 'alpenlicht';
     site.season = pick(c.season, 'zomer');
+    // Zomerhuizen openen de kalender in de zomer: volgens content.season, anders volgens de template.
+    site.kalender = pick(c.season, /^(zomerdal|boutique|spinnaker|longboard)$/.test(site.tpl) ? 'zomer' : '');
     site.storageKey = (LIVE ? 'vh-site-' : 'vh-preview-') + h.id;
     site.adminHref = 'https://mijn.huusta.com'; // beheeromgeving voor eigenaren
     site.hero = 'img/hero.jpg';
@@ -184,7 +186,7 @@
       .sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 6).map(function (e) {
         return { d: e.date.slice(8, 10), m: MND[Number(e.date.slice(5, 7)) - 1], title: e.title, where: e.where || '' };
       });
-    var cam = (c.webcams || []).filter(function (w) { return w && w.src; })[0];
+    var cam = (c.webcams || []).filter(function (w) { return w && (w.src || w.href); })[0];
     if (cam) { site.webcam = cam; c.cam = c.cam || cam.title; }
 
     var ov = B.ov;

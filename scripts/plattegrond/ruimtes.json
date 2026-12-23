@@ -13,7 +13,8 @@
   "Slaapkamer 3": "Schlafzimmer 3",
   "Slaapkamer 4": "Schlafzimmer 4",
   "Slaapkamer 5": "Schlafzimmer 5",
-  "Woonkamer": "Wohnzimmer"
+  "Woonkamer": "Wohnzimmer",
+  "Werkkamer": "Arbeitszimmer"
  },
  "en": {
   "Badestamp": "Hot tub",
@@ -29,6 +30,7 @@
   "Slaapkamer 3": "Bedroom 3",
   "Slaapkamer 4": "Bedroom 4",
   "Slaapkamer 5": "Bedroom 5",
-  "Woonkamer": "Living room"
+  "Woonkamer": "Living room",
+  "Werkkamer": "Study"
  }
 }

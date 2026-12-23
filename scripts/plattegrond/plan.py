@@ -10,7 +10,7 @@ T = {
  'Balkon':('Balkon','Balcony'),'Terras':('Terrasse','Terrace'),'Zwembad':('Pool','Pool'),
  'Poolhouse':('Poolhaus','Pool house'),'Salon':('Salon','Salon'),'Bijkeuken':('Hauswirtschaft','Utility'),
  'Droogkast':('Trockenraum','Drying room'),'Steiger':('Steg','Jetty'),'Overloop':('Flur','Landing'),
- 'Pergola':('Pergola','Pergola'),'Buitendouche':('Außendusche','Outdoor shower'),'Wasruimte':('Waschraum','Laundry'),
+ 'Pergola':('Pergola','Pergola'),'Werkkamer':('Arbeitszimmer','Study'),'Buitendouche':('Außendusche','Outdoor shower'),'Wasruimte':('Waschraum','Laundry'),
  'Begane grond':('Erdgeschoss','Ground floor'),'Verdieping':('Obergeschoss','First floor'),
  'Schematisch, ter indicatie. Niet op schaal.':('Schematisch, zur Orientierung. Nicht maßstabsgetreu.','Schematic, for guidance only. Not to scale.'),
  'Plattegrond':('Grundriss','Floor plan'),
@@ -48,10 +48,12 @@ H = {
  'fjellro': [('Begane grond',11,[(4.5,[('Woonkamer + keuken',7),('Slaapkamer 1',4)]),(3.2,[('Entree',2),('Droogkast',1.6),('Badkamer',2.4),('Slaapkamer 2',2.8),('Slaapkamer 3',2.2)])],('Steiger',2))],
  'amandiers': [('Begane grond',20,[(6.5,[('Salon',8),('Eetkamer',5),('Keuken',4),('Entree',3)]),(5,[('Suite Amandier',7),('Suite Platane',7),('Poolhouse',6)])],('Zwembad',3.2)),
                ('Verdieping',20,[(5.5,[('Suite Lavande',8),('Overloop',4),('Suite Olivier',8)])],None)],
+ 'raster': [('Begane grond',11,[(4.6,[('Woonkamer',5.2),('Eetkamer',3),('Keuken',2.8)]),(3,[('Werkkamer',4),('Badkamer 2',2.4),('Entree',2.2),('Bijkeuken',2.4)])],('Terras',2.2)),
+            ('Verdieping',11,[(4.3,[('Slaapkamer 1',4.2),('Slaapkamer 2',3.6),('Slaapkamer 3',3.2)]),(3.3,[('Overloop',6),('Badkamer 1',5)])],None)],
 }
 # Bedden per slaapkamer: d = tweepersoons, e = twee losse bedden, s = stapelbed (gelijk aan de indeling op de site).
 BED={'almenruh':{'Slaapkamer 3':'e','Slaapkamer 4':'s'},'bura':{'Slaapkamer 3':'e'},'duna':{'Slaapkamer 3':'s'},
- 'ginestre':{'Slaapkamer 4':'e','Slaapkamer 5':'e'},'fjellro':{'Slaapkamer 3':'s'},'amandiers':{'Suite Olivier':'e'}}
+ 'ginestre':{'Slaapkamer 4':'e','Slaapkamer 5':'e'},'fjellro':{'Slaapkamer 3':'s'},'amandiers':{'Suite Olivier':'e'},'raster':{'Slaapkamer 3':'e'}}
 INK='#2b2a27'; MUR='#3a3833'; LIJN='#8d857a'; MUTE='#6f695f'
 VLOER={'hout':'#ead9be','tegel':'#e6ebe8','steen':'#e3dccf','dek':'#dcc7a3','gras':'#dfe8d3','water':'#bfe0ec'}
 def n(v): return f'{v:.1f}'.rstrip('0').rstrip('.')
@@ -127,6 +129,8 @@ def inrichten(k,hid,lab):
     elif lab in ('Wasruimte','Bijkeuken'):
         for i in (0,1): k.r(.15+i*.7,.1,.62,.62,'#fff',.04); k.c(.46+i*.7,.42,.19,'#dbe6ea')
     elif lab=='Overloop': k.trap(k.b-(1.15 if k.b>5 else .85),.15,1.0 if k.b>5 else .7,min(2.5,k.d-.4))
+    elif lab=='Werkkamer':
+        k.r(.4,.1,3.0 if k.b>3.6 else k.b-.8,.7,'#d9bf98',.03); [k.r(x,.75,.45,.42,'#e9dcc3',.08) for x in (1.0,2.3)]; k.r(1.05,.28,.4,.26,'#6b665d',.03)
     elif lab=='Poolhouse': k.bank(.5,.5,2.2); k.r(3.6,.2,k.b-3.9,.6,'#f4f1ea',.03)
     elif lab=='Pergola': k.tafel(k.b/2,1.45,3.0,.95,5)
 def buiten(k,lab):

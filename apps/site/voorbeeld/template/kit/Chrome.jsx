@@ -63,7 +63,7 @@ function voetLinks(lang) {
   return [
     [[W[0], 'home#huis'], [W[1], 'home#indeling'], [W[2], 'home#beschikbaarheid'], window.vhVragen && window.vhVragen(lang).length > 2 && [W[3], 'home#vragen']],
     [[W[4], 'omgeving'], heeft('food') && [W[5], 'home#eten'], D.events.length > 0 && [W[6], 'home#agenda']],
-    [[W[8], 'boeken'], [W[7], 'home#reviews'], [W[9], 'home#eigenaar'], (window.vhS('wifi', null) || [])[0] && [W[10], 'gastenmap']]
+    [[W[8], 'boeken'], [W[7], 'home#reviews'], [W[9], 'home#eigenaar'], (window.vhS('wifi', null) || [])[0] && [W[10], 'gastenmap'], window.vhPrivacyTitel && [window.vhPrivacyTitel(lang), 'privacy']]
   ].map(r => r.filter(Boolean));
 }
 function SiteFooter({ m, house, lang, onNav }) {

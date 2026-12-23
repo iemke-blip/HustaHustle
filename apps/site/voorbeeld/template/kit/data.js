@@ -95,7 +95,16 @@ window.VH_UNITINFO = {
   var vertrekOk = function (R, a, iso, nn) { return nn <= 28 && R.V.magVertrek(a, iso, R.P) && !!R.V.verblijf(a, nn, R.P); };
   // Eén keer, zodra de prijsregels er zijn (Iemke 13 dec): begin de kalender bij de eerste periode met een prijs,
   // met een geldige voorbeeldweek, in plaats van in een maand waarin de eigenaar niet verhuurt.
+  // Een zomerhuis (vhS('kalender') === 'zomer') opent buiten het seizoen op de eerste zaterdag van juni.
+  function seizoen() {
+    if (!window.vhS || window.vhS('kalender', null) !== 'zomer') return s0;
+    var m = s0.getMonth(); if (m >= 4 && m <= 8) return s0;
+    var j = new Date(s0.getFullYear() + (m > 8 ? 1 : 0), 5, 1);
+    return new Date(j.getFullYear(), 5, 1 + ((6 - j.getDay() + 7) % 7));
+  }
+  function zet(a, e) { store.start = a; store.end = e; store.off = (a.getFullYear() - vandaag.getFullYear()) * 12 + a.getMonth() - vandaag.getMonth(); }
   function init() {
+    if (!store.seizoen) { store.seizoen = true; s0 = seizoen(); zet(s0, new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 7)); }
     if (store.init) return; var R = regels(); if (!R) return; store.init = true;
     if (store.gekozen || store.wacht) return;
     for (var i = 0; i < 730; i++) {
@@ -106,7 +115,7 @@ window.VH_UNITINFO = {
       for (var j = 0; j < opties.length; j++) { var n = opties[j];
         var e = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
         if (vertrekOk(R, a, ymd(e), n)) {
-          store.start = dt; store.end = e; store.off = (dt.getFullYear() - vandaag.getFullYear()) * 12 + dt.getMonth() - vandaag.getMonth(); return;
+          zet(dt, e); return;
         }
       }
     }

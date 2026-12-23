@@ -3,7 +3,7 @@ Gebruik: python3 scripts/kit/fotos.py   (nodig: Pillow)"""
 import glob, os
 from PIL import Image, ImageOps
 V = os.path.join(os.path.dirname(__file__), '..', '..', 'apps', 'site', 'voorbeeld')
-for h in ('almenruh', 'fjellro', 'ginestre', 'amandiers', 'bura', 'duna'):
+for h in ('almenruh', 'fjellro', 'ginestre', 'amandiers', 'bura', 'duna', 'raster'):
     os.makedirs(f'{V}/{h}/img/k', exist_ok=True)
     for f in glob.glob(f'{V}/{h}/img/*.jpg'):
         n = os.path.basename(f)[:-4]; im = ImageOps.exif_transpose(Image.open(f)); icc = im.info.get('icc_profile'); im = im.convert('RGB')

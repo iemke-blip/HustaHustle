@@ -1,6 +1,6 @@
 (() => {
 const NS = window.VakantiehuisplatformDesignSystem_2f09bb;
-const { Button, Icon, Photo, NearbyPlace, WeatherCard, WebcamCard, ErrorMessage, StickyBookBar } = NS;
+const { Button, Icon, Photo, NearbyPlace, WeatherCard, ErrorMessage, StickyBookBar } = NS;
 const { VHSection: Section, VHSectionHead: SectionHead, VHContainer: Container, VHHeader, VHFooter, vhLabel } = window;
 const CATS0 = ['Alles', 'Skiën', 'Eten', 'Kinderen', 'Boodschappen'];
 const u = k => window.VH_I18N.ui(k);
@@ -11,7 +11,7 @@ function Chip({ on, children, onClick }) {
 function OmgevingScreen({ m, n, house, lang, setLang, onNav, empty }) {
   const [cat, setCat] = React.useState('Alles');
   const [geenWeer, setGeenWeer] = React.useState(false);
-  const kaal = geenWeer && !(window.VH_SITE.webcam && window.VH_SITE.webcam.src); // geen weer en geen webcam: kaart over de hele breedte
+  const kaal = geenWeer && !window.vhWebcam(lang); // geen weer en geen webcam: kaart over de hele breedte
   const CATS = window.vhS('cats', CATS0);
   const P = window.VH_DATA.places.filter(p => cat === 'Alles' || p.cat === cat);
   return <div>
@@ -29,7 +29,7 @@ function OmgevingScreen({ m, n, house, lang, setLang, onNav, empty }) {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <window.VHLiveWeather lang={lang} onFail={() => setGeenWeer(true)} />
-          {(window.VH_SITE.webcam && window.VH_SITE.webcam.src ? <WebcamCard src={window.VH_SITE.webcam.src} href={window.VH_SITE.webcam.href || window.VH_SITE.webcam.src} title={window.VH_SITE.webcam.title || window.VH_I18N.T(lang).cam} updated={window.VH_SITE.webcam.updated || 'live'} /> : null)}
+          <window.VHWebcam lang={lang} />
           {empty && <ErrorMessage variant="info" title="Live data tijdelijk niet beschikbaar">Weer en webcam komen van externe bronnen. De rest van de pagina werkt gewoon.</ErrorMessage>}
         </div>
       </div>

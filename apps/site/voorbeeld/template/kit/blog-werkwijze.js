@@ -6,7 +6,7 @@
 (function () {
   var S = window.VH_SITE, I = window.VH_I18N; if (!S || !I || (S.blog && S.blog.length)) return;
   var STREEK = { 'Toscane': ['Tuscany', 'die Toskana'], 'Istrië': ['Istria', 'Istrien'], 'Salzburgerland': ['the Salzburg region', 'das Salzburger Land'],
-    'Noorwegen': ['Norway', 'Norwegen'], 'Italië': ['Italy', 'Italien'], 'Kroatië': ['Croatia', 'Kroatien'] };
+    'Noorwegen': ['Norway', 'Norwegen'], 'Italië': ['Italy', 'Italien'], 'Kroatië': ['Croatia', 'Kroatien'], 'Duitsland': ['Germany', 'Deutschland'] };
   var SEIZOEN = {
     berg: {
       nl: ['In de winter draait alles om sneeuw: de pistes, de sauna na afloop en lange avonden binnen. Januari en februari zijn het drukst; rond Pasen is het vaak nog goed en veel rustiger.',
@@ -28,7 +28,14 @@
       en: ['Spring and early summer are at their most beautiful here: everything is in bloom, the markets are full and it’s warm but not hot.',
         'In July and August the day starts early and ends late, with the afternoon in the shade or by the pool. September and October are the months of the harvest, the wine and the golden light.'],
       de: ['Frühling und Frühsommer sind hier am schönsten: Alles blüht, die Märkte sind voll und es ist warm, aber nicht heiß.',
-        'Im Juli und August beginnt der Tag früh und endet spät, den Nachmittag verbringt man im Schatten oder am Pool. September und Oktober sind die Monate der Ernte, des Weins und des goldenen Lichts.'] } };
+        'Im Juli und August beginnt der Tag früh und endet spät, den Nachmittag verbringt man im Schatten oder am Pool. September und Oktober sind die Monate der Ernte, des Weins und des goldenen Lichts.'] },
+    heuvel: {
+      nl: ['Van mei tot en met oktober draait het om wandelen en fietsen. In augustus bloeit de heide paars, in oktober kleurt het beukenbos. Doordeweeks heb je de paden bijna voor jezelf.',
+        'In december, januari en februari kan er sneeuw liggen voor een paar dagen skiën of sleeën. Reken er niet op en kijk vooraf op de webcam. Zonder sneeuw is het bos ook in de winter mooi.'],
+      en: ['From May to October it’s all about walking and cycling. In August the heather turns purple, in October the beech forest changes colour. On weekdays you almost have the paths to yourself.',
+        'In December, January and February there can be enough snow for a few days of skiing or sledging. Don’t count on it, and check the webcam first. Even without snow the forest is lovely in winter.'],
+      de: ['Von Mai bis Oktober dreht sich alles ums Wandern und Radfahren. Im August blüht die Heide lila, im Oktober färbt sich der Buchenwald. Unter der Woche haben Sie die Wege fast für sich.',
+        'Im Dezember, Januar und Februar kann genug Schnee für ein paar Tage Skifahren oder Rodeln liegen. Verlassen Sie sich nicht darauf und schauen Sie vorher auf die Webcam. Auch ohne Schnee ist der Wald im Winter schön.'] } };
 
   function maak(L) {
     var D = window.VH_DATA || {}, h = window.vhHouse ? window.vhHouse() : {};
@@ -36,7 +43,8 @@
     var streek = function (v) { return String(v || '').split(', ').map(function (x) { return STREEK[x] && L !== 'nl' ? STREEK[x][L === 'en' ? 0 : 1] : x; }).join(', '); };
     var P = h.place || streek(h.region) || t('de omgeving', 'the area', 'die Umgebung');
     var R = streek(String(h.region || '').split(',')[0]) || P;
-    var tpl = S.tpl || '', soort = /alpenlicht|hutte/.test(tpl) ? 'berg' : /spinnaker|longboard/.test(tpl) ? 'kust' : 'land';
+    if (R === 'Sauerland') R = t('het', 'the', 'das') + ' Sauerland';
+    var tpl = S.tpl || '', soort = SEIZOEN[S.landschap] ? S.landschap : /alpenlicht|hutte/.test(tpl) ? 'berg' : /spinnaker|longboard/.test(tpl) ? 'kust' : 'land';
     var food = S.food || [], tips = D.tips || [], places = D.places || [];
     var eten = [].concat.apply([], food.map(function (g) { return (g[2] || []).slice(0, 2).map(function (x) { return [x[0], [x[1], x[2]].filter(Boolean).join(' · ')]; }); }));
     var doen = places.slice(0, 6).map(function (p) { return [p.name, [p.category, p.distance && p.time ? p.distance + ' (' + p.time + ')' : p.distance].filter(Boolean).join(' · ')]; });

@@ -93,7 +93,7 @@
     /* ---------- Zo ziet een week eruit (sfeer) ---------- */
     // Geen verzonnen verhalen: op een voorbeeldsite leggen we uit hoe dit blok gevuld wordt, met hun eigen foto's
     // of (als die er niet zijn) gemarkeerde voorbeeldfoto's die bij de template passen.
-    var VB = { alpenlicht: 'almenruh', hutte: 'fjellro', spinnaker: 'bura', longboard: 'duna', zomerdal: 'ginestre', boutique: 'amandiers', raster: 'amandiers' }[h.template] || 'ginestre';
+    var VB = { alpenlicht: 'almenruh', hutte: 'fjellro', spinnaker: 'bura', longboard: 'duna', zomerdal: 'ginestre', boutique: 'amandiers', raster: 'raster' }[h.template] || 'ginestre';
     var vbFoto = function (k) { return location.origin + '/voorbeeld/' + VB + '/img/' + k + '.jpg'; };
     var eigenOfVb = function (eigen, vb) { var f = foto.apply(null, eigen); return f ? [f, false] : [vbFoto(vb), true]; };
     if (leeg(site.stories) && !live) {

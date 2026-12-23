@@ -86,7 +86,7 @@ function BookingScreen({ m, n, house, onNav, unit }) {
       <FormField label={u('E-mailadres')} type="email" required hint={u('Hier sturen we je bevestiging naartoe.')} defaultValue="marieke@voorbeeld.nl" /><FormField label={u('Telefoon')} type="tel" required error={err ? u('Vul een telefoonnummer in, bijv. +31 6 12345678') : undefined} />
       <FormField label={u('Land')} as="select" required options={['Nederland', 'België', 'Duitsland', 'Oostenrijk', 'Anders']} /><FormField label={u('Verwachte aankomsttijd')} as="select" options={['16:00 – 18:00', '18:00 – 20:00', 'Na 20:00']} />
       <FormField label={u('Bericht aan de eigenaar')} as="textarea" style={{ gridColumn: '1 / -1' }} placeholder={u('Bijvoorbeeld: we nemen een kinderbedje mee')} />
-    </div></Card>;
+    </div>{window.VHPrivacyKort && <window.VHPrivacyKort lang={lgC} />}</Card>;
   if (step === 3) body = <Card><h2 style={{ fontSize: 26 }}>{u('Betalen')}</h2>
     <div role="radiogroup" aria-label="Betaalmethode" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <PayMethod id="ideal" label="iDEAL" sub={u('Direct via je eigen bank')} sel={pay} set={setPay} />
