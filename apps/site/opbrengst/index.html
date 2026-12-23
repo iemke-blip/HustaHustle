@@ -6,7 +6,9 @@
 <meta property="og:description" content="Gratis opbrengstcalculator voor een vakantiehuis in het buitenland: verwachte huuropbrengst per jaar en per maand, en wat je overhoudt na commissie.">
 <meta property="og:image" content="https://huusta.com/assets/og-huusta.jpg">
 <link rel="icon" href="/assets/huusta/logo-mark.svg">
-<link rel="stylesheet" href="/styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600&family=La+Belle+Aurore&family=Rethink+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/stijl/pagina.css">
 <script async src="https://plausible.io/js/pa-RfdcA-AGL8cNCd-rMFR6q.js"></script>
 <script>
   window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
@@ -21,7 +23,7 @@ a{color:var(--hh-sea-deep)}
 .wrap{max-width:960px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
 header{border-bottom:1px solid var(--hh-line)}header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:1rem}
 header img{height:32px;display:block}
-.btn{display:inline-block;white-space:nowrap;background:var(--hh-sea-deep);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:.6rem 1.1rem;font-size:.95rem;border:0;cursor:pointer;font-family:inherit}
+.btn{display:inline-block;white-space:nowrap;background:var(--hh-sea-deep);color:#fff;text-decoration:none;font-weight:700;border-radius:4px;padding:.6rem 1.1rem;font-size:.95rem;border:0;cursor:pointer;font-family:inherit}
 .btn.ghost{background:transparent;color:var(--hh-sea-deep);border:1.5px solid var(--hh-sea-deep)}
 main{padding-block:2.5rem 5rem}
 h1{font:800 clamp(2rem,6vw,2.8rem)/1.1 var(--hh-font-display);letter-spacing:-.02em;margin:0 0 .6rem}
@@ -29,22 +31,22 @@ h2{font:700 1.45rem/1.2 var(--hh-font-display);margin:0 0 .6rem}
 .lead{font-size:1.15rem;color:var(--hh-ink-2);margin:0 0 1.6rem;max-width:44em}
 .calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1rem;align-items:start}
 @media (max-width:820px){.calc{grid-template-columns:1fr}}
-.card{background:var(--hh-white);border-radius:18px;padding:1.2rem 1.3rem}
+.card{background:var(--hh-white);border-radius:4px;padding:1.2rem 1.3rem}
 form{display:grid;gap:.85rem}
 label,.fld{display:grid;gap:.3rem;font-weight:600;font-size:.95rem}
 label small,.fld small{font-weight:400;color:var(--hh-ink-2)}
-input,select,textarea{font:inherit;font-weight:400;padding:.6rem .7rem;border:1px solid var(--hh-line);border-radius:10px;background:#fff;width:100%}
+input,select,textarea{font:inherit;font-weight:400;padding:.6rem .7rem;border:1px solid var(--hh-line);border-radius:4px;background:#fff;width:100%}
 input[type=range]{padding:0;border:0;accent-color:var(--hh-sea-deep)}
 input[aria-invalid=true]{border-color:#b3261e}
 .seg{display:flex;flex-wrap:wrap;gap:.4rem}
-.seg button{font:inherit;font-size:.9rem;font-weight:600;border:1px solid var(--hh-line);background:#fff;color:var(--hh-ink);border-radius:999px;padding:.4rem .8rem;cursor:pointer}
+.seg button{font:inherit;font-size:.9rem;font-weight:600;border:1px solid var(--hh-line);background:#fff;color:var(--hh-ink);border-radius:4px;padding:.4rem .8rem;cursor:pointer}
 .seg button[aria-checked=true]{background:var(--hh-sea-deep);border-color:var(--hh-sea-deep);color:#fff}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
 .out .lbl{font-size:.9rem;font-weight:600;color:var(--hh-ink-2);margin:0}
 .big{font:800 clamp(2.2rem,7vw,3.2rem)/1.05 var(--hh-font-display);letter-spacing:-.02em;margin:.15rem 0 .2rem;display:block}
 .range{margin:0 0 .9rem;color:var(--hh-ink-2)}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:0 0 1.1rem}
-.kpis div{background:var(--hh-sand);border-radius:12px;padding:.55rem .7rem}
+.kpis div{background:var(--hh-sand);border-radius:4px;padding:.55rem .7rem}
 .kpis strong{display:block;font:700 1.2rem/1.2 var(--hh-font-display)}
 .kpis span{font-size:.82rem;color:var(--hh-ink-2)}
 .bars{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:150px;margin:.4rem 0 .2rem}
@@ -56,11 +58,11 @@ table{width:100%;border-collapse:collapse;font-size:.95rem}
 td,th{text-align:left;padding:.5rem .2rem;border-top:1px solid var(--hh-line);vertical-align:top}
 th{font-weight:600;color:var(--hh-ink-2);font-size:.82rem;border-top:0}
 td.n{text-align:right;white-space:nowrap;font-weight:700}
-tr.huusta td{background:#eef7f6}
+tr.huusta td{background:#e9e5f7}
 td small{display:block;color:var(--hh-ink-2);font-weight:400;font-size:.82rem}
 .verschil{margin:.8rem 0 0;font-weight:600}
 .note{font-size:.88rem;color:var(--hh-ink-2)}
-details{margin-top:1.5rem;background:var(--hh-white);border-radius:18px;padding:1rem 1.3rem}
+details{margin-top:1.5rem;background:var(--hh-white);border-radius:4px;padding:1rem 1.3rem}
 details summary{cursor:pointer;font-weight:700}
 details li{margin:.3rem 0}
 .cta{margin-top:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1.5rem;scroll-margin-top:1rem}
