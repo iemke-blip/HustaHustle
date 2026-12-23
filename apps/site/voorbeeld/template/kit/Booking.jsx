@@ -26,6 +26,12 @@ function PayMethod({ id, label, sub, sel, set }) {
     <span style={{ display: 'flex', flexDirection: 'column' }}><strong style={{ fontSize: 17 }}>{label}</strong><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{sub}</span></span>
   </button>;
 }
+// Zolang aankomst en vertrek niet allebei gekozen zijn, is er nog geen totaalprijs.
+const DT = {
+  nl: { kies: 'Kies je aankomst en vertrek in de kalender.', vertrek: 'Kies nu je vertrekdatum.', vanaf: 'Vanaf', nacht: 'per nacht', fout: 'Nog geen data gekozen' },
+  en: { kies: 'Pick your arrival and departure in the calendar.', vertrek: 'Now pick your departure date.', vanaf: 'From', nacht: 'per night', fout: 'No dates chosen yet' },
+  de: { kies: 'Wählen Sie An- und Abreise im Kalender.', vertrek: 'Wählen Sie jetzt Ihr Abreisedatum.', vanaf: 'Ab', nacht: 'pro Nacht', fout: 'Noch keine Daten gewählt' },
+};
 const CT = {
   nl: { veld: 'Kortingscode', opt: 'optioneel', toep: 'Toepassen', code: 'Kortingscode', ok: p => 'Je krijgt ' + p + '% korting op het verblijf.', fout: 'Deze code werkt niet', foutP: 'Controleer de code. Sommige codes gelden alleen in een bepaalde periode of vanaf een aantal nachten.' },
   en: { veld: 'Discount code', opt: 'optional', toep: 'Apply', code: 'Discount code', ok: p => 'You get ' + p + '% off your stay.', fout: 'This code does not work', foutP: 'Please check the code. Some codes only apply in certain periods or from a minimum number of nights.' },
@@ -61,7 +67,8 @@ function BookingScreen({ m, n, house, onNav, unit }) {
   const total = lines.reduce((s, l) => s + l.amount, 0);
   const next = () => setStep(s => Math.min(4, s + 1));
   const L = window.VH_I18N.T(document.documentElement.lang), lg = document.documentElement.lang;
-  const stayLine = K.tekst(lg) + ' · ' + guests + ' ' + u('gasten') + (unit && house.units && house.units.length > 1 ? ' · ' + window.vhName(unit) : '');
+  const TD = DT[lg] || DT.nl, wachtTekst = K.wacht ? TD.vertrek : TD.kies;
+  const stayLine = (K.klaar ? K.tekst(lg) + ' · ' : '') + guests + ' ' + u('gasten') + (unit && house.units && house.units.length > 1 ? ' · ' + window.vhName(unit) : '');
   let body;
   if (step === 0) body = <><Card><h2 style={{ fontSize: 26 }}>{u('Wanneer kom je?')}</h2><CalendarMonth weekdays={L.wd} {...K.maand(0, lg)} /><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{(window.vhS('pricing', null) && window.vhRegel ? window.vhRegel(lg, K.iso(K.start)) : '') || window.vhS('changeNote', u('Wisseldag is zaterdag. Minimaal 7 nachten in het hoogseizoen.'))}</span></Card>
     <Card><h2 style={{ fontSize: 26 }}>{u('Met hoeveel ben je?')}</h2><div><Counter label={u('Volwassenen')} sub={u('18 jaar en ouder')} value={adults} set={v => setAdults(Math.min(v, U.max - kids))} min={1} /><Counter label={u('Kinderen')} sub={u('0 – 17 jaar')} value={kids} set={v => setKids(Math.min(v, U.max - adults))} /></div><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{vhS('maxNote', window.vhName(unit) + ': maximaal ' + U.max + ' gasten, kinderen meegeteld. In het hele huis zijn nooit meer dan 10 gasten tegelijk.')}</span></Card></>;
@@ -99,7 +106,7 @@ function BookingScreen({ m, n, house, onNav, unit }) {
     <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}><Button icon="book-open" onClick={() => onNav('gastenmap')}>{u('Naar je gastenmap')}</Button><Button variant="secondary" onClick={() => onNav('gastomgeving')}>{u('Mijn boeking')}</Button></div>
     {window.VHTripShare && <window.VHTripShare house={house} dates={K.tekst(lg)} photo="img/hero.jpg" />}</Card>;
   const cta = [u('Verder naar overzicht'), u('Verder naar gegevens'), u('Verder naar betalen'), u('Betaal') + ' ' + eur(Math.round(total * .3)), null][step];
-  const onCta = () => { if (step === 2 && !err) { setErr(true); return; } setErr(false); next(); };
+  const onCta = () => { if (!K.klaar) { setErr(true); return; } if (step === 2 && !err) { setErr(true); return; } setErr(false); next(); };
   return <div style={{ minHeight: '100%', background: 'var(--surface-page)', paddingBottom: m ? 140 : 80 }}>
     <div style={{ borderBottom: '1px solid var(--border)' }}><Container m={m} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 64 }}>
       <button onClick={() => step ? setStep(step - 1) : onNav('home')} style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, background: 'none', border: 0, color: 'var(--text-1)', cursor: 'pointer', fontSize: 16, fontWeight: 600 }}><Icon name="chevron-left" />{step ? u('Terug') : house.name}</button>
@@ -110,17 +117,18 @@ function BookingScreen({ m, n, house, onNav, unit }) {
       <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : n ? 'minmax(0,1fr) 320px' : 'minmax(0,1fr) 380px', gap: 32, alignItems: 'start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>{body}
           {!m && cta && <div><Button size="lg" onClick={onCta} iconRight={step < 3 ? 'arrow-right' : 'lock'}>{cta}</Button></div>}
+          {err && step === 0 && !K.klaar && <ErrorMessage title={TD.fout}>{wachtTekst}</ErrorMessage>}
           {err && step === 2 && <ErrorMessage title={u('Nog 1 veld')}>{u('Vul je telefoonnummer in, dan kan de eigenaar je bereiken bij aankomst. Klik daarna opnieuw op verder.')}</ErrorMessage>}
         </div>
         {!m && <div style={{ position: 'sticky', top: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span style={vhLabel}>{house.name}</span><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{stayLine}</span>
-          <PriceBlock lines={lines} cta={null} totalLabel={u('Totaal')} />
+          {K.klaar ? <PriceBlock lines={lines} cta={null} totalLabel={u('Totaal')} /> : <Card style={{ gap: 6 }}>{U.from > 0 && <strong style={{ fontSize: 22 }}>{TD.vanaf} {eur(U.from)} <span style={{ fontSize: 16, fontWeight: 400 }}>{TD.nacht}</span></strong>}<span style={{ fontSize: 16, color: 'var(--text-2)' }}>{wachtTekst}</span></Card>}
           {window.VHDirectKort && <window.VHDirectKort lang={lg} />}
         </div>}
       </div>
     </Container>
     {m && step < 4 && <div style={{ position: 'sticky', bottom: 0, marginTop: 24, background: 'var(--surface-card)', borderTop: '1px solid var(--border)', padding: '12px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-      <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25 }}><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{u('Totaal incl. alles')}</span><strong style={{ fontSize: 20 }}>{eur(total)}</strong></span>
+      <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25 }}>{K.klaar ? <><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{u('Totaal incl. alles')}</span><strong style={{ fontSize: 20 }}>{eur(total)}</strong></> : <span style={{ fontSize: 16, color: 'var(--text-2)' }}>{wachtTekst}</span>}</span>
       <Button onClick={onCta}>{step === 3 ? u('Betaal') : u('Verder')}</Button>
     </div>}
   </div>;

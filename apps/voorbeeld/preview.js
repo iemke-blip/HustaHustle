@@ -68,8 +68,6 @@
     var site = B.site;
     site.tpl = h.template || 'alpenlicht';
     site.season = pick(c.season, 'zomer');
-    // Zomerhuizen openen de kalender in de zomer: volgens content.season, anders volgens de template.
-    site.kalender = pick(c.season, /^(zomerdal|boutique|spinnaker|longboard)$/.test(site.tpl) ? 'zomer' : '');
     site.storageKey = (LIVE ? 'vh-site-' : 'vh-preview-') + h.id;
     site.adminHref = 'https://mijn.huusta.com'; // beheeromgeving voor eigenaren
     site.hero = 'img/hero.jpg';

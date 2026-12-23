@@ -24,11 +24,12 @@ function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit, tpl }) 
   const acties = <div style={{ display: 'flex', gap: m ? 14 : 24, flexWrap: 'wrap', alignItems: 'center', justifyContent: midden ? 'center' : 'flex-start', textAlign: 'left' }}>{score}{window.VHShareBar && <window.VHShareBar house={house} />}</div>;
   const foto = (ratio, st) => <Photo eager src={vhS('hero', 'img/hero.jpg')} ratio={ratio} radius="0" alt={house.name + ': ' + X.heroAlt} style={st} />;
   const kop = <VHHeader m={m} n={n} house={house} lang={lang} setLang={setLang} onNav={onNav} />;
+  const KIES = { nl: 'Kies datum', de: 'Datum wählen', en: 'Pick a date' };
   // Zelfde data als in de kalender verderop: wie daar kiest, ziet het hier terug.
   const K = window.VHKal.use();
   const dag = d => d.toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
   const zoek = <Container m={m} style={{ marginTop: m ? 24 : 36 }}>
-    <SearchBar layout={m ? 'stacked' : 'bar'} checkIn={dag(K.start)} checkOut={K.wacht ? '…' : dag(K.end)} guests={X.guests} units={multi(house) ? house.units.map(u => I.unit(lang, u)) : undefined} unit={multi(house) ? I.unit(lang, unit) : undefined} onField={f => { if (f === 'unit') { if (house.units) setUnit(house.units[(house.units.indexOf(unit) + 1) % house.units.length]); } else onNav(f === 'guests' ? 'boeken' : 'home#beschikbaarheid'); }} ctaLabel={t(lang, 'price')} onSubmit={() => onNav('boeken')} style={{ boxShadow: 'none', border: '1px solid var(--border-strong)' }} />
+    <SearchBar layout={m ? 'stacked' : 'bar'} checkIn={K.leeg ? KIES[lang] || KIES.nl : dag(K.start)} checkOut={K.klaar ? dag(K.end) : KIES[lang] || KIES.nl} guests={X.guests} units={multi(house) ? house.units.map(u => I.unit(lang, u)) : undefined} unit={multi(house) ? I.unit(lang, unit) : undefined} onField={f => { if (f === 'unit') { if (house.units) setUnit(house.units[(house.units.indexOf(unit) + 1) % house.units.length]); } else onNav(f === 'guests' ? 'boeken' : 'home#beschikbaarheid'); }} ctaLabel={t(lang, 'price')} onSubmit={() => onNav('boeken')} style={{ boxShadow: 'none', border: '1px solid var(--border-strong)' }} />
   </Container>;
   const kolom = { display: 'flex', flexDirection: 'column', gap: m ? 14 : 20 };
   const vulFoto = { height: '100%', aspectRatio: 'auto' };
