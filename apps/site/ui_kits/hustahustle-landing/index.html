@@ -70,7 +70,13 @@ section{padding-block:96px}.band{background:var(--zacht)}
 .vind{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:72px;align-items:center;margin-bottom:72px}.vind .sec-head{margin:0}.krt{position:relative;padding:0 0 4% 6%}.krt .a{position:absolute;width:62%;right:0;top:-6%;transform:rotate(5deg)}.krt .b{width:90%;transform:rotate(-2.5deg);margin-top:21%}
 .find-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 72px}.find-grid .card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;padding:22px 0;border-top:1px solid var(--lijn);align-content:start}.find-grid .status{margin:4px 0 0}.find-grid p{grid-column:1/-1}
 /* stappen */
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 40px;counter-reset:s}.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:16px}.steps h3::before{content:counter(s) ". "}.steps p{margin-top:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 40px;counter-reset:s}.steps li{counter-increment:s}.steps h3{margin-top:20px;font-size:24px}.steps h3::before{content:counter(s) ". "}.steps p{margin-top:8px}
+/* zes ramen: de luiken gaan per stap verder open, bij stap 6 brandt het licht */
+.raam{position:relative;aspect-ratio:1;overflow:hidden;perspective:1100px;perspective-origin:50% 45%;background:#f0bd8d}.raam>*{position:absolute;display:block}.raam>img:first-child{inset:0;width:100%;height:100%}.raam i{left:44%;top:18%;width:12%;height:12%;border-radius:50%;background:#10181a}
+.rl{left:27.2%;top:11.4%;width:22.8%;height:79.7%;transform-origin:0 50%;transform:rotateY(calc(var(--o)*-1));transition:transform 1.3s cubic-bezier(.45,.05,.25,1) var(--w)}.rr{left:50%;top:11.4%;width:22.2%;height:79.7%;transform-origin:100% 50%;transform:rotateY(var(--o));transition:transform 1.3s cubic-bezier(.45,.05,.25,1) var(--w)}
+.r1{--o:0deg;--w:0s}.r2{--o:38deg;--w:.15s}.r3{--o:68deg;--w:.3s}.r4{--o:112deg;--w:.45s}.r5{--o:146deg;--w:.6s}.r6{--o:174deg;--w:.75s}.r6 .rl,.r6 .rr{filter:brightness(.62) saturate(1.15)}.steps.dicht .rl,.steps.dicht .rr{transform:none}
+@media(max-width:700px){.steps li{display:grid;grid-template-columns:128px minmax(0,1fr);column-gap:18px;align-content:start}.steps .raam{grid-row:span 2;align-self:start;perspective:420px}.steps h3{margin-top:0;font-size:21px;align-self:end}.steps p{margin-top:4px;font-size:16px;align-self:start}}
+@media(prefers-reduced-motion:reduce){.rl,.rr{transition:none}}
 /* straat */
 .houses{display:grid;gap:44px}.str{display:flex;align-items:flex-end;gap:32px}.hcard{flex:var(--w) 1 0;text-decoration:none;min-width:0}.hcard img{display:block;width:100%;height:var(--h);object-fit:cover;clip-path:var(--r)}.hmeta{display:block;border-top:3px solid var(--ink);padding-top:14px;min-height:98px;font-size:17px}.hmeta strong{display:block;font-weight:600;font-size:21px;line-height:1.25}.hmeta span,.hmeta em{display:block;font-style:normal}.hcard:hover strong{text-decoration:underline;text-underline-offset:4px}.tpl-desc{font-size:16px;color:var(--ink2);margin-top:24px;max-width:46em}
 /* onderzoek */
@@ -176,12 +182,12 @@ form.pk{grid-template-columns:minmax(0,1fr);padding:22px 20px 26px}form.pk .li{b
 <section id="hoe"><div class="wrap">
 <div class="sec-head"><h2>Eerst kijken, dan pas beslissen</h2><p class="lead">Je ziet je eigen huis op een site voordat je iets tekent. En we zetten hem pas live als alles is nagelopen.</p></div>
 <ol class="steps">
-<li><h3>Aanvraag</h3><p>Je laat je gegevens achter. Heb je een advertentie of site, dan sturen we die mee. Zo niet, dan bellen we even.</p></li>
-<li><h3>Besloten voorbeeld</h3><p>Wij maken een voorbeeldsite met jouw foto's. Alleen jij kunt hem zien, en hij verdwijnt na een vaste termijn.</p></li>
-<li><h3>Gesprek en aanbod</h3><p>We bespreken wat je wilt. Daarna krijg je een aanbod met alle kosten op een rij.</p></li>
-<li><h3>Akkoord en koppelen</h3><p>Je tekent en koppelt je betaalaccount, Airbnb en Booking.com. Wij zetten bestaande boekingen erin.</p></li>
-<li><h3>Controle</h3><p>We controleren teksten, prijzen, agenda en koppelingen, en doen een proefboeking.</p></li>
-<li><h3>Live en onderhoud</h3><p>Je site gaat online. Wij houden alles bij en lossen problemen op.</p></li>
+<li class="r1"><div class="raam" aria-hidden="true"><img src="../../assets/stijl/raam-dag.jpg" alt="" loading="lazy" width="800" height="800"><i></i><img class="rl" src="../../assets/stijl/luik-links.webp" alt="" loading="lazy"><img class="rr" src="../../assets/stijl/luik-rechts.webp" alt="" loading="lazy"></div><h3>Aanvraag</h3><p>Je laat je gegevens achter. Heb je een advertentie of site, stuur die dan mee. Zo niet, dan bellen we even.</p></li>
+<li class="r2"><div class="raam" aria-hidden="true"><img src="../../assets/stijl/raam-dag.jpg" alt="" loading="lazy" width="800" height="800"><img class="rl" src="../../assets/stijl/luik-links.webp" alt="" loading="lazy"><img class="rr" src="../../assets/stijl/luik-rechts.webp" alt="" loading="lazy"></div><h3>Besloten voorbeeld</h3><p>Wij maken een voorbeeldsite met jouw foto's. Alleen jij kunt hem zien, en hij verdwijnt na een vaste termijn.</p></li>
+<li class="r3"><div class="raam" aria-hidden="true"><img src="../../assets/stijl/raam-dag.jpg" alt="" loading="lazy" width="800" height="800"><img class="rl" src="../../assets/stijl/luik-links.webp" alt="" loading="lazy"><img class="rr" src="../../assets/stijl/luik-rechts.webp" alt="" loading="lazy"></div><h3>Gesprek en aanbod</h3><p>We bespreken wat je wilt. Daarna krijg je een aanbod met alle kosten op een rij.</p></li>
+<li class="r4"><div class="raam" aria-hidden="true"><img src="../../assets/stijl/raam-dag.jpg" alt="" loading="lazy" width="800" height="800"><img class="rl" src="../../assets/stijl/luik-links.webp" alt="" loading="lazy"><img class="rr" src="../../assets/stijl/luik-rechts.webp" alt="" loading="lazy"></div><h3>Akkoord en koppelen</h3><p>Je tekent en koppelt je betaalaccount, Airbnb en Booking.com. Wij zetten bestaande boekingen erin.</p></li>
+<li class="r5"><div class="raam" aria-hidden="true"><img src="../../assets/stijl/raam-dag.jpg" alt="" loading="lazy" width="800" height="800"><img class="rl" src="../../assets/stijl/luik-links.webp" alt="" loading="lazy"><img class="rr" src="../../assets/stijl/luik-rechts.webp" alt="" loading="lazy"></div><h3>Controle</h3><p>We controleren teksten, prijzen, agenda en koppelingen, en doen een proefboeking.</p></li>
+<li class="r6"><div class="raam" aria-hidden="true"><img src="../../assets/stijl/raam-avond.jpg" alt="" loading="lazy" width="800" height="800"><img class="rl" src="../../assets/stijl/luik-links.webp" alt="" loading="lazy"><img class="rr" src="../../assets/stijl/luik-rechts.webp" alt="" loading="lazy"></div><h3>Live en onderhoud</h3><p>Je site gaat online. Wij houden alles bij en lossen problemen op.</p></li>
 </ol></div></section>
 
 <section class="band" id="voorbeeldhuizen"><div class="wrap">
@@ -404,6 +410,8 @@ form.pk{grid-template-columns:minmax(0,1fr);padding:22px 20px 26px}form.pk .li{b
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)};
+// stappen: de zes ramen gaan één keer open, zodra ze in beeld komen
+var stap=document.querySelector('.steps');if(!matchMedia('(prefers-reduced-motion:reduce)').matches){stap.classList.add('dicht');var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){stap.classList.remove('dicht');io.disconnect()}})},{threshold:.5});stap.querySelectorAll('.raam').forEach(function(r){io.observe(r)})}
 // luiken: één keer dicht en open, zodra het raam in beeld is
 var gevel=document.querySelector('.hero');new IntersectionObserver(function(e,o){if(e[0].isIntersecting){gevel.classList.add('speel');o.disconnect()}},{threshold:.6}).observe(gevel.querySelector('.ll'));
 
