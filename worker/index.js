@@ -33,7 +33,13 @@ export default {
     // Klantsite op een subdomein: de pagina zelf is altijd p/live/, de rest komt uit de site.
     const slug = klantSlug(host)
     if (slug) {
-      if (url.pathname === '/' || url.pathname === '/index.html') return serve(env, request, url, '/site/p/live/')
+      if (url.pathname === '/' || url.pathname === '/index.html') {
+        const res = await serve(env, request, url, '/site/p/live/')
+        if (slug !== TESTHUIS) return res
+        const h = new Headers(res.headers)
+        h.set('x-robots-tag', 'noindex, nofollow')
+        return new Response(res.body, { status: res.status, headers: h })
+      }
       if (url.pathname === '/robots.txt') return new Response('User-agent: *\nAllow: /\n', { headers: { 'content-type': 'text/plain' } })
       const res = await serve(env, request, url, '/site' + url.pathname)
       if (res.status === 404) return serve(env, request, url, '/site/p/live/')
@@ -52,6 +58,7 @@ export default {
 
 // Eén label vóór huusta.com dat niet van ons zelf is, bijv. chalet-trattenbach.huusta.com.
 // Lokaal testen: open /p/live/?site=<naam>.
+const TESTHUIS = 'testhuis' // proefboekingen, zie supabase/migrations/20261223000400_testhuis.sql
 const EIGEN = new Set(['crm', 'www', 'mijn'])
 function klantSlug(host) {
   const m = /^([a-z0-9-]+)\.huusta\.com$/.exec(host)

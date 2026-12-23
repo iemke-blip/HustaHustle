@@ -225,7 +225,7 @@ async function boek(v: Any) {
   if (v.totaal != null && Math.abs(Number(v.totaal) - o.totaal) > 0.004) return json({ error: "prijs_gewijzigd", offerte: o }, 409);
   const uur = new Date(Date.now() - 3600_000).toISOString();
   const recent = ok(await db.from("bookings").select("guest_email, hold_until, status").eq("house_id", h.id).eq("source", "site").gte("created_at", uur)) as Any[];
-  if (recent.filter((r) => r.guest_email === gast.email).length >= 5 || recent.length >= 30) throw new Fout("te_vaak", 429);
+  if (recent.filter((r) => r.guest_email === gast.email).length >= 5 || recent.length >= (h.owners?.is_test ? 8 : 30)) throw new Fout("te_vaak", 429);
 
   const tkn = Array.from(crypto.getRandomValues(new Uint8Array(20)), (x) => x.toString(16).padStart(2, "0")).join("");
   const tekens = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";

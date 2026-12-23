@@ -406,10 +406,14 @@
     if (!h) return;
 
     document.title = LIVE ? (h.name || 'Vakantiehuis') : (h.name || 'Voorbeeldsite') + ' (voorbeeld)';
+    // Foto's staan in de opslag van het huis; het testhuis leent die van een voorbeeldhuis (content.fotomap).
+    var leen = /^\/voorbeeld\/[a-z]+\/$/.exec((h.content || {}).fotomap || '');
+    var fotomap = leen ? location.origin + leen[0] : SUPA + '/storage/v1/object/public/huisfotos/' + h.id + '/';
+    if (LIVE && window.VH_BOEK && window.VH_BOEK.test) testBalk();
     // Hoofdfoto meteen laten laden (grootste element bovenaan; scheelt seconden op mobiel).
     var pre = document.createElement('link');
     pre.rel = 'preload'; pre.as = 'image'; pre.fetchPriority = 'high';
-    pre.href = SUPA + '/storage/v1/object/public/huisfotos/' + h.id + '/img/hero.jpg';
+    pre.href = fotomap + 'img/hero.jpg';
     document.head.appendChild(pre);
     if ((h.content || {}).intro) {
       var d = document.createElement('meta'); d.name = 'description'; d.content = String(h.content.intro).slice(0, 160);
@@ -418,7 +422,7 @@
     // De <base> wijst naar de fotomap; het klimaatoverzicht moet naar onze eigen worker.
     window.VH_CLIMATE_API = window.VH_CLIMATE_API || location.origin + '/api/klimaat';
     var base = document.createElement('base');
-    base.href = SUPA + '/storage/v1/object/public/huisfotos/' + h.id + '/';
+    base.href = fotomap;
     document.head.prepend(base);
 
     await loadScript(KIT + 'kit/data.js');
@@ -439,6 +443,15 @@
     }
     if (!LIVE && (h.content || {}).vergelijker) vergelijkKnop();
     if (!LIVE && (h.content || {}).proef) proefBalk();
+  }
+
+  // Huis van een testeigenaar (owners.is_test): op elke pagina zichtbaar, en niet in zoekmachines.
+  function testBalk() {
+    var m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow'; document.head.appendChild(m);
+    var d = document.createElement('div');
+    d.setAttribute('style', 'background:#f9b43a;color:#01292f;text-align:center;font:600 15px/1.4 system-ui,sans-serif;padding:9px 16px');
+    d.textContent = 'Testsite van Huusta. Dit huis bestaat niet en je betaalt niets. / Test site: nothing here is real.';
+    document.body.insertBefore(d, document.body.firstChild);
   }
 
   // Zelfgemaakte proefsite (huusta.com/proefsite): balk met de weg naar live zetten.
