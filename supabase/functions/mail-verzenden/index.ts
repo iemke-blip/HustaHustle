@@ -34,7 +34,7 @@ function linkify(regel: string) {
     const staart = url.match(/[.,;:!?)]+$/)?.[0] ?? "";
     if (staart) url = url.slice(0, -staart.length);
     const href = /^https?:\/\//i.test(url) ? url : "https://" + url;
-    uit += esc(regel.slice(vanaf, m.index)) + `<a href="${esc(href)}" style="color:#00707b">${esc(url)}</a>` + esc(staart);
+    uit += esc(regel.slice(vanaf, m.index)) + `<a href="${esc(href)}" style="color:#3f3a80">${esc(url)}</a>` + esc(staart);
     vanaf = m.index! + m[0].length;
   }
   return uit + esc(regel.slice(vanaf));
@@ -54,7 +54,7 @@ function opmaak(tekst: string, id: string, taal = "nl") {
 <body style="margin:0;padding:0;background:#ffffff">
 <div style="max-width:580px;padding:20px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#01292f">
 ${alineas}
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top:22px;border-top:1px solid #e6dccd;padding-top:14px"><tr><td style="padding-top:14px">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top:22px;border-top:1px solid #dfcdbd;padding-top:14px"><tr><td style="padding-top:14px">
 <a href="${SITE}/"><img src="${SITE}/assets/huusta/mail-logo.png" width="140" height="24" alt="Huusta" style="display:block;border:0"></a>
 <div style="font-size:13px;color:#5b6660;margin-top:8px">Let your second home do the hustle · <a href="${SITE}/" style="color:#5b6660">huusta.com</a></div>
 </td></tr></table>

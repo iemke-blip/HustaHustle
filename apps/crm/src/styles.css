@@ -1,18 +1,17 @@
 /* Huusta-huisstijl (voorheen HustaHustle), tokens overgenomen uit hustahustle-site/tokens/brand.css */
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Rethink+Sans:wght@400;500;600;700&display=swap');
 
 :root {
-  --hh-lagoon: #01292f; --hh-lagoon-2: #0b3d44; --hh-lagoon-3: #164f57;
-  --hh-sun: #f5a017; --hh-sunset: #ec811d; --hh-dot: #dc6b1b;
-  --hh-sea: #049ba8; --hh-sea-deep: #00707b; --hh-sea-soft: #dcf0f1;
-  --hh-sand: #fdf9f3; --hh-sand-2: #f5ede0; --hh-white: #ffffff;
-  --hh-ink: #01292f; --hh-ink-2: #3c5559; --hh-line: #e6dccd;
-  --hh-on-lagoon: #fdf9f3; --hh-on-lagoon-2: #c9d8d9;
-  --hh-font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-  --hh-font-body: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --hh-radius-sm: 8px; --hh-radius-md: 14px; --hh-radius-lg: 22px; --hh-radius-btn: 999px;
-  --hh-shadow-card: 0 1px 2px rgba(1,41,47,.06), 0 10px 30px rgba(1,41,47,.08);
-  --hh-gradient-sun: linear-gradient(160deg, #f5a017 0%, #ec811d 100%);
+  --hh-lagoon: #3f3a80; --hh-lagoon-2: #4d4892; --hh-lagoon-3: #5a55a3;
+  --hh-sun: #f9b43a; --hh-sunset: #3f3a80; --hh-dot: #dc6b1b;
+  --hh-sea: #8d86cf; --hh-sea-deep: #3f3a80; --hh-sea-soft: #dcd8f3;
+  --hh-sand: #fff8f1; --hh-sand-2: #fdebd9; --hh-white: #ffffff;
+  --hh-ink: #01292f; --hh-ink-2: #3c5559; --hh-line: #eddccb;
+  --hh-on-lagoon: #ffffff; --hh-on-lagoon-2: #dedbf4;
+  --hh-font-display: 'Familjen Grotesk', Arial, sans-serif;
+  --hh-font-body: 'Rethink Sans', system-ui, sans-serif;
+  --hh-radius-sm: 3px; --hh-radius-md: 4px; --hh-radius-lg: 4px; --hh-radius-btn: 3px;
+  --hh-shadow-card: none;
 }
 
 * { box-sizing: border-box; }
@@ -26,7 +25,7 @@ a:hover { text-decoration: underline; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--hh-on-lagoon); font-family: var(--hh-font-display); font-size: 18px; }
 .brand img { height: 26px; }
 .brand span { color: var(--hh-sun); font-weight: 700; }
-.topbar nav { display: flex; gap: 6px; }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 6px; }
 .topbar nav a { color: var(--hh-on-lagoon-2); padding: 6px 14px; border-radius: var(--hh-radius-btn); font-weight: 500; }
 .topbar nav a.active { background: var(--hh-lagoon-3); color: var(--hh-on-lagoon); }
 .topbar nav a:hover { text-decoration: none; color: var(--hh-on-lagoon); }
@@ -45,7 +44,7 @@ input, select, textarea { font: inherit; color: var(--hh-ink); padding: 9px 12px
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--hh-sea); outline-offset: 0; border-color: var(--hh-sea); }
 textarea { min-height: 70px; resize: vertical; }
 
-button, .button { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: var(--hh-radius-btn); padding: 10px 20px; background: var(--hh-gradient-sun); color: var(--hh-lagoon); display: inline-block; }
+button, .button { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: var(--hh-radius-btn); padding: 10px 20px; background: var(--hh-lagoon); color: var(--hh-on-lagoon); display: inline-block; }
 button:hover, .button:hover { filter: brightness(1.05); text-decoration: none; }
 button:disabled { opacity: .55; cursor: default; }
 button.secondary { background: var(--hh-sea-soft); color: var(--hh-sea-deep); }
@@ -69,7 +68,7 @@ button.link { background: none; padding: 0; font-weight: 600; }
 
 .tablewrap { overflow-x: auto; background: var(--hh-white); border: 1px solid var(--hh-line); border-radius: var(--hh-radius-md); }
 table { width: 100%; border-collapse: collapse; }
-th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--hh-ink-2); padding: 12px 14px; border-bottom: 1px solid var(--hh-line); background: var(--hh-sand-2); }
+th { text-align: left; font-size: 13px; font-weight: 600; color: var(--hh-ink-2); padding: 12px 14px; border-bottom: 1px solid var(--hh-line); background: var(--hh-sand-2); }
 td { padding: 11px 14px; border-bottom: 1px solid var(--hh-line); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
 
@@ -103,10 +102,10 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 /* Voorbeeldsite: foto's */
 .photogrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 .photoslot { display: flex; flex-direction: column; gap: 6px; }
-.photoslot img, .photoempty { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; background: var(--hh-sand-2, #f3ece1); }
+.photoslot img, .photoempty { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--hh-radius-md); background: var(--hh-sand-2); }
 .photoempty { display: flex; align-items: center; justify-content: center; }
 .photoslot input[type=file] { font-size: 13px; }
-.badge.s-nieuw { background: var(--hh-sun); color: var(--hh-lagoon); }
+.badge.s-nieuw { background: var(--hh-sun); color: var(--hh-ink); }
 
 /* Agents-dashboard */
 .agentgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
