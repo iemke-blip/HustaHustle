@@ -15,10 +15,10 @@ function Container({ m, children, style }) {
 function Section({ m, alt, id, children, style }) {
   return <section id={id} style={{ background: alt ? 'var(--surface-alt)' : 'transparent', padding: m ? '48px 0' : '88px 0', ...style }}><Container m={m}>{children}</Container></section>;
 }
-function SectionHead({ m, kicker, title, action, children }) {
+// Zonder klein kopje boven de titel: elke titel zegt zelf waar het blok over gaat.
+function SectionHead({ m, title, action, children }) {
   return <div style={{ display: 'flex', alignItems: m ? 'flex-start' : 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: m ? 24 : 40, flexDirection: m ? 'column' : 'row' }}>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 680 }}>
-      {kicker && <span style={vhLabel}>{kicker}</span>}
       <h2 style={{ fontSize: m ? 30 : 'var(--fs-h2)' }}>{title}</h2>
       {children && <p style={{ fontSize: m ? 17 : 'var(--fs-lead)', color: 'var(--text-2)' }}>{children}</p>}
     </div>
@@ -29,11 +29,11 @@ function SiteHeader({ m, n, house, lang, setLang, onNav, overlay }) {
   const fg = overlay ? '#fff' : 'var(--text-1)';
   return <header style={{ position: overlay ? 'absolute' : 'relative', top: 0, left: 0, right: 0, zIndex: 10, borderBottom: overlay ? 0 : '1px solid var(--border)', background: overlay ? 'transparent' : 'var(--surface-page)' }}>
     <Container m={m} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, minHeight: m ? 64 : 80 }}>
-      <button onClick={() => onNav('home')} style={{ background: 'none', border: 0, padding: 0, color: fg, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'var(--font-display)', fontWeight: 'var(--display-weight)', letterSpacing: 'var(--display-tracking)', fontSize: m ? 20 : 24, minHeight: 44 }}>{house.name}</button>
+      <button onClick={() => onNav('home')} style={{ background: 'none', border: 0, padding: 0, color: fg, cursor: 'pointer', minWidth: 0, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-display)', fontWeight: 'var(--display-weight)', letterSpacing: 'var(--display-tracking)', fontSize: m ? 20 : 24, minHeight: 44 }}>{house.name}</button>
       {!m && !n && <nav style={{ display: 'flex', gap: 28, color: fg, fontSize: 16, fontWeight: 600, whiteSpace: 'nowrap' }}>
         {[['house', 'home'], ['avail', 'home'], ['area', 'omgeving'], ['reviews', 'home']].map(([k, s]) => <a key={k} onClick={() => onNav(s)} style={{ color: 'inherit', textDecoration: 'none', cursor: 'pointer', padding: '10px 0' }}>{t(lang, k)}</a>)}
       </nav>}
-      <div style={{ display: 'flex', alignItems: 'center', gap: m ? 4 : 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', flex: 'none', gap: m ? 4 : 12 }}>
         <div role="group" aria-label="Taal" style={{ display: 'flex', color: fg }}>
           {['nl', 'de', 'en'].map(l => <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} style={{ minWidth: 36, minHeight: 44, background: 'none', border: 0, color: 'inherit', cursor: 'pointer', fontSize: 15, fontWeight: lang === l ? 700 : 400, textDecoration: lang === l ? 'underline' : 'none', textUnderlineOffset: 4, textTransform: 'uppercase' }}>{l}</button>)}
         </div>

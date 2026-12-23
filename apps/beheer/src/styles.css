@@ -56,7 +56,7 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--hh-sea-dee
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--hh-sea); outline-offset: 1px; }
 textarea { resize: vertical; }
 
-button, .btn, .upload { font: inherit; font-weight: 600; font-size: 15px; padding: 10px 18px; border-radius: 999px; border: 0; background: var(--hh-lagoon); color: var(--hh-on-lagoon); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+button, .btn, .knop, .upload { font: inherit; font-weight: 600; font-size: 15px; padding: 10px 18px; border-radius: 999px; border: 0; background: var(--hh-lagoon); color: var(--hh-on-lagoon); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 button:disabled { opacity: .5; cursor: default; }
 button.secondary, .btn.secondary, .upload { background: var(--hh-sea-soft); color: var(--hh-sea-deep); }
 button.link { background: none; padding: 4px 6px; color: var(--hh-sea-deep); }
@@ -151,3 +151,31 @@ button.link.danger { color: #b42318; }
 .bubbel-tijd { font-size: 12px; color: var(--hh-ink-2); margin-top: 4px; }
 .antwoord { background: var(--hh-sand); border-radius: var(--r-sm); padding: 10px 12px; }
 .let-op { background: #fff4df; border-radius: var(--r-sm); padding: 8px 12px; margin: 0; }
+
+/* Agenda: maand met doorlopende balken */
+.agenda-kop { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.agenda-maand::first-letter { text-transform: uppercase; }
+.agenda { margin-top: 16px; border-top: 1px solid var(--hh-line); }
+.agenda-dagen { display: grid; grid-template-columns: repeat(7, 1fr); font-size: 13px; font-weight: 600; color: var(--hh-ink-2); padding: 8px 0; }
+.agenda-dagen span { padding-left: 8px; }
+.agenda-week { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--hh-line); }
+.agenda-dag { padding: 6px 8px; font-size: 14px; }
+.agenda-dag b { font-weight: 500; }
+.agenda-dag.buiten { color: var(--hh-ink-2); opacity: .55; }
+.agenda-dag.nu b { background: var(--hh-lagoon); color: var(--hh-on-lagoon); border-radius: 99px; padding: 2px 7px; margin-left: -7px; font-weight: 700; }
+.balk { all: unset; box-sizing: border-box; position: absolute; height: 32px; line-height: 32px; padding: 0 10px; font-size: 14px; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border: solid var(--hh-white); border-width: 0; }
+.balk.begin { border-left-width: 2px; border-radius: var(--r-sm) 0 0 var(--r-sm); }
+.balk.einde { border-right-width: 2px; border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.balk.begin.einde { border-radius: var(--r-sm); }
+.balk:focus-visible { outline: 2px solid var(--hh-ink); }
+.balk.eigen, .legenda .eigen::before { background: var(--hh-sea-deep); color: var(--hh-white); }
+.balk.platform, .legenda .platform::before { background: var(--hh-sea-soft); color: var(--hh-ink); }
+.balk.zelf, .legenda .zelf::before { background: var(--hh-sun); color: var(--hh-ink); }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0 0; }
+.legenda span { display: inline-flex; align-items: center; gap: 7px; }
+.legenda span::before { content: ''; width: 16px; height: 12px; border-radius: 3px; }
+.agenda-detail { margin-top: 14px; padding: 12px 14px; background: var(--hh-sand); border-radius: var(--r-md); }
+@media (max-width: 820px) {
+  .balk { font-size: 12px; padding: 0 6px; }
+  .balk span { display: none; }
+}

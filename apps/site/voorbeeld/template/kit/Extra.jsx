@@ -20,10 +20,15 @@ function Sfeer({ m }) {
   const used = ST.map(x => img(x[0]));
   let SG = (vhS('sfeerGrid', [['sfeer-wijn.jpg', 'Wijn op het balkon met bergzicht'], ['sfeer-hartje.jpg', 'Luik met hartje'], ['balkon.jpg', 'Balkon met uitzicht op het dal'], ['buiten-2.jpg', 'Het huis van buiten']]) || []).filter(([f]) => !used.includes(img(f)));
   SG = SG.slice(0, SG.length >= 4 ? 4 : SG.length >= 2 ? 2 : 0);
+  // Naast elkaar (Hütte, Raster, Spinnaker), trapsgewijs (Boutique, Longboard) of om en om (overige).
+  const trap = ['boutique', 'longboard'].includes(window.VH_TPL), rij = !m && ST.length > 1 && ST.length < 5 && (trap || ['hutte', 'raster', 'spinnaker'].includes(window.VH_TPL));
   return <Section m={m} id="sfeer">
-    <SectionHead m={m} kicker={u('Sfeer')} title={vhS('sfeerTitle', 'Zo voelt een week in Trattenbach')}>{vhS('sfeerIntro', 'Oud hout, bergzicht en ruimte om samen te zijn. Een paar momenten uit een week hier.')}</SectionHead>
+    <SectionHead m={m} title={vhS('sfeerTitle', 'Zo voelt een week in Trattenbach')}>{vhS('sfeerIntro', 'Oud hout, bergzicht en ruimte om samen te zijn. Een paar momenten uit een week hier.')}</SectionHead>
     <div style={{ display: 'flex', flexDirection: 'column', gap: m ? 32 : 56 }}>
-      {ST.map(([pic, alt, h, p], i) => <div key={h} style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '1.2fr 1fr', gap: m ? 16 : 48, alignItems: 'center' }}>
+      {rij && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(' + ST.length + ',minmax(0,1fr))', gap: 28 }}>
+        {ST.map(([pic, alt, h, p], i) => <div key={h} style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: trap ? i * 64 : 0 }}><Photo src={img(pic)} alt={alt} ratio="4/5" /><h3 style={{ fontSize: 24, marginTop: 6 }}>{h}</h3><p style={{ fontSize: 17, lineHeight: 1.6, color: 'var(--text-2)' }}>{p}</p></div>)}
+      </div>}
+      {!rij && ST.map(([pic, alt, h, p], i) => <div key={h} style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '1.2fr 1fr', gap: m ? 16 : 48, alignItems: 'center' }}>
         <div style={{ order: m || i % 2 === 0 ? 0 : 1 }}><Photo src={img(pic)} alt={alt} ratio="3/2" /></div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}><h3 style={{ fontSize: m ? 24 : 30 }}>{h}</h3><p style={{ fontSize: m ? 17 : 19, lineHeight: 1.6, color: 'var(--text-2)' }}>{p}</p></div>
       </div>)}
@@ -61,21 +66,20 @@ function Practical({ m }) {
   const facts = vhS('facts', [['users', 'Max. 10 gasten'], ['bed-double', '22 bedden'], ['bath', '6 badkamers'], ['heater', 'Sauna'], ['mountain-snow', '15 min naar de piste'], ['wifi', 'Wifi: snelheid volgt']]);
   const st = s => s === 'ja' ? { c: 'var(--accent-text)', i: 'check', t: u('Aanwezig') } : { c: 'var(--text-2)', i: 'circle-help', t: u('Volgt') };
   return <Section m={m} alt id="praktisch">
-    <SectionHead m={m} kicker={u('Praktisch')} title={u('Alles wat je wilt weten')}>{u('Van bedden en badkamers tot wifi en wasmachine. Zo weet je vooraf precies wat je meeneemt.')}</SectionHead>
+    <SectionHead m={m} title={u('Alles wat je wilt weten')}>{u('Van bedden en badkamers tot wifi en wasmachine. Zo weet je vooraf precies wat je meeneemt.')}</SectionHead>
     <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(6,1fr)', gap: 8, marginBottom: 24 }}>
-      {facts.map(([ic, t]) => <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-md)', fontSize: 16, fontWeight: 600 }}><Icon name={ic} size={20} />{t}</div>)}
+      {facts.map(([ic, t]) => <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', fontSize: 16, fontWeight: 600 }}><Icon name={ic} size={20} />{t}</div>)}
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
       <span style={{ fontSize: 17, fontWeight: 600 }}>{u('Wie komt er mee?')}</span>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{WHO.map(([k, n, ic]) => <button key={k} onClick={() => setWho(who === k ? null : k)} aria-pressed={who === k} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 14px', borderRadius: 'var(--radius-pill)', border: who === k ? '2px solid var(--accent)' : '1.5px solid var(--border)', background: who === k ? 'var(--accent-soft)' : 'var(--surface-card)', color: 'var(--text-1)', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}><Icon name={ic} size={18} />{u(n)}</button>)}</div>
       {who && <span style={{ fontSize: 16, color: 'var(--text-2)' }}>{u('Wat voor jullie belangrijk is, staat gemarkeerd.')}</span>}
     </div>
-    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,minmax(0,1fr))', gap: 16, alignItems: 'start' }}>
-      {AM.map(([cat, pics, items]) => { const isOpen = !m || open === cat; return <div key={cat} style={{ background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', padding: m ? '4px 16px' : 20 }}>
+    <div style={m ? { display: 'grid', gap: 0 } : { columnCount: 3, columnGap: 40 }}>
+      {AM.map(([cat, pics, items]) => { const isOpen = !m || open === cat; return <div key={cat} style={{ breakInside: 'avoid', borderTop: '2px solid var(--border-strong)', padding: m ? '4px 0' : '14px 0 32px' }}>
         {m ? <button onClick={() => setOpen(isOpen ? null : cat)} aria-expanded={isOpen} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: 52, background: 'none', border: 0, padding: 0, color: 'var(--text-1)', fontSize: 18, fontWeight: 700, cursor: 'pointer' }}>{cat}<Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={20} /></button>
           : <h3 style={{ fontSize: 20, marginBottom: 8 }}>{cat}</h3>}
         {isOpen && pics.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(' + pics.length + ',1fr)', gap: 6, margin: m ? '0 0 8px' : '0 0 10px' }}>{pics.map(f => <img key={f} src={'img/' + f + '.jpg'} alt="" loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: pics.length === 1 ? '16/9' : '4/3', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />)}</div>}
-        {isOpen && pics.length === 0 && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, aspectRatio: '16/6', margin: '0 0 10px', borderRadius: 'var(--radius-sm)', border: '1px dashed var(--border)', color: 'var(--text-2)', fontSize: 15 }}><Icon name="camera" size={18} />{u('Foto volgt')}</div>}
         {isOpen && <div style={{ paddingBottom: m ? 12 : 0 }}>{items.map(([ic, n, s, d, tags]) => { const S = st(s); const hi = who && tags.split(',').includes(who);
           return <div key={n} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '10px 8px', margin: '0 -8px', borderRadius: 'var(--radius-sm)', background: hi ? 'var(--accent-soft)' : 'transparent', borderTop: '1px solid var(--border)' }}>
             <Icon name={ic} size={20} style={{ marginTop: 2, flex: 'none' }} />
@@ -83,7 +87,7 @@ function Practical({ m }) {
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 14, color: S.c, flex: 'none' }}><Icon name={S.i} size={16} />{S.t}</span>
           </div>; })}</div>}
       </div>; })}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', padding: 20, gridColumn: m ? 'auto' : 'span 1' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, breakInside: 'avoid', borderTop: '2px solid var(--border-strong)', padding: '14px 0 0' }}>
         <h3 style={{ fontSize: 20 }}>{vhS('roomsTitle', 'Indeling per appartement')}</h3>
         {Object.keys(RM).length > 1 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{Object.keys(RM).map(u => <button key={u} onClick={() => setUnit(u)} aria-pressed={unit === u} style={{ minHeight: 40, padding: '0 14px', borderRadius: 'var(--radius-btn)', border: '1.5px solid ' + (u === unit ? 'var(--accent)' : 'var(--border)'), background: u === unit ? 'var(--accent)' : 'var(--surface-card)', color: u === unit ? 'var(--on-accent)' : 'var(--text-1)', fontWeight: 600, cursor: 'pointer' }}>{window.vhName(u)}</button>)}</div>}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
@@ -126,9 +130,9 @@ function FoodDrink({ m, compact }) {
   const groups = cat === 'Alles' || !FOOD.some(g => g[0] === cat) ? FOOD : FOOD.filter(g => g[0] === cat);
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
     {!compact && <div role="group" aria-label="Categorie" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{['Alles', ...FOOD.map(g => g[0])].map(c => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} style={{ minHeight: 44, padding: '0 14px', borderRadius: 'var(--radius-pill)', border: cat === c ? '2px solid var(--accent)' : '1.5px solid var(--border)', background: cat === c ? 'var(--accent-soft)' : 'var(--surface-card)', color: 'var(--text-1)', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}>{u(c)}</button>)}</div>}
-    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : compact ? 'repeat(2,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))', gap: 16 }}>
-      {(compact ? FOOD.slice(0, 4) : groups).map(([g, ic, list]) => <div key={g} style={{ background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', padding: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}><span style={{ width: 36, height: 36, display: 'grid', placeItems: 'center', borderRadius: 'var(--radius-sm)', background: 'var(--accent-soft)', color: 'var(--accent-text)' }}><Icon name={ic} size={18} /></span><h3 style={{ fontSize: 19 }}>{g}</h3></div>
+    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(2,minmax(0,1fr))', gap: m ? 24 : '32px 48px' }}>
+      {(compact ? FOOD.slice(0, 4) : groups).map(([g, ic, list]) => <div key={g} style={{ borderTop: '2px solid var(--border-strong)', paddingTop: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}><h3 style={{ fontSize: 19 }}>{g}</h3></div>
         {(compact ? list.slice(0, 2) : list).map(([n, d, w]) => <div key={n} style={{ padding: '10px 0', borderTop: '1px solid var(--border)' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><strong style={{ fontSize: 16 }}>{n}</strong><span style={{ fontSize: 14, color: 'var(--text-2)', textAlign: 'right' }}>{w}</span></div><span style={{ fontSize: 15, color: 'var(--text-2)' }}>{d}</span></div>)}
       </div>)}
     </div>
@@ -138,7 +142,7 @@ function FoodDrink({ m, compact }) {
 function FoodSection({ m, compact, onNav }) {
   if (!(vhS('food', FOOD0) || []).length) return null;
   return <Section m={m} id="eten">
-    <SectionHead m={m} kicker={u('Eten, drinken en winkels')} title={compact ? vhS('foodTitle', 'Uit eten en après-ski') : u('Waar eet en drink je?')} action={compact && !m && onNav && <Button variant="secondary" iconRight="arrow-right" onClick={() => onNav('omgeving')}>{u('Alle adressen')}</Button>} />
+    <SectionHead m={m} title={compact ? vhS('foodTitle', 'Uit eten en après-ski') : u('Waar eet en drink je?')} action={compact && !m && onNav && <Button variant="secondary" iconRight="arrow-right" onClick={() => onNav('omgeving')}>{u('Alle adressen')}</Button>} />
     <FoodDrink m={m} compact={compact} />
   </Section>;
 }
@@ -151,7 +155,7 @@ function Blog({ m }) {
   if (!B.length) return null;
   const A = open !== null && B[open];
   return <Section m={m} alt id="blog">
-    <SectionHead m={m} kicker={u('Blog')} title={vhS('blogTitle', u('Verhalen en tips'))}>{vhS('blogIntro', '')}</SectionHead>
+    <SectionHead m={m} title={vhS('blogTitle', u('Verhalen en tips'))}>{vhS('blogIntro', '')}</SectionHead>
     <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(' + Math.min(3, B.length) + ',minmax(0,1fr))', gap: 20 }}>
       {B.map((b, i) => <article key={b.t} style={{ display: 'flex', flexDirection: 'column', background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
         <Photo src={b.img ? img(b.img) : undefined} alt={b.alt || b.t} ratio="3/2" radius="0" label={u('Foto volgt')} />
@@ -341,11 +345,10 @@ function Direct({ m, lang, onNav }) {
   if (!L) return null;
   const T = DT[lang] || DT.nl;
   return <Section m={m} id="direct-boeken">
-    <SectionHead m={m} kicker={T.k} title={T.t}>{T.p}</SectionHead>
+    <SectionHead m={m} title={T.t}>{T.p}</SectionHead>
     {L.voorbeeld && <div style={{ marginBottom: 24 }}><ErrorMessage variant="info" title={T.vb}>{T.vbP}</ErrorMessage></div>}
     <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,minmax(0,1fr))', gap: m ? 16 : 24 }}>
-      {L.rows.map(([ic, h, p], i) => <div key={i} style={{ display: 'flex', gap: 14, padding: 20, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)' }}>
-        <span style={{ width: 44, height: 44, flex: 'none', display: 'grid', placeItems: 'center', borderRadius: 'var(--radius-md)', background: 'var(--accent-soft)', color: 'var(--accent-text)' }}><Icon name={ic} size={22} /></span>
+      {L.rows.map(([, h, p], i) => <div key={i} style={{ paddingTop: 16, borderTop: '1px solid var(--border-strong)' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h3 style={{ fontSize: 19 }}>{h}</h3>{p && <p style={{ fontSize: 16, color: 'var(--text-2)', margin: 0 }}>{p}</p>}</div>
       </div>)}
     </div>

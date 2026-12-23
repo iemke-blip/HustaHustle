@@ -17,6 +17,7 @@ function App() {
   if (!BAR) s.device = window.innerWidth < 700 ? 'mobile' : 'desktop';
   if (!s.lang) s.lang = window.VH_I18N.pickLang();
   window.VH_I18N.setLang(s.lang);
+  window.VH_TPL = s.tpl; // blokken zonder props kijken hier welke template het is
   const set = k => v => setS(o => ({ ...o, [k]: v }));
   React.useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }, [s]);
   const house = window.vhHouse();
@@ -30,7 +31,7 @@ function App() {
   const n = !m && vw < 1100;
   const scroller = React.useRef(null);
   const onNav = sc => { set('screen')(sc); if (scroller.current) scroller.current.scrollTop = 0; window.scrollTo(0, 0); };
-  const props = { m, n, house, lang: s.lang, setLang: set('lang'), onNav, empty: false, few: false, unit, setUnit };
+  const props = { m, n, house, lang: s.lang, setLang: set('lang'), onNav, empty: false, few: false, unit, setUnit, tpl: s.tpl };
   const Locked = () => <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--surface-page)' }}><div style={{ maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 16, padding: 32, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)', color: 'var(--text-1)' }}><h2 style={{ fontSize: 28 }}>Dit is een voorbeeld</h2><p style={{ fontSize: 17, color: 'var(--text-2)' }}>Op deze demo kun je nog niet boeken. De echte site gaat pas open als de vergunning en het registratienummer rond zijn.</p><div><button onClick={() => onNav('home')} style={{ minHeight: 44, padding: '0 20px', borderRadius: 'var(--radius-btn)', border: 0, background: 'var(--accent)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>Terug naar het huis</button></div></div></div>;
   const Screen = { home: VHHome, appartement: VHUnit, boeken: VHBooking, omgeving: VHOmgeving, gastenmap: VHGastenmap, gastomgeving: VHGastomgeving }[s.screen];
   const page = <div data-template={theme} style={{ minHeight: '100%' }}><Screen {...props} /></div>;

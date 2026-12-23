@@ -16,20 +16,11 @@
   plausible.init()
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600&family=La+Belle+Aurore&family=Rethink+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/stijl/pagina.css">
 <style>
-/* Huusta brand tokens (uit design-system tokens/brand.css) */
-:root{color-scheme:light;
---hh-lagoon:#01292f;--hh-lagoon-2:#0b3d44;--hh-lagoon-3:#164f57;
---hh-sun:#f5a017;--hh-sunset:#ec811d;--hh-dot:#dc6b1b;
---hh-sea:#049ba8;--hh-sea-deep:#00707b;--hh-sea-soft:#dcf0f1;
---hh-sand:#fdf9f3;--hh-sand-2:#f5ede0;--hh-white:#ffffff;
---hh-ink:#01292f;--hh-ink-2:#3c5559;--hh-line:#e6dccd;--hh-on-lagoon:#fdf9f3;--hh-on-lagoon-2:#c9d8d9;
---hh-font-display:'Bricolage Grotesque',ui-sans-serif,system-ui,sans-serif;
---hh-font-body:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
---hh-radius-sm:8px;--hh-radius-md:14px;--hh-radius-lg:22px;--hh-radius-btn:999px;
---hh-shadow-card:0 1px 2px rgba(1,41,47,.06),0 10px 30px rgba(1,41,47,.08);
---ease:cubic-bezier(.2,.7,.2,1);
+/* kleuren en letters: /assets/stijl/pagina.css */
+:root{--ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -53,7 +44,7 @@ button,input{font:inherit;color:inherit}
 .back[hidden]{display:none}
 .count{font-size:.9rem;color:var(--hh-ink-2);font-weight:600}
 .bar{height:6px;border-radius:99px;background:var(--hh-sand-2);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hh-sun),var(--hh-sunset));border-radius:99px;transition:width .3s var(--ease)}
+.bar i{display:block;height:100%;width:0;background:var(--hh-sea-deep);border-radius:99px;transition:width .3s var(--ease)}
 .top.hide-progress .bar,.top.hide-progress .count{visibility:hidden}
 
 main{flex:1;padding:8px 16px 120px}
@@ -61,14 +52,13 @@ main{flex:1;padding:8px 16px 120px}
 .screen.on{display:grid}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.screen{animation:none}.bar i{transition:none}}
-.kicker{font:700 .78rem/1.3 var(--hh-font-body);text-transform:uppercase;letter-spacing:.16em;color:var(--hh-sea-deep)}
+.kicker{font:700 .78rem/1.3 var(--hh-font-body);color:var(--hh-sea-deep)}
 .help{color:var(--hh-ink-2)}
 
 /* intro */
 .hero{border-radius:var(--hh-radius-lg);overflow:hidden;position:relative;aspect-ratio:4/3;background:var(--hh-lagoon)}
 .hero img{width:100%;height:100%;object-fit:cover;display:block}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(1,41,47,.75))}
-.hero .chip{position:absolute;left:14px;bottom:14px;z-index:1;color:#fff;font-weight:600;font-size:.95rem;background:rgba(14,14,12,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px 12px;border-radius:999px}
+.hero .chip{position:absolute;left:14px;bottom:14px;z-index:1;color:#fff;font-weight:600;font-size:.95rem;background:#3f3a80;padding:8px 12px;border-radius:4px}
 .ticks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .ticks li{display:flex;gap:10px;align-items:flex-start}
 .ticks svg{flex:none;margin-top:3px;color:var(--hh-sea-deep)}
@@ -80,7 +70,7 @@ main{flex:1;padding:8px 16px 120px}
 .opt:active{transform:scale(.98)}
 .opt small{display:block;font-weight:400;color:var(--hh-ink-2);font-size:.9rem;line-height:1.35;margin-top:2px}
 .opt .box{flex:none;width:24px;height:24px;border:2px solid var(--hh-line);border-radius:50%;display:grid;place-items:center;transition:all .15s}
-.opts[data-multi] .opt .box{border-radius:7px}
+.opts[data-multi] .opt .box{border-radius:4px}
 .opt .box svg{opacity:0;color:#fff}
 .opt[aria-checked="true"],.opt[aria-pressed="true"]{border-color:var(--hh-sea);background:var(--hh-sea-soft)}
 .opt[aria-checked="true"] .box,.opt[aria-pressed="true"] .box{background:var(--hh-sea);border-color:var(--hh-sea)}
@@ -114,7 +104,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .fine{font-size:.85rem;color:var(--hh-ink-2);line-height:1.45}
 .result-card .fine{color:var(--hh-on-lagoon-2)}
 .profile{background:var(--hh-white);border-radius:var(--hh-radius-lg);padding:18px;display:grid;gap:10px;box-shadow:var(--hh-shadow-card)}
-.badge{justify-self:start;display:inline-flex;align-items:center;gap:6px;background:var(--hh-sea-soft);color:var(--hh-sea-deep);font:700 .82rem/1 var(--hh-font-body);padding:7px 11px;border-radius:999px}
+.badge{justify-self:start;display:inline-flex;align-items:center;gap:6px;background:var(--hh-sea-soft);color:var(--hh-sea-deep);font:700 .82rem/1 var(--hh-font-body);padding:7px 11px;border-radius:4px}
 .tips{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:12px;counter-reset:t}
 .tips li{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start}
 .tips li::before{counter-increment:t;content:counter(t);width:32px;height:32px;border-radius:50%;background:var(--hh-sand-2);display:grid;place-items:center;font:700 .95rem var(--hh-font-display);color:var(--hh-sea-deep)}
@@ -126,8 +116,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .res-h{color:var(--hh-on-lagoon);font-size:clamp(1.6rem,7vw,2.1rem)}
 .result-card #res-text{color:var(--hh-on-lagoon-2)}
 .usps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px}
-.usps li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
-.usps .ic{width:36px;height:36px;border-radius:10px;background:var(--hh-sea-soft);color:var(--hh-sea-deep);display:grid;place-items:center}
+.usps li{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start}
+.usps .ic{color:var(--hh-sea-deep);display:grid;place-items:center;padding-top:2px}
 .usps b{display:block;line-height:1.3}
 .usps span{color:var(--hh-ink-2);font-size:.95rem;line-height:1.45}
 .report{display:grid;border:2px dashed var(--hh-line);border-radius:var(--hh-radius-md);background:var(--hh-sand)}
@@ -155,7 +145,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .gets svg{flex:none;margin-top:3px;color:var(--hh-sea-deep)}
 
 /* bottom action bar */
-.action{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(253,249,243,.96);border-top:1px solid var(--hh-line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.action{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--hh-line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .action-in{max-width:560px;margin:0 auto;display:grid;gap:6px}
 .action .note{text-align:center;font-size:.85rem;color:var(--hh-ink-2);min-height:1.2em}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 22px;border-radius:var(--hh-radius-btn);border:0;font:700 1.05rem var(--hh-font-body);cursor:pointer;transition:filter .15s,transform .12s,opacity .15s;text-decoration:none}
@@ -175,7 +165,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 @media (min-width:700px){
   main{padding-top:24px}
   .top{padding-top:20px}
-  .action{background:transparent;border:0;position:sticky;padding-bottom:28px}
+  .action{background:transparent;border:0;position:static;padding-bottom:28px}
+  main{padding-bottom:20px;flex:none}
 }
 </style>
 </head>
@@ -186,7 +177,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
       <button class="back" id="back" type="button" hidden aria-label="Vorige vraag">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Terug
       </button>
-      <img class="logo" id="logo" src="assets/huusta-wordmark.png" alt="Huusta">
+      <img class="logo" id="logo" src="/assets/huusta/logo-horizontal.svg" alt="Huusta">
       <span class="count" id="count" aria-live="polite"></span>
     </div>
     <div class="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="100"><i id="barfill"></i></div>
