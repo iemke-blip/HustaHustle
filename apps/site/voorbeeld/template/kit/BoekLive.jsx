@@ -17,7 +17,7 @@ async function vraag(body) {
 }
 const TX = {
   nl: {
-    steps: ['Datum en gasten', 'Je gegevens', 'Controleren en betalen'], terug: 'Terug', veilig: 'Veilig boeken', test: 'Testsite: er wordt niets echt betaald of geboekt.',
+    steps: ['Datum en gasten', 'Je gegevens', 'Controleren en betalen'], terug: 'Terug', veilig: 'Veilig boeken',
     wanneer: 'Wanneer kom je?', hoeveel: 'Met hoeveel ben je?', vol: 'Volwassenen', volS: '18 jaar en ouder', kin: 'Kinderen', kinS: '0 – 17 jaar', min: 'minder', meer: 'meer', max: n => 'Maximaal ' + n + ' gasten, kinderen meegeteld.',
     wat: 'Wat wil je boeken?', kiesD: 'Kies je aankomst en vertrek in de kalender.', kiesV: 'Kies nu je vertrekdatum.', gasten: 'gasten', nachten: 'nachten', reken: 'Prijs berekenen…', totaal: 'Totaal',
     geg: 'Jouw gegevens', vn: 'Voornaam', an: 'Achternaam', em: 'E-mailadres', emH: 'Hier sturen we je bevestiging naartoe.', tel: 'Telefoon', telH: 'Alleen voor vragen over je verblijf.', land: 'Land', landen: ['Nederland', 'België', 'Duitsland', 'Oostenrijk', 'Anders'], tijd: 'Verwachte aankomsttijd', tijden: ['Weet ik nog niet', 'Tot 18:00', '18:00 – 20:00', 'Na 20:00'], ber: 'Bericht aan de eigenaar', opt: 'optioneel',
@@ -33,7 +33,7 @@ const TX = {
     nr: 'Boekingsnummer', aan: 'Aankomst', ver: 'Vertrek', betaald: 'Betaald', open: 'Nog te betalen', rek: 'Rekening', tnv: 'Op naam van', ovv: 'Onder vermelding van', bedrag: 'Bedrag', betaalNu: b => b + ' betalen', aInfo: 'Voor je aankomst', aStraks: 'Kort voor je aankomst vind je hier het adres en de informatie over de sleutel. We sturen het je ook per mail.', contact: 'Contact met de eigenaar',
   },
   en: {
-    steps: ['Dates and guests', 'Your details', 'Check and pay'], terug: 'Back', veilig: 'Secure booking', test: 'Test site: nothing is really paid or booked.',
+    steps: ['Dates and guests', 'Your details', 'Check and pay'], terug: 'Back', veilig: 'Secure booking',
     wanneer: 'When are you coming?', hoeveel: 'How many guests?', vol: 'Adults', volS: '18 and over', kin: 'Children', kinS: '0 – 17 years', min: 'fewer', meer: 'more', max: n => 'Maximum ' + n + ' guests, including children.',
     wat: 'What would you like to book?', kiesD: 'Pick your arrival and departure in the calendar.', kiesV: 'Now pick your departure date.', gasten: 'guests', nachten: 'nights', reken: 'Calculating price…', totaal: 'Total',
     geg: 'Your details', vn: 'First name', an: 'Last name', em: 'Email address', emH: 'We will send your confirmation here.', tel: 'Phone', telH: 'Only for questions about your stay.', land: 'Country', landen: ['Netherlands', 'Belgium', 'Germany', 'Austria', 'United Kingdom', 'Other'], tijd: 'Expected arrival time', tijden: ['Not sure yet', 'Before 18:00', '18:00 – 20:00', 'After 20:00'], ber: 'Message to the owner', opt: 'optional',
@@ -49,7 +49,7 @@ const TX = {
     nr: 'Booking number', aan: 'Arrival', ver: 'Departure', betaald: 'Paid', open: 'Still to pay', rek: 'IBAN', tnv: 'Account holder', ovv: 'Reference', bedrag: 'Amount', betaalNu: b => 'Pay ' + b, aInfo: 'For your arrival', aStraks: 'Shortly before your arrival you will find the address and key information here. We will also email it to you.', contact: 'Contact the owner',
   },
   de: {
-    steps: ['Datum und Gäste', 'Ihre Daten', 'Prüfen und bezahlen'], terug: 'Zurück', veilig: 'Sicher buchen', test: 'Testseite: Es wird nichts wirklich bezahlt oder gebucht.',
+    steps: ['Datum und Gäste', 'Ihre Daten', 'Prüfen und bezahlen'], terug: 'Zurück', veilig: 'Sicher buchen',
     wanneer: 'Wann kommen Sie?', hoeveel: 'Wie viele Gäste?', vol: 'Erwachsene', volS: 'ab 18 Jahren', kin: 'Kinder', kinS: '0 – 17 Jahre', min: 'weniger', meer: 'mehr', max: n => 'Höchstens ' + n + ' Gäste, Kinder mitgezählt.',
     wat: 'Was möchten Sie buchen?', kiesD: 'Wählen Sie An- und Abreise im Kalender.', kiesV: 'Wählen Sie jetzt Ihr Abreisedatum.', gasten: 'Gäste', nachten: 'Nächte', reken: 'Preis wird berechnet…', totaal: 'Gesamt',
     geg: 'Ihre Daten', vn: 'Vorname', an: 'Nachname', em: 'E-Mail-Adresse', emH: 'Hierhin senden wir Ihre Bestätigung.', tel: 'Telefon', telH: 'Nur für Fragen zu Ihrem Aufenthalt.', land: 'Land', landen: ['Deutschland', 'Österreich', 'Schweiz', 'Niederlande', 'Belgien', 'Andere'], tijd: 'Voraussichtliche Ankunft', tijden: ['Weiß ich noch nicht', 'Bis 18:00', '18:00 – 20:00', 'Nach 20:00'], ber: 'Nachricht an den Eigentümer', opt: 'optional',
@@ -77,8 +77,7 @@ function Balk({ m, terug, label, T }) {
   return <><div style={{ borderBottom: '1px solid var(--border)' }}><Container m={m} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 64 }}>
     <button onClick={terug} style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, background: 'none', border: 0, padding: 0, color: 'var(--text-1)', cursor: 'pointer', fontSize: 16, fontWeight: 600 }}><Icon name="chevron-left" />{label}</button>
     <span style={{ display: 'flex', alignItems: 'center', gap: 6, ...klein }}><Icon name="lock" size={16} />{T.veilig}</span>
-  </Container></div>
-  {window.VH_BOEK && window.VH_BOEK.test && <div style={{ background: 'var(--accent-soft)', color: 'var(--text-1)', textAlign: 'center', padding: '10px 20px', fontSize: 16, fontWeight: 600 }}>{T.test}</div>}</>;
+  </Container></div></>;
 }
 
 function BoekLive({ m, n, house, onNav, unit, setUnit }) {
