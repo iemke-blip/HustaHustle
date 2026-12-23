@@ -402,9 +402,9 @@ var $=function(id){return document.getElementById(id)};
 var gevel=document.querySelector('.hero');new IntersectionObserver(function(e,o){if(e[0].isIntersecting){gevel.classList.add('speel');o.disconnect()}},{threshold:.6}).observe(gevel.querySelector('.ll'));
 
 // live templates
-var T=[['alpenlicht','Alpenlicht','Chalet of appartement in de bergen. Licht, fris, afgeronde vormen.','almenruh'],['hutte','Hütte','Traditionele berghut voor groepen en gezinnen. Donker en warm.','fjellro'],['raster','Raster','Modern of architectonisch huis. Grafisch, strak raster, grote letters.',''],['zomerdal','Zomerdal','Huis aan een meer of in het zuiden. Zonnig en ontspannen.','ginestre'],['boutique','Boutique','Luxe chalet of villa. Rustig en editoriaal.','amandiers'],['spinnaker','Spinnaker','Huis aan zee. Nautisch en fris.','bura'],['longboard','Longboard','Surfhuis of strandcottage. Verbleekte pastels.','duna']];
+var T=[['alpenlicht','Alpenlicht','Chalet of appartement in de bergen. Licht en fris, met letters zoals op een wandelbord.','almenruh'],['hutte','Hütte','Traditionele berghut voor groepen en gezinnen. Donker en warm.','fjellro'],['raster','Raster','Modern of architectonisch huis. Grafisch, strak raster, grote letters.','raster'],['zomerdal','Zomerdal','Huis aan een meer of in het zuiden. Zonnig en ontspannen.','ginestre'],['boutique','Boutique','Luxe chalet of villa. Rustig en editoriaal.','amandiers'],['spinnaker','Spinnaker','Huis aan zee. Nautisch en fris.','bura'],['longboard','Longboard','Surfhuis of strandcottage. Verbleekte pastels.','duna']];
 var tabs=$('tpl-tabs'),frame=$('tpl-frame'),vp=$('viewport');
-function pick(i){tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-pressed',i===j?'true':'false')});frame.src=T[i][3]?'../../voorbeeld/'+T[i][3]+'/':'../gastenwebsite/'+T[i][0]+'.html?embed';$('tpl-desc').textContent=T[i][2];}
+function pick(i){tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-pressed',i===j?'true':'false')});frame.src='../../voorbeeld/'+T[i][3]+'/';$('tpl-desc').textContent=T[i][2];}
 T.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=t[1];b.onclick=function(){pick(i)};tabs.appendChild(b);});
 function fit(){var s=vp.clientWidth/1280;frame.style.transform='scale('+s+')';}
 new ResizeObserver(fit).observe(vp);pick(0);fit();

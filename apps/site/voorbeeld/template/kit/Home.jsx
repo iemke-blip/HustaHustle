@@ -6,56 +6,110 @@ const I = window.VH_I18N;
 const vhS = window.vhS;
 const multi = house => !!(house.units && house.units.length > 1);
 
-function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit }) {
-  const X = I.T(lang);
-  const score = <ReviewScoreBadge variant="onPhoto" count={vhS('reviewCount', 0)} score={vhS('score', undefined)} source={vhS('scoreSource', undefined)} emptyLabel={X.badge} />;
-  return <div style={{ position: 'relative' }}>
-    <Photo src={vhS('hero', 'img/hero.jpg')} ratio={m ? '390/440' : '1280/620'} radius="0" scrim alt={house.name + ': ' + X.heroAlt}>
-      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(10,12,10,.62) 0%, rgba(10,12,10,.35) 45%, rgba(10,12,10,0) 75%), linear-gradient(180deg, rgba(10,12,10,.35) 0%, rgba(10,12,10,0) 22%)' }}></div>
-      <VHHeader m={m} n={n} house={house} lang={lang} setLang={setLang} onNav={onNav} overlay />
-      <Container m={m} style={{ position: 'absolute', left: 0, right: 0, bottom: m ? 28 : 120, display: 'flex', flexDirection: 'column', gap: m ? 12 : 16, color: '#fff' }}>
-        <span style={{ ...vhLabel, color: '#fff' }}>{house.place} · {house.region} · {house.alt}</span>
-        <h1 style={{ fontSize: m ? 40 : 'var(--fs-display)', lineHeight: 'var(--lh-tight)', color: '#fff' }}>{house.name}</h1>
-        {!m && <p style={{ fontSize: 22, color: '#fff', maxWidth: 620 }}>{X.intro}</p>}
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>{score}{window.VHShareBar && <window.VHShareBar house={house} onDark />}</div>
-      </Container>
-    </Photo>
-    <Container m={m} style={{ position: 'relative', marginTop: m ? -8 : -48, zIndex: 2 }}>
-      <SearchBar layout={m ? 'stacked' : 'bar'} checkIn={X.cin} checkOut={X.cout} guests={X.guests} units={multi(house) ? house.units.map(u => I.unit(lang, u)) : undefined} unit={multi(house) ? I.unit(lang, unit) : undefined} onField={f => f === 'unit' && house.units && setUnit(house.units[(house.units.indexOf(unit) + 1) % house.units.length])} ctaLabel={t(lang, 'price')} onSubmit={() => onNav('boeken')} style={m ? { marginTop: 16 } : null} />
-    </Container>
+// Bovenkant per template (Iemke 23 dec 2026: templates minder eenvormig). De naam staat naast of onder de foto, nooit in een
+// donker verloop erop: zo blijft hij leesbaar bij elke foto van een eigenaar en heeft elke template een eigen gezicht.
+// HK: [soort indeling, grootste letter op desktop, breedte van een letter ten opzichte van de lettergrootte].
+const HK = { alpenlicht: ['breed', 84, .6], hutte: ['links', 88, .56], raster: ['groot', 190, .6], zomerdal: ['kaart', 76, .58], boutique: ['midden', 104, .56], spinnaker: ['paneel', 104, .44], longboard: ['strepen', 116, .62] };
+function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit, tpl }) {
+  const X = I.T(lang), [soort, max, k] = HK[tpl] || HK.alpenlicht;
+  const lang1 = Math.max(...house.name.split(/\s+/).map(w => w.length), 4);
+  // Ruimte voor de naam: het langste woord moet altijd op één regel passen.
+  const vol = m ? 340 : n ? 660 : 1130, half = m ? 340 : n ? 330 : 500;
+  const maat = breed => Math.max(22, Math.min(m ? Math.min(max, soort === 'groot' ? 90 : 60) : n ? max * .8 : max, Math.floor(breed / (lang1 * k))));
+  const midden = soort === 'midden' || (soort === 'strepen' && !m);
+  const plek = <p style={{ fontSize: m ? 16 : 18, fontWeight: 600, color: 'var(--text-2)' }}>{[house.place, house.region, house.alt].filter(Boolean).join(', ')}</p>;
+  const naam = breed => <h1 style={{ fontSize: maat(breed), lineHeight: 1.04, color: 'var(--text-1)', overflowWrap: 'anywhere' }}>{house.name}</h1>;
+  const intro = <p style={{ fontSize: m ? 18 : 21, lineHeight: 1.5, color: 'var(--text-1)', maxWidth: 600 }}>{X.intro}</p>;
+  const score = <ReviewScoreBadge variant="inline" count={vhS('reviewCount', 0)} score={vhS('score', undefined)} source={vhS('scoreSource', undefined)} emptyLabel={X.badge} />;
+  const acties = <div style={{ display: 'flex', gap: m ? 14 : 24, flexWrap: 'wrap', alignItems: 'center', justifyContent: midden ? 'center' : 'flex-start', textAlign: 'left' }}>{score}{window.VHShareBar && <window.VHShareBar house={house} />}</div>;
+  const foto = (ratio, st) => <Photo src={vhS('hero', 'img/hero.jpg')} ratio={ratio} radius="0" alt={house.name + ': ' + X.heroAlt} style={st} />;
+  const kop = <VHHeader m={m} n={n} house={house} lang={lang} setLang={setLang} onNav={onNav} />;
+  const zoek = <Container m={m} style={{ marginTop: m ? 24 : 36 }}>
+    <SearchBar layout={m ? 'stacked' : 'bar'} checkIn={X.cin} checkOut={X.cout} guests={X.guests} units={multi(house) ? house.units.map(u => I.unit(lang, u)) : undefined} unit={multi(house) ? I.unit(lang, unit) : undefined} onField={f => f === 'unit' && house.units && setUnit(house.units[(house.units.indexOf(unit) + 1) % house.units.length])} ctaLabel={t(lang, 'price')} onSubmit={() => onNav('boeken')} style={{ boxShadow: 'none', border: '1px solid var(--border-strong)' }} />
+  </Container>;
+  const kolom = { display: 'flex', flexDirection: 'column', gap: m ? 14 : 20 };
+  const vulFoto = { height: '100%', aspectRatio: 'auto' };
+  let blok;
+  if (soort === 'links' && !m) blok = <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.15fr)', minHeight: n ? 480 : 600 }}>
+    <div style={{ ...kolom, justifyContent: 'center', padding: '56px 48px 56px max(24px, calc((100vw - 1200px) / 2 + 24px))' }}>{plek}{naam(half - 40)}{intro}{acties}</div>
+    {foto(undefined, vulFoto)}
   </div>;
+  else if (soort === 'paneel') blok = <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'minmax(0,1.35fr) 14px minmax(0,1fr)', minHeight: m ? 0 : n ? 480 : 600 }}>
+    {foto(m ? '4/3' : undefined, m ? null : vulFoto)}
+    <div aria-hidden="true" style={{ height: m ? 12 : 'auto', background: m ? 'var(--deco-band)' : 'repeating-linear-gradient(180deg,var(--surface-inverse) 0 14px,#fff 14px 28px)' }}></div>
+    <div style={{ ...kolom, justifyContent: 'center', boxSizing: 'border-box', padding: m ? '32px 20px' : '56px max(24px, calc((100vw - 1200px) / 2 + 24px)) 56px 48px', background: 'var(--surface-inverse)', color: 'var(--on-inverse)', '--text-1': 'var(--on-inverse)', '--text-2': 'color-mix(in srgb, var(--on-inverse) 82%, transparent)', '--surface-card': 'transparent', '--menu-bg': '#fff', '--menu-fg': '#16181c', '--border': 'color-mix(in srgb, var(--on-inverse) 45%, transparent)' }}>{plek}{naam(m ? 340 : n ? 260 : 400)}{intro}{acties}</div>
+  </div>;
+  else if (soort === 'groot') blok = <Container m={m} style={{ paddingTop: m ? 28 : 40 }}>
+    {naam(vol)}
+    <div style={{ display: 'grid', gridTemplateColumns: m || n ? '1fr' : 'minmax(0,2.2fr) minmax(0,1fr)', marginTop: m ? 20 : 28, border: '1px solid var(--border-strong)' }}>
+      {foto(m ? '4/3' : n ? '16/9' : undefined, m || n ? null : { ...vulFoto, minHeight: 480 })}
+      <div style={{ ...kolom, justifyContent: 'space-between', padding: m ? 20 : 28, background: 'var(--accent)', color: 'var(--on-accent)', '--text-1': 'var(--on-accent)', '--text-2': 'var(--on-accent)', '--surface-card': 'transparent', '--menu-bg': '#fff', '--menu-fg': '#16181c', '--border': 'var(--on-accent)' }}>{plek}{intro}<div style={{ '--accent': '#fff', '--on-accent': '#000' }}>{acties}</div></div>
+    </div>
+  </Container>;
+  else if (soort === 'midden') blok = <Container m={m} style={{ paddingTop: m ? 32 : 64 }}>
+    <div style={{ ...kolom, alignItems: 'center', textAlign: 'center' }}>{naam(vol)}{plek}</div>
+    <div style={{ margin: m ? '24px -20px 0' : '44px 0 0' }}>{foto(m ? '4/5' : '1200/600')}</div>
+    <div style={{ ...kolom, alignItems: 'center', textAlign: 'center', marginTop: m ? 24 : 36 }}>{intro}{acties}</div>
+  </Container>;
+  else if (soort === 'kaart') blok = <Container m={m} style={{ paddingTop: m ? 0 : 8 }}>
+    <div style={{ margin: m ? '0 -20px' : 0 }}><Photo src={vhS('hero', 'img/hero.jpg')} ratio={m ? '1/1' : '1200/600'} radius={m ? '0' : 'var(--radius-photo)'} alt={house.name + ': ' + X.heroAlt} /></div>
+    <div style={{ ...kolom, position: 'relative', boxSizing: 'border-box', width: m ? 'auto' : n ? '78%' : '62%', marginTop: m ? -56 : -150, padding: m ? '28px 24px 0 20px' : '40px 56px 0 24px', background: 'var(--surface-page)', borderRadius: '0 var(--radius-lg) 0 0', marginLeft: m ? -20 : -24 }}>{plek}{naam(m ? 320 : n ? 480 : 620)}{intro}{acties}</div>
+  </Container>;
+  else if (soort === 'strepen') blok = <>
+    {foto(m ? '1/1' : '1280/540')}
+    <div aria-hidden="true" style={{ height: m ? 30 : 48, background: 'var(--deco-band)' }}></div>
+    <Container m={m} style={{ ...kolom, paddingTop: m ? 28 : 48, alignItems: m ? 'flex-start' : 'center', textAlign: m ? 'left' : 'center' }}>{naam(vol)}{plek}{intro}{acties}</Container>
+  </>;
+  else blok = <>
+    {foto(m ? '4/3' : '1280/560')}
+    <Container m={m} style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'minmax(0,1.2fr) minmax(0,1fr)', gap: m ? 14 : 56, paddingTop: m ? 24 : 40, alignItems: 'start' }}>
+      <div style={kolom}>{naam(half + 80)}{plek}</div>
+      <div style={kolom}>{intro}{acties}</div>
+    </Container>
+  </>;
+  return <div>{kop}{blok}{zoek}</div>;
 }
-function Benefits({ m, lang }) {
-  const ben = I.T(lang).ben || [];
-  const items = vhS('benIcons', ['badge-check', 'mountain-snow', 'flame']).map((ic, i) => ben[i] && [ic, ...ben[i]]).filter(Boolean);
-  if (!items.length) return null;
+// Drie voordelen als gewone tekst: naast elkaar met een lijn erboven, of als regels onder elkaar.
+function Benefits({ m, lang, tpl }) {
+  const ben = (I.T(lang).ben || []).filter(Boolean).slice(0, vhS('benIcons', [1, 2, 3]).length);
+  if (!ben.length) return null;
+  const regels = !m && ['hutte', 'boutique', 'longboard'].includes(tpl);
   return <Container m={m} style={{ paddingTop: m ? 40 : 72 }}>
-    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: m ? 20 : 40 }}>
-      {items.map(([ic, h, p]) => <div key={h} style={{ display: 'flex', gap: 16 }}>
-        <span style={{ width: 48, height: 48, flex: 'none', display: 'grid', placeItems: 'center', borderRadius: 'var(--radius-md)', background: 'var(--accent-soft)', color: 'var(--accent-text)' }}><Icon name={ic} size={22} /></span>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h3 style={{ fontSize: 20 }}>{h}</h3><p style={{ fontSize: 16, color: 'var(--text-2)' }}>{p}</p></div>
+    <div style={{ display: 'grid', gridTemplateColumns: m || regels ? '1fr' : 'repeat(' + ben.length + ',minmax(0,1fr))', gap: m || regels ? 0 : 40 }}>
+      {ben.map(([h, p]) => <div key={h} style={{ display: regels ? 'grid' : 'flex', gridTemplateColumns: regels ? 'minmax(0,1fr) minmax(0,1.6fr)' : undefined, alignItems: regels ? 'baseline' : undefined, flexDirection: 'column', gap: regels ? 40 : 6, padding: m ? '16px 0' : regels ? '20px 0' : '18px 0 0', borderTop: '1px solid var(--border-strong)' }}>
+        <h3 style={{ fontSize: m ? 21 : regels ? 26 : 23 }}>{h}</h3><p style={{ fontSize: 17, color: 'var(--text-2)' }}>{p}</p>
       </div>)}
     </div>
   </Container>;
 }
-function House({ m, house, lang, few, setUnit, onNav }) {
+// Fotoblok per template: [kolommen, rijen, plek per foto].
+const FOTOS = {
+  basis: ['2fr 1fr 1fr', '220px 220px', ['1/1/3/2', '', '', '', '']],
+  spiegel: ['1fr 1fr 2fr', '230px 230px', ['1/3/3/4', '1/1', '1/2', '2/1', '2/2']],
+  strook: ['repeat(4,1fr)', '460px 210px', ['1/1/2/5', '', '', '', '']],
+  schuin: ['repeat(12,1fr)', '300px 240px', ['1/1/2/8', '1/8/2/13', '2/1/3/5', '2/5/3/9', '2/9/3/13']]
+};
+const FOTOBLOK = { hutte: 'spiegel', boutique: 'strook', raster: 'schuin', longboard: 'schuin', zomerdal: 'spiegel', spinnaker: 'strook' };
+function House({ m, house, lang, few, setUnit, onNav, tpl }) {
   const n = few ? 8 : house.photos;
   const X = I.T(lang);
   const G = vhS('grid', [['woonkamer-vide', 'Woonkamer met vide en open dakconstructie, boven groot'], ['sauna', 'Eigen sauna, boven groot'], ['eettafel', 'Lange eettafel, boven groot'], ['woonkamer-beneden', 'Woonkamer beneden'], ['balkon', 'Balkon met uitzicht op het dal']]);
   const CARDS = vhS('unitCards', ['Boven groot', 'Beneden', 'Boven klein']);
   const [all, setAll] = React.useState(false);
   const PO = window.VHPhotoOverlay;
+  // Minder dan vijf foto's: altijd het gewone blok, anders vallen er gaten.
+  const [kol, rij, plekken] = FOTOS[(G.length >= 5 && FOTOBLOK[tpl]) || 'basis'];
   return <Section m={m} id="huis">
-    <SectionHead m={m} kicker={t(lang, 'house')} title={X.houseT} action={!m && <Button variant="secondary" icon="images" onClick={() => setAll(true)}>{t(lang, 'allPhotos')}</Button>}>
+    <SectionHead m={m} title={X.houseT} action={!m && <Button variant="secondary" icon="images" onClick={() => setAll(true)}>{t(lang, 'allPhotos')}</Button>}>
       {X.houseP}
     </SectionHead>
-    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : '2fr 1fr 1fr', gridTemplateRows: m ? 'auto' : '220px 220px', gap: m ? 8 : 12 }}>
-      <Photo src={'img/' + G[0][0] + '.jpg'} alt={G[0][1]} ratio={m ? '4/3' : undefined} style={{ gridColumn: m ? '1 / -1' : undefined, gridRow: m ? undefined : '1 / 3', height: m ? undefined : '100%', aspectRatio: m ? '4/3' : 'auto' }} />
-      {G.slice(1, 5).map(([f, l]) => <Photo key={f} src={'img/' + f + '.jpg'} alt={l} style={{ aspectRatio: m ? '1/1' : 'auto', height: m ? undefined : '100%' }} />)}
+    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : kol, gridTemplateRows: m ? 'auto' : rij, gap: m ? 8 : 12 }}>
+      <Photo src={'img/' + G[0][0] + '.jpg'} alt={G[0][1]} ratio={m ? '4/3' : undefined} style={{ ...(m ? { gridColumn: '1 / -1' } : { gridArea: plekken[0] }), height: m ? undefined : '100%', aspectRatio: m ? '4/3' : 'auto' }} />
+      {G.slice(1, 5).map(([f, l], i) => <Photo key={f} src={'img/' + f + '.jpg'} alt={l} style={{ gridArea: m ? undefined : plekken[i + 1] || undefined, aspectRatio: m ? '1/1' : 'auto', height: m ? undefined : '100%' }} />)}
     </div>
     {all && PO && <PO m={m} house={house} onClose={() => setAll(false)} />}
     {m && <div style={{ marginTop: 12 }}><Button variant="secondary" full icon="images" onClick={() => setAll(true)}>{t(lang, 'allPhotos')}</Button></div>}
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 24 }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: m ? '4px 20px' : '8px 32px', marginTop: 24 }}>
       {vhS('pillIcons', ['users', 'bed-double', 'bath', 'flame', 'heater', 'snowflake', 'car']).map((ic, i) => X.pills[i] && <FeaturePill key={ic + i} icon={ic}>{X.pills[i]}</FeaturePill>)}
     </div>
     {CARDS.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: 16, marginTop: 32 }}>
@@ -68,7 +122,7 @@ function Availability({ m, n, house, lang, empty, onNav, unit, setUnit }) {
   const U = window.VH_DATA.units[unit] || window.VH_DATA.units[Object.keys(window.VH_DATA.units)[0]];
   const X = I.T(lang);
   return <Section m={m} alt id="beschikbaarheid">
-    <SectionHead m={m} kicker={t(lang, 'avail')} title={X.week} />
+    <SectionHead m={m} title={X.week} />
     {multi(house) && <div role="radiogroup" aria-label="Appartement" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
       {house.units.map(u => <button key={u} role="radio" aria-checked={u === unit} onClick={() => setUnit(u)} style={{ minHeight: 44, padding: '0 16px', borderRadius: 'var(--radius-btn)', border: '1.5px solid ' + (u === unit ? 'var(--accent)' : 'var(--border)'), background: u === unit ? 'var(--accent)' : 'var(--surface-card)', color: u === unit ? 'var(--on-accent)' : 'var(--text-1)', fontWeight: 600, cursor: 'pointer' }}>{I.unit(lang, u)}</button>)}
     </div>}
@@ -179,7 +233,7 @@ function Reviews({ m, empty, lang }) {
     </article>;
   };
   return <Section m={m} id="reviews">
-    <SectionHead m={m} kicker={t(lang, 'reviews')} title={X.revT} />
+    <SectionHead m={m} title={X.revT} />
     {S.length > 0 && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>{S.map(s => {
       const badge = <ReviewScoreBadge score={s.score} scale={s.scale || 10} count={s.count} source={s.source} />;
       return s.url ? <a key={s.source} href={s.url} target="_blank" rel="noopener nofollow" title={more[3] + s.source} style={{ textDecoration: 'none', color: 'inherit' }}>{badge}</a> : <span key={s.source}>{badge}</span>;
@@ -194,7 +248,7 @@ function Area({ m, lang, empty, onNav }) {
   const X = I.T(lang), D = I.data(lang);
   const P = window.VH_DATA.places.slice(0, 4).map((p, i) => D && D.places && D.places[i] ? { ...p, category: D.places[i][0], distance: D.places[i][1], time: D.places[i][2], tip: D.places[i][3] } : p);
   return <Section m={m} alt id="omgeving">
-    <SectionHead m={m} kicker={t(lang, 'area')} title={X.areaT} action={!m && <Button variant="secondary" iconRight="arrow-right" onClick={() => onNav('omgeving')}>{t(lang, 'more')}</Button>} />
+    <SectionHead m={m} title={X.areaT} action={!m && <Button variant="secondary" iconRight="arrow-right" onClick={() => onNav('omgeving')}>{t(lang, 'more')}</Button>} />
     <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '1.2fr 1fr', gap: m ? 24 : 40 }}>
       <div>{P.map((p, i) => <NearbyPlace key={p.name} {...p} style={i === P.length - 1 ? { borderBottom: 0 } : null} />)}</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -211,10 +265,10 @@ function Agenda({ m, lang }) {
   const D = I.data(lang);
   const E = window.VH_DATA.events.map((e, i) => D && D.events && D.events[i] ? { ...e, m: D.events[i][0], title: D.events[i][1], where: D.events[i][2] } : e);
   return <Section m={m}>
-    <SectionHead m={m} kicker={lang === 'en' ? 'Events' : lang === 'de' ? 'Veranstaltungen' : 'Agenda'} title={I.T(lang).agendaT} />
-    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: 16 }}>
-      {E.map(e => <div key={e.title} style={{ display: 'flex', gap: 16, padding: 20, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)' }}>
-        <span style={{ width: 56, flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '6px 0', borderRadius: 'var(--radius-sm)', background: 'var(--accent)', color: 'var(--on-accent)' }}><strong style={{ fontFamily: 'var(--font-display)', fontSize: 24, lineHeight: 1 }}>{e.d}</strong><span style={{ fontSize: 14 }}>{e.m}</span></span>
+    <SectionHead m={m} title={I.T(lang).agendaT} />
+    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: m ? 0 : 32 }}>
+      {E.map(e => <div key={e.title} style={{ display: 'flex', gap: 16, padding: '18px 0', borderTop: '1px solid var(--border-strong)' }}>
+        <span style={{ width: 56, flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-text)' }}><strong style={{ fontFamily: 'var(--font-display)', fontSize: 34, lineHeight: 1 }}>{e.d}</strong><span style={{ fontSize: 14 }}>{e.m}</span></span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><strong style={{ fontSize: 17 }}>{e.title}</strong><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{e.where}</span></div>
       </div>)}
     </div>
@@ -224,15 +278,14 @@ function Owner({ m, house, lang }) {
   const D = I.data(lang), X = I.T(lang);
   const O = D ? { ...window.VH_DATA.owner, ...D.owner } : window.VH_DATA.owner;
   const S = window.VH_DATA.socials;
-  const card = { display: 'flex', flexDirection: 'column', gap: 6, padding: 20, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)' };
+  const card = { display: 'flex', flexDirection: 'column', gap: 4, padding: '14px 0', borderTop: '1px solid var(--border)' };
   return <Section m={m} alt id="eigenaar">
     <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '220px minmax(0,1fr)', gap: m ? 20 : 48, alignItems: 'start' }}>
       <Photo src={O.photo || undefined} alt={O.photo ? O.name : undefined} ratio="1/1" radius="50%" label={X.ownerPh} style={{ width: m ? 140 : 220 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <span style={vhLabel}>{X.ownerK}</span>
         <h2 style={{ fontSize: m ? 28 : 34 }}>{O.title}</h2>
         <p style={{ fontSize: 17, color: 'var(--text-2)', maxWidth: 680 }}>{O.intro}</p>
-        <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(2,minmax(0,1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(2,minmax(0,1fr))', gap: m ? 0 : '0 32px' }}>
           {O.cv.map(([k, v]) => <div key={k} style={card}><span style={vhLabel}>{k}</span><span style={{ fontSize: 16 }}>{v}</span></div>)}
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -246,7 +299,7 @@ function HomeScreen(p) {
   const { m, house } = p;
   return <div style={{ paddingBottom: 0 }}>
     <Hero {...p} />
-    <Benefits m={m} lang={p.lang} />
+    <Benefits m={m} lang={p.lang} tpl={p.tpl} />
     <House {...p} />
     <window.VHSfeer m={m} />
     <Availability {...p} />

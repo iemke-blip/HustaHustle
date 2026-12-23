@@ -79,7 +79,7 @@ function UnitScreen(p) {
       </div>
     </Section>
     <Section m={m} alt>
-      <SectionHead m={m} kicker="Ook in dit huis" title="De andere appartementen" />
+      <SectionHead m={m} title="De andere appartementen" />
       <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '1fr 1fr', gap: 16 }}>
         {MAIN.filter(x => x !== k).map(x => { const U2 = window.VH_DATA.units[x]; const I2 = info(x, U2); const p0 = I2.photos[0] ? src(I2.photos[0][0]) : (window.vhS('unitPhotos', {}) || {})[x] || 'img/hero.jpg';
           return <button key={x} onClick={() => { setUnit(x); window.scrollTo(0, 0); }} style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: 16, alignItems: 'center', padding: 12, textAlign: 'left', background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', cursor: 'pointer', color: 'var(--text-1)' }}>

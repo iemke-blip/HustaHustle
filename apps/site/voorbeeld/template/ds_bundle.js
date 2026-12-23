@@ -188,13 +188,10 @@ function NearbyPlace({
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
-      width: 44,
-      height: 44,
+      width: 28,
       flex: 'none',
       display: 'grid',
       placeItems: 'center',
-      borderRadius: 'var(--radius-sm)',
-      background: 'var(--accent-soft)',
       color: 'var(--accent-text)'
     }
   }, /*#__PURE__*/React.createElement(__ds_scope.Icon, {
@@ -1459,12 +1456,8 @@ function FeaturePill({
       display: 'inline-flex',
       alignItems: 'center',
       gap: 8,
-      minHeight: 40,
-      padding: '6px 14px',
-      boxSizing: 'border-box',
-      background: 'var(--surface-sunken)',
+      minHeight: 36,
       color: 'var(--text-1)',
-      borderRadius: 'var(--radius-pill)',
       fontSize: 16,
       fontWeight: 500,
       lineHeight: 1.2,
@@ -1811,7 +1804,7 @@ function ReviewScoreBadge({
       background: 'var(--accent)',
       color: 'var(--on-accent)',
       borderRadius: 'var(--radius-sm)',
-      fontFamily: 'var(--font-display)',
+      fontFamily: 'var(--font-body)',
       fontWeight: 700,
       fontSize: 20,
       fontVariantNumeric: 'tabular-nums'

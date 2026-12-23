@@ -15,10 +15,10 @@ function OmgevingScreen({ m, n, house, lang, setLang, onNav, empty }) {
   return <div>
     <VHHeader m={m} n={n} house={house} lang={lang} setLang={setLang} onNav={onNav} />
     <Section m={m} style={{ paddingBottom: 0 }}>
-      <SectionHead m={m} kicker={u('Omgeving, agenda en weer')} title={u('Rond') + ' ' + house.name}>{u('Afstanden zijn een eerste schatting vanaf de voordeur. De eigenaar vult ze aan met eigen tips.')}</SectionHead>
+      <SectionHead m={m} title={u('Rond') + ' ' + house.name}>{u('Afstanden zijn een eerste schatting vanaf de voordeur. De eigenaar vult ze aan met eigen tips.')}</SectionHead>
     </Section>
     <Container m={m}>
-      <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'minmax(0,1.3fr) minmax(0,1fr)', gap: m ? 24 : 40, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: m ? 'minmax(0,1fr)' : 'minmax(0,1.3fr) minmax(0,1fr)', gap: m ? 24 : 40, alignItems: 'start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <window.VHLiveMap ratio={m ? '4/3' : '16/10'} places={P} />
           <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>{CATS.map(c => <Chip key={c} on={cat === c} onClick={() => setCat(c)}>{u(c)}</Chip>)}</div>
@@ -33,7 +33,7 @@ function OmgevingScreen({ m, n, house, lang, setLang, onNav, empty }) {
       <window.VHClimate m={m} lang={lang} style={{ marginTop: m ? 24 : 40 }} />
     </Container>
     <Section m={m}>
-      <SectionHead m={m} kicker={u('Agenda')} title={u('Wat is er te doen')} />
+      <SectionHead m={m} title={u('Wat is er te doen')} />
       {empty ? <ErrorMessage variant="info" title="Geen evenementen deze maand">De eigenaar heeft nog niets toegevoegd. Kijk ook op de site van het toeristenbureau.</ErrorMessage>
         : <div style={{ display: 'flex', flexDirection: 'column' }}>{window.VH_DATA.events.map(e => <div key={e.title} style={{ display: 'flex', gap: 20, alignItems: 'center', padding: '16px 0', borderBottom: '1px solid var(--border)' }}>
           <span style={{ ...vhLabel, width: 72, flex: 'none', color: 'var(--accent-text)', fontSize: 16 }}>{e.d} {e.m}</span>
@@ -41,12 +41,12 @@ function OmgevingScreen({ m, n, house, lang, setLang, onNav, empty }) {
           {!m && <Icon name="chevron-right" />}
         </div>)}</div>}
     </Section>
-    {(window.vhS('areaPics', [0]) || []).length > 0 && <Section m={m} alt><SectionHead m={m} kicker={u('In beeld')} title={u('De omgeving')} /><window.VHAreaPhotos m={m} /></Section>}
+    {(window.vhS('areaPics', [0]) || []).length > 0 && <Section m={m} alt><SectionHead m={m} title={u('De omgeving')} /><window.VHAreaPhotos m={m} /></Section>}
     <window.VHFood m={m} />
     {window.VHBlog && <window.VHBlog m={m} />}
     {window.VH_DATA.tips.length > 0 && <Section m={m} alt>
-      <SectionHead m={m} kicker={u('Tips van de eigenaar')} title={u('Wat wij zelf doen')} />
-      <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: 16 }}>
+      <SectionHead m={m} title={u('Wat wij zelf doen')} />
+      <div style={{ display: 'grid', gridTemplateColumns: m ? 'minmax(0,1fr)' : 'repeat(3,1fr)', gap: 16 }}>
         {window.VH_DATA.tips.map(([h, p]) =>
           <div key={h} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 24, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)' }}><h3 style={{ fontSize: 20 }}>{h}</h3><p style={{ fontSize: 16, color: 'var(--text-2)' }}>{p}</p></div>)}
       </div>
