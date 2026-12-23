@@ -1,71 +1,167 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 616 780" font-family="system-ui,-apple-system,Segoe UI,sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
-<rect width="100%" height="100%" fill="#fff"/>
-<text x="28" y="36" font-size="18" font-weight="600" fill="#2b2a27">Ground floor</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 644 790" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/><defs>
+<pattern id="fpHamandiers" width="48" height="12" patternUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="#ead9be"/><path d="M0 0H48M0 6H48M12 0V6M36 6V12" stroke="#d9c4a2" stroke-width=".8"/></pattern>
+<pattern id="fpTamandiers" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="#e6ebe8"/><path d="M0 0H12M0 0V12" stroke="#cdd6d2" stroke-width="1"/></pattern></defs>
+<text x="22" y="36" font-size="19" font-weight="700" fill="#2b2a27">Ground floor</text>
 <g data-room="Living room" data-room-nl="Woonkamer" style="cursor:pointer">
-<rect x="28.0" y="52.0" width="224.0" height="182.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="127.4" y1="234.0" x2="152.6" y2="234.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="140.0" y="147.0" font-size="15" text-anchor="middle" fill="#2b2a27">Salon</text>
+<rect class="vl" x="22" y="48" width="240" height="195" fill="url(#fpHamandiers)"/>
+<rect class="m" x="103" y="81" width="78" height="52.5" rx="1.5" fill="#d8cdbb" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="107.5" y="64.5" width="69" height="27" rx="4.2" fill="#c9cfc4" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="112.9" y="72.3" width="58.2" height="17.4" rx="2.4" fill="#dfe3da" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M142 72.3L142 89.7" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="142" cy="109.5" rx="12.6" ry="9" fill="#cfae7e" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="184" y="97.5" width="22.5" height="22.5" rx="4.8" fill="#c9cfc4" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="30.4" y="100.5" width="12.6" height="24" rx="1.2" fill="#6b665d" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="36.7" cy="112.5" rx="3.9" ry="3.9" fill="#f0a35a" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="111" y="179.3" width="62" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="142" y="198.7" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Salon</text>
 </g>
 <g data-room="Living room" data-room-nl="Woonkamer" style="cursor:pointer">
-<rect x="252.0" y="52.0" width="140.0" height="182.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="309.4" y1="234.0" x2="334.6" y2="234.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="322.0" y="147.0" font-size="15" text-anchor="middle" fill="#2b2a27">Dining room</text>
+<rect class="vl" x="262" y="48" width="150" height="195" fill="url(#fpHamandiers)"/>
+<rect class="m" x="292.6" y="72" width="12" height="10.8" rx="2.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="292.6" y="109.2" width="12" height="10.8" rx="2.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="311.8" y="72" width="12" height="10.8" rx="2.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="311.8" y="109.2" width="12" height="10.8" rx="2.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="331" y="72" width="12" height="10.8" rx="2.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="331" y="109.2" width="12" height="10.8" rx="2.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="350.2" y="72" width="12" height="10.8" rx="2.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="350.2" y="109.2" width="12" height="10.8" rx="2.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="369.4" y="72" width="12" height="10.8" rx="2.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="369.4" y="109.2" width="12" height="10.8" rx="2.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="289" y="81" width="96" height="30" rx="2.4" fill="#cfae7e" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="273.6" y="179.3" width="126.8" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="337" y="198.7" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Dining room</text>
 </g>
 <g data-room="Kitchen" data-room-nl="Keuken" style="cursor:pointer">
-<rect x="392.0" y="52.0" width="112.0" height="182.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="435.4" y1="234.0" x2="460.6" y2="234.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="448.0" y="147.0" font-size="15" text-anchor="middle" fill="#2b2a27">Kitchen</text>
+<rect class="vl" x="412" y="48" width="120" height="195" fill="url(#fpTamandiers)"/>
+<rect class="m" x="415" y="51" width="114" height="18.6" rx="0.6" fill="#f4f1ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="421" y="54" width="18.6" height="12" rx="1.8" fill="#cfd9dc" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="510.4" cy="56.1" rx="3" ry="3" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="510.4" cy="64.2" rx="3" ry="3" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="519.4" cy="56.1" rx="3" ry="3" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="519.4" cy="64.2" rx="3" ry="3" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="449.5" y="94.5" width="45" height="21" rx="1.2" fill="#f4f1ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="430.2" y="179.3" width="83.6" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="472" y="198.7" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Kitchen</text>
 </g>
 <g>
-<rect x="504.0" y="52.0" width="84.0" height="182.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="533.4" y1="234.0" x2="558.6" y2="234.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="546.0" y="147.0" font-size="13" text-anchor="middle" fill="#2b2a27">Entrance</text>
+<rect class="vl" x="532" y="48" width="90" height="195" fill="#e3dccf"/>
+<rect class="m" x="536.5" y="51" width="81" height="9.6" rx="0.9" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M552.7 51L552.7 60.6" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M568.9 51L568.9 60.6" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M585.1 51L585.1 60.6" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M601.3 51L601.3 60.6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="536" y="153.3" width="82" height="23.4" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="577" y="170.6" font-size="15.4" font-weight="600" text-anchor="middle" fill="#2b2a27">Entrance</text>
 </g>
 <g data-room="Suite Amandier" data-room-nl="Suite Amandier" style="cursor:pointer">
-<rect x="28.0" y="234.0" width="196.0" height="140.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="113.4" y1="234.0" x2="138.6" y2="234.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="126.0" y="308.0" font-size="15" text-anchor="middle" fill="#2b2a27">Suite Amandier</text>
+<rect class="vl" x="22" y="243" width="210" height="150" fill="url(#fpHamandiers)"/>
+<rect class="m" x="101.5" y="329.4" width="51" height="60" rx="2.4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="101.5" y="329.4" width="51" height="38.4" rx="2.4" fill="#b9c4d6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="105.1" y="375.6" width="20.1" height="10.8" rx="3" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="128.8" y="375.6" width="20.1" height="10.8" rx="3" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="88.9" y="378" width="10.8" height="10.8" rx="1.8" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="154.3" y="378" width="10.8" height="10.8" rx="1.8" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="47.4" y="269" width="159.2" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="127" y="288.4" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Suite Amandier</text>
 </g>
 <g data-room="Suite Platane" data-room-nl="Suite Platane" style="cursor:pointer">
-<rect x="224.0" y="234.0" width="196.0" height="140.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="309.4" y1="234.0" x2="334.6" y2="234.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="322.0" y="308.0" font-size="15" text-anchor="middle" fill="#2b2a27">Suite Platane</text>
+<rect class="vl" x="232" y="243" width="210" height="150" fill="url(#fpHamandiers)"/>
+<rect class="m" x="311.5" y="329.4" width="51" height="60" rx="2.4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="311.5" y="329.4" width="51" height="38.4" rx="2.4" fill="#b9c4d6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="315.1" y="375.6" width="20.1" height="10.8" rx="3" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="338.8" y="375.6" width="20.1" height="10.8" rx="3" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="298.9" y="378" width="10.8" height="10.8" rx="1.8" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="364.3" y="378" width="10.8" height="10.8" rx="1.8" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="383.5" y="363" width="51" height="22.5" rx="7.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="386.5" y="366" width="45" height="16.5" rx="7.5" fill="#dbe6ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="262.8" y="269" width="148.4" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="337" y="288.4" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Suite Platane</text>
 </g>
 <g data-room="Pool house" data-room-nl="Poolhouse" style="cursor:pointer">
-<rect x="420.0" y="234.0" width="168.0" height="140.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="491.4" y1="234.0" x2="516.6" y2="234.0" stroke="#faf8f3" stroke-width="4"/>
-<text x="504.0" y="308.0" font-size="15" text-anchor="middle" fill="#2b2a27">Pool house</text>
+<rect class="vl" x="442" y="243" width="180" height="150" fill="#e3dccf"/>
+<rect class="m" x="457" y="351" width="66" height="27" rx="4.2" fill="#c9cfc4" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="462.4" y="352.8" width="55.2" height="17.4" rx="2.4" fill="#dfe3da" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M490 370.2L490 352.8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="550" y="369" width="63" height="18" rx="0.9" fill="#f4f1ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="474" y="269" width="116" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="532" y="288.4" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Pool house</text>
 </g>
-<line x1="94.0" y1="52" x2="122.0" y2="52" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="174.0" y1="52" x2="202.0" y2="52" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="254.0" y1="52" x2="282.0" y2="52" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="334.0" y1="52" x2="362.0" y2="52" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="414.0" y1="52" x2="442.0" y2="52" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="494.0" y1="52" x2="522.0" y2="52" stroke="#9cc3d5" stroke-width="5"/>
+<path d="M22 48h240v195h-240zM262 48h150v195h-150zM412 48h120v195h-120zM532 48h90v195h-90zM22 243h210v150h-210zM232 243h210v150h-210zM442 243h180v150h-180z" fill="none" stroke="#3a3833" stroke-width="5" stroke-linejoin="round"/>
+<path d="M129.2 243h25.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M324.2 243h25.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M459.2 243h25.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M564.2 243h25.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M114.2 243h25.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M324.2 243h25.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M519.2 243h25.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M48.9 48h32" stroke="#fff" stroke-width="5"/><path d="M48.9 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M134.6 48h32" stroke="#fff" stroke-width="5"/><path d="M134.6 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M220.3 48h32" stroke="#fff" stroke-width="5"/><path d="M220.3 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M306 48h32" stroke="#fff" stroke-width="5"/><path d="M306 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M391.7 48h32" stroke="#fff" stroke-width="5"/><path d="M391.7 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M477.4 48h32" stroke="#fff" stroke-width="5"/><path d="M477.4 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M563.1 48h32" stroke="#fff" stroke-width="5"/><path d="M563.1 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M48.9 393h32" stroke="#fff" stroke-width="5"/><path d="M48.9 393h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M134.6 393h32" stroke="#fff" stroke-width="5"/><path d="M134.6 393h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M220.3 393h32" stroke="#fff" stroke-width="5"/><path d="M220.3 393h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M306 393h32" stroke="#fff" stroke-width="5"/><path d="M306 393h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M391.7 393h32" stroke="#fff" stroke-width="5"/><path d="M391.7 393h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M477.4 393h32" stroke="#fff" stroke-width="5"/><path d="M477.4 393h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M563.1 393h32" stroke="#fff" stroke-width="5"/><path d="M563.1 393h32" stroke="#6fa8bf" stroke-width="2"/>
 <g>
-<rect x="28" y="384.0" width="560.0" height="89.6" fill="#dceefa" stroke="#8a857a" stroke-dasharray="6 5" stroke-width="1.5"/>
-<text x="308.0" y="432.8" font-size="15" text-anchor="middle" fill="#2b2a27">Pool</text></g>
-<text x="28" y="547.6" font-size="18" font-weight="600" fill="#2b2a27">First floor</text>
+<rect class="vl" x="22" y="399" width="600" height="96" fill="#dfe8d3" stroke="#8d857a" stroke-width="1.5"/>
+<rect class="m" x="40" y="409.5" width="498" height="75" rx="7.5" fill="#bfe0ec" stroke="#7fb6c9" stroke-width="1.2"/>
+<rect class="m" x="550" y="414" width="22.5" height="54" rx="3" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="550" y="414" width="22.5" height="15" rx="3" fill="#e8d6b6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="583" y="414" width="22.5" height="54" rx="3" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="583" y="414" width="22.5" height="15" rx="3" fill="#e8d6b6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="266.4" y="434" width="51.2" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="292" y="453.4" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Pool</text>
+</g>
+<text x="22" y="555" font-size="19" font-weight="700" fill="#2b2a27">First floor</text>
 <g data-room="Suite Lavande" data-room-nl="Suite Lavande" style="cursor:pointer">
-<rect x="28.0" y="563.6" width="224.0" height="154.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="127.4" y1="717.6" x2="152.6" y2="717.6" stroke="#faf8f3" stroke-width="4"/>
-<text x="140.0" y="644.6" font-size="15" text-anchor="middle" fill="#2b2a27">Suite Lavande</text>
+<rect class="vl" x="22" y="567" width="240" height="165" fill="url(#fpHamandiers)"/>
+<rect class="m" x="116.5" y="570.6" width="51" height="60" rx="2.4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="116.5" y="592.2" width="51" height="38.4" rx="2.4" fill="#b9c4d6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="120.1" y="573.6" width="20.1" height="10.8" rx="3" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="143.8" y="573.6" width="20.1" height="10.8" rx="3" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="103.9" y="571.2" width="10.8" height="10.8" rx="1.8" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="169.3" y="571.2" width="10.8" height="10.8" rx="1.8" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="67.8" y="676.1" width="148.4" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="142" y="695.5" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Suite Lavande</text>
 </g>
 <g>
-<rect x="252.0" y="563.6" width="112.0" height="154.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="295.4" y1="717.6" x2="320.6" y2="717.6" stroke="#faf8f3" stroke-width="4"/>
-<text x="308.0" y="644.6" font-size="15" text-anchor="middle" fill="#2b2a27">Landing</text>
+<rect class="vl" x="262" y="567" width="120" height="165" fill="#e3dccf"/>
+<rect class="m" x="356.5" y="571.5" width="21" height="75" rx="0.6" fill="#f4efe6" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M356.5 579.8L377.5 579.8" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M356.5 588.2L377.5 588.2" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M356.5 596.5L377.5 596.5" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M356.5 604.8L377.5 604.8" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M356.5 613.2L377.5 613.2" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M356.5 621.5L377.5 621.5" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M356.5 629.8L377.5 629.8" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M356.5 638.2L377.5 638.2" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="280.2" y="636.5" width="83.6" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="322" y="655.9" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Landing</text>
 </g>
 <g data-room="Suite Olivier" data-room-nl="Suite Olivier" style="cursor:pointer">
-<rect x="364.0" y="563.6" width="224.0" height="154.0" fill="#faf8f3" stroke="#3a3833" stroke-width="2.5"/>
-<line x1="463.4" y1="717.6" x2="488.6" y2="717.6" stroke="#faf8f3" stroke-width="4"/>
-<text x="476.0" y="644.6" font-size="15" text-anchor="middle" fill="#2b2a27">Suite Olivier</text>
+<rect class="vl" x="382" y="567" width="240" height="165" fill="url(#fpHamandiers)"/>
+<rect class="m" x="468.2" y="570.6" width="27" height="60" rx="2.4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="468.2" y="592.2" width="27" height="38.4" rx="2.4" fill="#b9c4d6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="471.9" y="573.6" width="19.8" height="10.8" rx="3" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="508.8" y="570.6" width="27" height="60" rx="2.4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="508.8" y="592.2" width="27" height="38.4" rx="2.4" fill="#b9c4d6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="512.4" y="573.6" width="19.8" height="10.8" rx="3" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="497.1" y="571.2" width="9.9" height="9.9" rx="1.8" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="427.8" y="676.1" width="148.4" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="502" y="695.5" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Suite Olivier</text>
 </g>
-<line x1="94.0" y1="563.6" x2="122.0" y2="563.6" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="174.0" y1="563.6" x2="202.0" y2="563.6" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="254.0" y1="563.6" x2="282.0" y2="563.6" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="334.0" y1="563.6" x2="362.0" y2="563.6" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="414.0" y1="563.6" x2="442.0" y2="563.6" stroke="#9cc3d5" stroke-width="5"/>
-<line x1="494.0" y1="563.6" x2="522.0" y2="563.6" stroke="#9cc3d5" stroke-width="5"/>
-<text x="28" y="758" font-size="14" fill="#8a857a">Schematic, for guidance only. Not to scale.</text>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTplY2Y1NTVhOC03YzZkLTQzMDAtYTJjOS01MGFiNGZjMTI0NTIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaGxqA9nreEmOVhqwp22eA88AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDplODFhOGJmYi01Mzg4LTRlNGUtYmY0Ni0xYzcxMTcwZWUyY2FscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoAd/RmuDUcVm9qCTDwYwC/wAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggciLHWGSyLBZJmNbn1Dhq+W7Wx8coqRGUwjBZMsI+0XekZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaGZkmRnJmUrDLJps6lTX99MAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDRN95yN/F0M6/x0y8t5ywdY3wN95kqIDQTE9eVnNeRyZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRSwZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmVjZjU1NWE4LTdjNmQtNDMwMC1hMmM5LTUwYWI0ZmMxMjQ1Mi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjUxNjA4MTdjLTk5MWItNGU3Yi1iNGVmLTUyNGNkMjY0YWE5NXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCByIsdYZLIsFkmY1ufUOGr5btbHxyipEZTCMFkywj7Rd6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg5kF5fA6wuKDH5ZEn9oPjJ47FYKyvRs0AeKTezF7NllaiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg67RSe7zWfzIrNqtScI89RbKMVzCPKYENaQI5WO8kdB90Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQLNKR3fqZJNYOW4uU9GoeJfiB4eDPFqgzFBT35p8MZ+NFwT820gGDNNE6fmKZoUSUyWwaSW7Di5sv6k46dz5drI=</c2pa:manifest></metadata></svg>
+<path d="M22 567h240v165h-240zM262 567h120v165h-120zM382 567h240v165h-240z" fill="none" stroke="#3a3833" stroke-width="5" stroke-linejoin="round"/>
+<path d="M129.2 567h25.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M309.2 567h25.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M489.2 567h25.5" stroke="#e3dccf" stroke-width="6"/>
+<path d="M48.9 567h32" stroke="#fff" stroke-width="5"/><path d="M48.9 567h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M134.6 567h32" stroke="#fff" stroke-width="5"/><path d="M134.6 567h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M220.3 567h32" stroke="#fff" stroke-width="5"/><path d="M220.3 567h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M306 567h32" stroke="#fff" stroke-width="5"/><path d="M306 567h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M391.7 567h32" stroke="#fff" stroke-width="5"/><path d="M391.7 567h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M477.4 567h32" stroke="#fff" stroke-width="5"/><path d="M477.4 567h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M563.1 567h32" stroke="#fff" stroke-width="5"/><path d="M563.1 567h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M48.9 732h32" stroke="#fff" stroke-width="5"/><path d="M48.9 732h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M134.6 732h32" stroke="#fff" stroke-width="5"/><path d="M134.6 732h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M220.3 732h32" stroke="#fff" stroke-width="5"/><path d="M220.3 732h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M306 732h32" stroke="#fff" stroke-width="5"/><path d="M306 732h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M391.7 732h32" stroke="#fff" stroke-width="5"/><path d="M391.7 732h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M477.4 732h32" stroke="#fff" stroke-width="5"/><path d="M477.4 732h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M563.1 732h32" stroke="#fff" stroke-width="5"/><path d="M563.1 732h32" stroke="#6fa8bf" stroke-width="2"/>
+<text x="22" y="770" font-size="15" fill="#6f695f">Schematic, for guidance only. Not to scale.</text></svg>

@@ -248,6 +248,8 @@
       if (!T.length) T.push([t('Tip van de eigenaar', 'Tip from the owner', 'Tipp des Eigentümers'), t('Hier vertelt de eigenaar wat jullie zelf het liefst doen in ' + P + '.', 'Here the owner tells guests what they like to do in ' + P + '.', 'Hier erzählt der Eigentümer, was er selbst in ' + P + ' am liebsten macht.')]);
       data.tips = T;
     }
+    // Voorbeeldregels zijn geen regels van de eigenaar: niet in de veelgestelde vragen (kit/Extra.jsx).
+    site.rulesVoorbeeld = leeg(site.rules);
     if (leeg(site.rules)) site.rules = [t('Rustig na 22:00, ook voor de buren', 'Quiet after 22:00, for the neighbours too', 'Ruhe ab 22:00, auch für die Nachbarn'), t('Niet roken in huis', 'No smoking indoors', 'Rauchen im Haus nicht erlaubt'),
       t('Huisdieren alleen in overleg', 'Pets by arrangement only', 'Haustiere nur nach Absprache'), t('Aankomst vanaf 16:00, vertrek voor 10:00', 'Check-in from 16:00, check-out by 10:00', 'Anreise ab 16:00, Abreise bis 10:00')]
       .concat(soort === 'berg' ? [t('Skischoenen in de skiruimte, niet in huis', 'Ski boots stay in the ski room, not in the house', 'Skischuhe in den Skiraum, nicht ins Haus')]

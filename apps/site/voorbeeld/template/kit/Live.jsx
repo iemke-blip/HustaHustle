@@ -12,6 +12,8 @@ const BASE = () => 'https://api.open-meteo.com/v1/forecast?timezone=' + encodeUR
 let cache = null;
 function loadWeather() {
   if (cache) return cache;
+  // Ligging van dit huis onbekend: geen weer, nooit dat van een ander huis.
+  if (window.VH_SITE && !window.VH_SITE.weather) return Promise.reject(new Error('geen ligging'));
   const w = W();
   const valley = fetch(BASE() + '&latitude=' + w.lat + '&longitude=' + w.lon + (w.elev ? '&elevation=' + w.elev : '') + '&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&current=snow_depth&forecast_days=5').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const mountain = w.mtn ? fetch(BASE() + '&latitude=' + w.mtn.lat + '&longitude=' + w.mtn.lon + '&elevation=' + w.mtn.elev + '&current=snow_depth').then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
@@ -24,14 +26,16 @@ function loadWeather() {
   cache.catch(() => { cache = null; });
   return cache;
 }
-function LiveWeather({ empty, style, lang }) {
+function LiveWeather({ style, lang, onFail }) {
   const X = window.VH_I18N ? window.VH_I18N.T(lang || 'nl') : null;
   const [w, setW] = React.useState(null);
   const [failed, setFailed] = React.useState(false);
-  React.useEffect(() => { let on = true; loadWeather().then(x => on && setW(() => x)).catch(() => on && setFailed(true)); return () => { on = false; }; }, []);
+  React.useEffect(() => { let on = true; loadWeather().then(x => on && setW(() => x)).catch(() => { if (on) { setFailed(true); if (onFail) onFail(); } }); return () => { on = false; }; }, []);
   const loc = W();
   if (w) { const f = w(X); return <WeatherCard location={loc.label} days={f.days} snow={f.snow} updated={f.updated} style={style} />; }
-  return <WeatherCard location={loc.label} empty={empty} snow={loc.mtn ? undefined : null} updated={failed ? X.sample : X.loading} style={style} />;
+  // Geen verbinding met de weerdienst: niets tonen, nooit voorbeeldcijfers.
+  if (failed) return null;
+  return <div role="status" style={{ minHeight: 220, display: 'grid', placeItems: 'center', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', color: 'var(--text-2)', ...style }}>{X.loading}</div>;
 }
 
 // Klimaat door het jaar: gemiddelden per maand voor de plek van het huis (10 jaar Open-Meteo/ERA5),
