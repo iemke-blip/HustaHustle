@@ -63,6 +63,7 @@ resend-webhook --no-verify-jwt
 opbrengst-rapport --no-verify-jwt
 proefsite --no-verify-jwt
 lead-melding --no-verify-jwt
+lead-wissen --no-verify-jwt
 boeken --no-verify-jwt
 LIJST
 
@@ -82,7 +83,7 @@ for sleutel in "${STRIPE_TEST_SECRET_KEY:-}" "${STRIPE_SECRET_KEY:-}"; do
   fi
 done
 
-# Resend: openen meten (geen klikken, Iemke 13 dec) en webhook naar resend-webhook.
+# Resend: openen en klikken niet meten (privacytekst, Iemke 24 dec) en webhook naar resend-webhook.
 # Het ondertekengeheim gaat direct van Resend naar de Supabase-secrets en komt nergens in beeld.
 # Hiervoor is een Resend-sleutel met volledige toegang nodig (GitHub-secret RESEND_ADMIN_KEY); de
 # verzendsleutel RESEND_API_KEY mag alleen versturen en blijft de enige sleutel in de edge functions.
@@ -93,12 +94,12 @@ if [ -n "$RESEND_SETUP_KEY" ]; then
   dom=$(curl -sS "$RS/domains" -H "$AUTH" | jq -r '.data[]? | select(.name=="huusta.com") | .id' | head -1 || true)
   if [ -n "$dom" ]; then
     curl -sS -o /dev/null -w "Resend open-tracking: %{http_code}\n" -X PATCH "$RS/domains/$dom" -H "$AUTH" \
-      -H "Content-Type: application/json" -d '{"open_tracking":true,"click_tracking":false}' || true
+      -H "Content-Type: application/json" -d '{"open_tracking":false,"click_tracking":false}' || true
   else
     echo "Resend: domein huusta.com niet gevonden (of sleutel mag alleen verzenden)"
   fi
   hook=$(curl -sS "$RS/webhooks" -H "$AUTH" | jq -r --arg u "$HOOK" '.data[]? | select(.endpoint==$u) | .id' | head -1 || true)
-  EVENTS='["email.delivered","email.bounced","email.opened","email.complained"]'
+  EVENTS='["email.delivered","email.bounced","email.complained"]'
   if [ -z "$hook" ]; then
     geheim=$(jq -n --arg u "$HOOK" --argjson e "$EVENTS" '{endpoint:$u, events:$e}' | curl -sS -X POST "$RS/webhooks" \
       -H "$AUTH" -H "Content-Type: application/json" --data-binary @- | jq -r '.signing_secret // empty' || true)

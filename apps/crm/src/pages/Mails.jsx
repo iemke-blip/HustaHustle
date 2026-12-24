@@ -104,8 +104,8 @@ export default function Mails() {
       )}
       {tab === 'verzonden' && mails?.length > 0 && (
         <p className="small muted">
-          {zichtbaar.filter((m) => m.afgeleverd_at).length} afgeleverd · {zichtbaar.filter((m) => m.geopend_at).length} geopend · {zichtbaar.filter((m) => m.bounce_at || m.klacht_at).length} gebounced of als spam gemeld.
-          {' '}Gemeten vanaf 13 dec; geopend is een ondergrens, want sommige mailprogramma's laden geen afbeeldingen (en Apple Mail telt soms als geopend).
+          {zichtbaar.filter((m) => m.afgeleverd_at).length} afgeleverd · {zichtbaar.filter((m) => m.bounce_at || m.klacht_at).length} gebounced of als spam gemeld.
+          {' '}Sinds 24 dec meten we niet meer of een mail geopend is (zie huusta.com/privacy).
         </p>
       )}
       {mails === null ? <p>Laden…</p> : zichtbaar.length === 0 ? <p className="muted">Niets in deze lijst.</p> : (

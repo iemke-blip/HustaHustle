@@ -200,7 +200,7 @@ function HuisCompleet(p) {
       <window.VHVragen m={m} lang={lang} />
     </main>
     <footer className="he-voet"><div className="he-w"><p className="naam">{helften(house.name).join(' ')}</p><p style={{ marginTop: 20 }}>{house.address}. {HE.naam && !/^de /i.test(HE.naam) ? X.eigN(HE.naam) : X.eig}</p>{HE.contact && <p>{HE.contact}</p>}
-      <div className="o"><button className="he-knop wit" onClick={() => onNav('home#beschikbaarheid')}>{X.kies}</button><button className="he-link" onClick={() => onNav('omgeving')}>{X.meer}</button><button className="he-link" onClick={() => onNav('privacy')}>{window.vhPrivacyTitel ? window.vhPrivacyTitel(lang) : 'Privacy'}</button><a href="https://huusta.com" target="_blank" rel="noopener">{X.door}</a><a href={vhS('adminHref', '#')}>{X.beheer}</a></div>
+      <div className="o"><button className="he-knop wit" onClick={() => onNav('home#beschikbaarheid')}>{X.kies}</button><button className="he-link" onClick={() => onNav('omgeving')}>{X.meer}</button><button className="he-link" onClick={() => onNav('privacy')}>{window.vhPrivacyTitel ? window.vhPrivacyTitel(lang) : 'Privacy'}</button><a href="https://huusta.com" target="_blank" rel="noopener">{X.door}</a><a href={vhS('adminHref', '#')}>{X.beheer}</a>{vhS('huustaPrivacy', '') && <a href={vhS('huustaPrivacy', '')} target="_blank" rel="noopener">Privacy Huusta</a>}</div>
       {!HE.balk && I.T(lang).reg && <p style={{ marginTop: 20, fontSize: 15 }}>{I.T(lang).reg}</p>}</div></footer>
     {m && house.from > 0 && <StickyBookBar position="sticky" from={house.from} unit={I.T(lang).nightS} cta={window.vhT(lang, 'price')} onCta={() => onNav('home#beschikbaarheid')} />}
     {alle && PO && <PO m={m} house={house} onClose={() => setAlle(false)} />}

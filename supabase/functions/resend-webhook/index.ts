@@ -1,4 +1,4 @@
-// Ontvangt Resend-webhooks (afgeleverd, gebounced, geopend, spamklacht) en zet de stand bij de mail
+// Ontvangt Resend-webhooks (afgeleverd, gebounced, spamklacht) en zet de stand bij de mail
 // in mail_concepten (rpc mail_status_verwerk). Openbaar endpoint; elke aanroep moet een geldige
 // Svix-handtekening hebben met secret RESEND_WEBHOOK_SECRET (wordt door scripts/supabase-deploy.sh gezet).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -29,6 +29,7 @@ Deno.serve(async (req) => {
   try { ev = JSON.parse(body); } catch { return new Response("Ongeldige JSON", { status: 400 }); }
   const mailId = ev.data?.email_id;
   if (!ev.type || !mailId) return new Response("ok");
+  if (ev.type === "email.opened") return new Response("ok"); // openen meten we niet (huusta.com/privacy)
   const reden = ev.data?.bounce ? [ev.data.bounce.subType, ev.data.bounce.message].filter(Boolean).join(": ") : null;
   const { data, error } = await admin.rpc("mail_status_verwerk", {
     p_provider_id: mailId, p_type: ev.type, p_at: ev.created_at ?? new Date().toISOString(), p_reden: reden,
