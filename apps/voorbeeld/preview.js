@@ -391,10 +391,12 @@
       },
       antwoorden: antw, onthoud: function (a) { M.antwoorden = a; try { localStorage.setItem(sleutel + '-a', JSON.stringify(a)); } catch (e) { /* geen opslag */ } },
       pakketten: function () { return fetch(SUPA + '/rest/v1/packages?select=code,setup,monthly,setup_terms&active=eq.true', { headers: { apikey: KEY } }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); },
-      gestart: function () { if (!INTERN && !M.begonnen) { M.begonnen = true; post({ stap: 'start' }); } },
+      // Alleen welke stap, niet wat er gekozen of geantwoord is: dat komt pas binnen als de eigenaar het zelf verstuurt.
+      stap: function (s) { if (!INTERN) post({ stap: s }); },
+      gestart: function () { if (!M.begonnen) { M.begonnen = true; M.stap('start'); } },
       stuur: function (x) { return INTERN ? Promise.resolve(true) : post(Object.assign({}, M.keuze, x)); } };
     function post(x) {
-      return fetch(SUPA + '/rest/v1/rpc/preview_ontwerp', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: token, p_keuze: x }) })
+      return fetch(SUPA + '/rest/v1/rpc/preview_ontwerp', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: token, p_keuze: x }) })
         .then(function (r) { return r.ok ? r.json() : false; }).catch(function () { return false; });
     }
     bouw(M.keuze);
@@ -429,7 +431,7 @@
     if (!/^[0-9a-f]{24}$/.test(token)) { message('Geen geldige link', 'Controleer of je de hele link uit de mail of brief hebt gebruikt.'); return null; }
     var res = await fetch(SUPA + '/rest/v1/rpc/preview_get', {
       method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_token: token, p_version: INTERN ? 'intern' : 'nieuw' }),
+      body: JSON.stringify({ p_token: token, p_version: INTERN ? 'intern' : /[?&]maak\b/.test(location.search) ? 'maak' : 'nieuw' }),
     });
     var h = res.ok ? await res.json() : null;
     if (!h) message('Deze link is verlopen', 'Voorbeeldsites blijven 30 dagen staan. Wil je hem nog eens zien? Laat het ons weten via huusta.com.');

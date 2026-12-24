@@ -45,7 +45,7 @@ const CSS = `
 .me-sfeer .v{width:210px;height:92px;display:grid;place-items:center;text-align:center;padding:8px;box-sizing:border-box;font:var(--display-weight) 25px/1.05 var(--font-display)}
 .me-kleur .v{width:118px;height:78px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}.me-kleur .v i:first-child{grid-row:1/3}
 .me-foto .v{width:138px;height:92px}.me-foto img{width:100%;height:100%;object-fit:cover;display:block}
-.me textarea{width:100%;box-sizing:border-box;min-height:84px;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #01292f;border-radius:6px;resize:vertical;color:inherit;background:#fff}.me-acties{display:flex;gap:10px;flex-wrap:wrap}.me p{margin:0}
+.me textarea{width:100%;box-sizing:border-box;min-height:84px;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #01292f;border-radius:6px;resize:vertical;color:inherit;background:#fff}.me-acties{display:flex;gap:10px;flex-wrap:wrap}.me p{margin:0}.me .me-meet{grid-column:1/-1;font-size:14px;color:#33545a}
 .me :focus-visible,.me-balk :focus-visible{outline:3px solid #f9b233;outline-offset:2px}
 .me-keus{display:flex;flex-wrap:wrap;gap:10px}.me-keus button{background:#fff;color:inherit;border:1.5px solid #01292f;border-radius:6px;min-height:50px;padding:9px 18px;text-align:left}.me-keus button:hover{background:#eef3f3}.me-keus button[aria-pressed=true]{background:#01292f;color:#fff}.me-keus small{display:block;font-size:14px;opacity:.85}
 .me-terug{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 14px 0 0}
@@ -54,10 +54,10 @@ const CSS = `
 @media(max-width:820px){.me-advies{grid-template-columns:minmax(0,1fr)}.me-keus button{flex:1 1 100%}.me-in{grid-template-columns:minmax(0,1fr)}.me-in>.me-knop{justify-content:center}.me-top{gap:0;padding:0 8px}.me-top button{padding:0 7px;font-size:15px}.me-top .x{padding-right:4px}.me-sfeer .v{width:150px;height:78px;font-size:20px}.me-foto .v{width:112px;height:78px}.me-kleur .v{width:92px;height:62px}.me-acties .me-knop{flex:1 1 100%;justify-content:center}.me-balk .me-knop{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.me{animation:none}}
 `;
-function Vragen({ a, zet, n, setN, klaar }) {
+function Vragen({ M, a, zet, n, setN, klaar }) {
   const L = VRAGEN.filter(q => !q.als || q.als(a)), i = Math.min(n, L.length - 1), q = L[i], w = a[q.id];
-  const verder = () => i + 1 < L.length ? setN(i + 1) : klaar();
-  const kies = o => { if (q.meer) { const nu = w || []; zet({ ...a, [q.id]: nu.includes(o) ? nu.filter(x => x !== o) : nu.concat(o) }); } else { const b = { ...a, [q.id]: o }; if (q.id === 'kanaal' && o === 'eigen') delete b.accounts; zet(b); setN(i + 1); } };
+  const verder = () => { M.stap(q.id); if (i + 1 < L.length) setN(i + 1); else klaar(); };
+  const kies = o => { if (q.meer) { const nu = w || []; zet({ ...a, [q.id]: nu.includes(o) ? nu.filter(x => x !== o) : nu.concat(o) }); } else { const b = { ...a, [q.id]: o }; if (q.id === 'kanaal' && o === 'eigen') delete b.accounts; M.stap(q.id); zet(b); setN(i + 1); } };
   return <div className="me-in"><h2>{q.v}</h2><div className="me-keus" role="group" aria-label={q.v}>{q.o.map(([o, l, sub]) => <button key={o} aria-pressed={q.meer ? (w || []).includes(o) : w === o} onClick={() => kies(o)}>{l}{sub && <small>{sub}</small>}</button>)}</div>
     <div className="me-acties">{i > 0 && <button className="me-terug" onClick={() => setN(i - 1)}>{T.terug}</button>}{q.meer && <button className="me-knop" onClick={verder}>{T.advies}</button>}</div></div>;
 }
@@ -76,7 +76,7 @@ function Advies({ M, a }) {
     <div><h2>{pakket === raad ? 'Ons advies: ' + naam(pakket) : 'Jullie keuze: ' + naam(pakket)}</h2>
       {p ? <><p className="prijs"><b>{eur(p.monthly)}</b> per maand</p><p>{p.setup_terms > 1 ? 'Opzet ' + eur(p.setup) + ', verdeeld over ' + p.setup_terms + ' maanden.' : 'Opzet ' + eur(p.setup) + ', eenmalig.'}</p><p className="klein">Exclusief btw. Met 21% btw is het {eur(Math.round(p.monthly * 121) / 100)} per maand en {eur(Math.round(p.setup * 121) / 100)} voor de opzet.</p></>
         : <p><a href="https://huusta.com/#pakketten" target="_blank" rel="noopener">Bekijk de prijzen</a></p>}
-      <p><button className="me-terug" onClick={() => setPakket(ander)}>{'Bekijk ' + naam(ander)}</button></p></div>
+      <p><button className="me-terug" onClick={() => { M.stap('pakket'); setPakket(ander); }}>{'Bekijk ' + naam(ander)}</button></p></div>
     <div><h3>{pakket === raad ? 'Dit past bij jullie antwoorden' : 'Zo ziet ' + naam(pakket) + ' er voor jullie uit'}</h3><ul>{redenen(a, pakket).map(r => <li key={r}>{r}</li>)}</ul>{pakket === 'basis' && <p className="klein">Weer, omgevingstips, reviews en de welkomstmap zitten niet in Basis. Die zie je nu wel in het voorbeeld.</p>}</div>
     <div><label>E-mailadres voor de offerte<input type="email" autoComplete="email" value={mail} onChange={e => setMail(e.target.value)} placeholder="Leeg laten mag als we het al hebben" /></label>
       <label>Wat klopt nog niet, of wat mis je?<textarea maxLength={2000} value={tekst} onChange={e => setTekst(e.target.value)} /></label>{fout && <p role="alert" style={{ color: '#a3231b', fontWeight: 600, marginBottom: 10 }}>{fout}</p>}
@@ -87,19 +87,20 @@ function MaakEigen({ naam, fotos }) {
   const M = window.VH_MAAK, X = T, k = M.keuze, eigen = window.vhS('hePalet', {});
   const [open, setOpen] = React.useState(false), [stap, setStap] = React.useState(0), [a, setA] = React.useState(M.antwoorden || {}), [n, setN] = React.useState(0), paneel = React.useRef(null);
   const zet = b => { setA(b); M.onthoud(b); }, compleet = VRAGEN.every(q => q.meer || (q.als && !q.als(a)) || a[q.id]);
-  const kies = d => { M.kies(d); if (scrollY > innerHeight * .6) scrollTo({ top: 0, behavior: 'auto' }); };
+  const kies = d => { Object.keys(d).forEach(s => d[s] !== k[s] && M.stap(s)); M.kies(d); if (scrollY > innerHeight * .6) scrollTo({ top: 0, behavior: 'auto' }); };
   const start = () => { setOpen(true); M.gestart(); scrollTo({ top: 0, behavior: 'auto' }); };
-  const naar = i => { if (i === 3) setN(0); setStap(i); if (paneel.current) paneel.current.scrollTop = 0; };
+  const naar = i => { if (i && i !== stap) M.stap(['', 'zie_kleur', 'zie_foto', 'zie_vragen', 'advies'][i]); if (i === 3) setN(0); setStap(i); if (paneel.current) paneel.current.scrollTop = 0; };
   const Tegel = ({ aan, doe, naam, sub, ons, children }) => <button aria-pressed={aan} onClick={doe}>{children}<b>{naam}</b>{(ons || sub) && <small>{ons ? X.ons : sub}</small>}</button>;
   const pal = id => window.VH_PALET[id] || eigen, nu = pal(k.kleur);
   return <><style>{CSS}</style><div className="me-balk"><span>{X.balk(naam)}</span>{!open && <button className="me-knop" onClick={start}>{X.open}</button>}</div>
     {open && <section ref={paneel} lang="nl" className={'me' + (stap === 4 ? ' breed' : '')} aria-label={X.open}>
       <div className="me-top">{X.stap.map((s, i) => <button key={s} aria-current={stap === i ? 'step' : undefined} disabled={i === 4 && !compleet} onClick={() => naar(i)}>{s}</button>)}<button className="x" onClick={() => setOpen(false)}>{X.dicht}</button></div>
-      {stap === 3 ? <Vragen a={a} zet={zet} n={n} setN={setN} klaar={() => naar(4)} /> : stap === 4 ? <Advies M={M} a={a} /> : <div className="me-in"><h2>{X.vraag[stap]}</h2>
+      {stap === 3 ? <Vragen M={M} a={a} zet={zet} n={n} setN={setN} klaar={() => naar(4)} /> : stap === 4 ? <Advies M={M} a={a} /> : <div className="me-in"><h2>{X.vraag[stap]}</h2>
         {stap === 0 && <div className="me-rij me-sfeer">{SFEER.map(s => Tegel({ aan: k.sfeer === s, doe: () => kies({ sfeer: s }), naam: X.sfeer[s][0], sub: X.sfeer[s][1], ons: M.eerst.sfeer === s, children: <span className="v" data-template={s} style={{ background: s === 'boutique' ? nu.nacht : s === 'zomerdal' ? nu.vlak : '#fff', color: s === 'boutique' ? '#fff' : nu.inkt }}>{naam}</span> })).map((e, i) => React.cloneElement(e, { key: SFEER[i] }))}</div>}
         {stap === 1 && <div className="me-rij me-kleur">{Object.keys(window.VH_PALET).map(id => React.cloneElement(Tegel({ aan: k.kleur === id, doe: () => kies({ kleur: id }), naam: X.kleur[id], ons: id === 'eigen', children: <span className="v">{[pal(id).vlak, pal(id).nacht, pal(id).zacht].map(c => <i key={c} style={{ background: c }} />)}</span> }), { key: id }))}</div>}
         {stap === 2 && <div className="me-rij me-foto">{fotos.map((f, i) => React.cloneElement(Tegel({ aan: k.foto === f.key, doe: () => kies({ foto: f.key }), naam: '', ons: M.eerst.foto === f.key, children: <span className="v"><img src={f.src} alt={f.bij || X.foto + ' ' + (i + 1)} loading="lazy" /></span> }), { key: f.key }))}</div>}
         <button className="me-knop" onClick={() => naar(stap + 1)}>{X.verder}</button>
+        {stap === 0 && <p className="me-meet">We zien welke stappen je doorloopt, om dit te verbeteren. Je keuzes en antwoorden krijgen we pas als je ze verstuurt.</p>}
       </div>}
     </section>}</>;
 }
