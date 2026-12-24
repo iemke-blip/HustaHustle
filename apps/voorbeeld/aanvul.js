@@ -73,23 +73,40 @@
       : /\b(alpen|tirol|pinzgau|savoie|dolomieten|ski|skiën|skigebied|skipistes?|skilift|skiliften|wintersport)\b/.test(txt) ? 'berg' : 'land';
 
     // Echte adressen uit content.food / content.places (OpenStreetMap, via de sales-agent).
-    var food = Array.isArray(c.food) ? c.food : [];
-    var places = Array.isArray(c.places) ? c.places.filter(function (p) { return p && p.name; }) : [];
+    // Zonder adres van de eigenaar is de plek op de kaart bij benadering (vaak het midden van het dorp). Berekende
+    // afstanden en looptijden kloppen dan niet vanaf het huis: onder de 10 km laten we ze weg, daarboven staat er "ca.".
+    // Op een live site heeft de eigenaar de omgeving zelf nagekeken.
+    var precies = live || !!((h.content || {}).address && String(h.content.address).trim());
+    var ver = function (d) {
+      if (precies) return d || '';
+      return String(d || '').split(' · ').map(function (x) {
+        var g = /^(\d+(?:[.,]\d+)?)\s*(km|m)$/.exec(x.trim());
+        if (!g) return x;
+        var km = Number(g[1].replace(',', '.')) / (g[2] === 'm' ? 1000 : 1);
+        return km < 10 ? '' : 'ca. ' + Math.round(km) + ' km';
+      }).filter(Boolean).join(' · ');
+    };
+    var plek = function (p) { return precies ? p : Object.assign({}, p, { distance: ver(p.distance), time: '' }); };
+    var food = (Array.isArray(c.food) ? c.food : []).map(function (g) {
+      return precies ? g : [g[0], g[1], (g[2] || []).map(function (x) { return [x[0], x[1], ver(x[2])]; })];
+    });
+    var places = Array.isArray(c.places) ? c.places.filter(function (p) { return p && p.name; }).map(plek) : [];
+    if (!precies) {
+      if (food.length) site.food = food;
+      data.places = (data.places || []).map(plek);
+      site.omgevingIntro = t('Dit vind je in de buurt. De eigenaar vult aan met eigen tips.', 'This is what you find nearby. The owner adds their own tips.', 'Das finden Sie in der Nähe. Der Eigentümer ergänzt eigene Tipps.');
+    }
     var groep = function (re) { var g = food.filter(function (x) { return re.test(x[0]); })[0]; return g ? g[2] || [] : []; };
     var restaurants = groep(/restaurant/i), winkels = groep(/boodschap|winkel/i);
     var doen = places.filter(function (p) { return !/eten|boodschap/i.test(p.cat || ''); });
     var supermarkt = places.filter(function (p) { return /boodschap/i.test(p.cat || ''); })[0];
     var isSuper = supermarkt && /^supermarkt/i.test(supermarkt.category || '');
-    // Zonder adres van de eigenaar is de plek op de kaart bij benadering (vaak het midden van het dorp).
-    // Dan noemen we geen precieze afstand vanaf het huis.
-    var precies = live || !!(o.address && String(o.address).trim());
     var ligt = function (d) { return precies ? t(' ligt op ', ' is ', ' liegt ') + w(d) + t('', ' away', ' entfernt') : t(' is in de buurt', ' is nearby', ' ist in der Nähe'); };
-    var vanaf = precies ? t('afstand vanaf het huis', 'distance from the house', 'Entfernung ab dem Haus')
-      : t('afstand bij benadering, vanaf het punt op de kaart', 'approximate distance, from the point on the map', 'ungefähre Entfernung, ab dem Punkt auf der Karte');
+    var vanaf = precies ? t(', afstand vanaf het huis', ', distance from the house', ', Entfernung ab dem Haus') : '';
     var area = Array.isArray(c.areaPics) ? c.areaPics : [];
-    if (food.length && !c.foodSource) site.foodSource = t('Adressen uit OpenStreetMap, ' + vanaf + '. De eigenaar zet er eigen favorieten bij.',
-      'Addresses from OpenStreetMap, ' + vanaf + '. The owner adds their own favourites.',
-      'Adressen aus OpenStreetMap, ' + vanaf + '. Der Eigentümer ergänzt eigene Lieblingsadressen.');
+    if (food.length && !c.foodSource) site.foodSource = t('Adressen uit OpenStreetMap' + vanaf + '. De eigenaar zet er eigen favorieten bij.',
+      'Addresses from OpenStreetMap' + vanaf + '. The owner adds their own favourites.',
+      'Adressen aus OpenStreetMap' + vanaf + '. Der Eigentümer ergänzt eigene Lieblingsadressen.');
     if (food.length && !c.foodTitle) site.foodTitle = t('Uit eten in en rond ', 'Eating out in and around ', 'Essen gehen in und um ') + P;
     if (area.length) site.areaPics = area;
     // Vaste woorden uit OpenStreetMap in de gekozen taal (namen en plaatsen blijven zoals ze zijn).
@@ -267,14 +284,14 @@
           intro: t('Met deze onderwerpen zouden we beginnen. Ze passen bij de plek en bij waar gasten op zoeken.',
             'These are the topics we would start with. They suit the place and what guests search for.',
             'Mit diesen Themen würden wir beginnen. Sie passen zum Ort und zu dem, wonach Gäste suchen.'),
-          body: [t('Bij elk onderwerp vragen we jouw eigen ervaring. De adressen hieronder zijn een begin: zo ver liggen ze van het huis.',
-            'For every topic we ask about your own experience. The addresses below are a start: this is how far they are from the house.',
-            'Zu jedem Thema fragen wir nach Ihrer eigenen Erfahrung. Die Adressen unten sind ein Anfang: So weit sind sie vom Haus entfernt.')],
+          body: [t('Bij elk onderwerp vragen we jouw eigen ervaring. De adressen hieronder zijn een begin' + (precies ? ': zo ver liggen ze van het huis.' : '.'),
+            'For every topic we ask about your own experience. The addresses below are a start' + (precies ? ': this is how far they are from the house.' : '.'),
+            'Zu jedem Thema fragen wir nach Ihrer eigenen Erfahrung. Die Adressen unten sind ein Anfang' + (precies ? ': So weit sind sie vom Haus entfernt.' : '.'))],
           list: [[t('Eten en drinken rond ', 'Food and drink around ', 'Essen und Trinken rund um ') + P, eten.length ? eten.map(function (e) { return e[0]; }).join(', ') : t('Jullie favoriete adressen', 'Your favourite places', 'Ihre Lieblingsadressen')],
-            [t('Wat te doen rond ', 'Things to do around ', 'Was man rund um ') + P + t('', '', ' unternehmen kann'), doen.length ? doen.slice(0, 4).map(function (p) { return p.name + ' (' + w(p.distance) + ')'; }).join(', ') : t('Uitjes, wandelingen en plekken die jullie zelf aanraden', 'Outings, walks and places you recommend yourselves', 'Ausflüge, Wanderungen und Orte, die Sie selbst empfehlen')],
+            [t('Wat te doen rond ', 'Things to do around ', 'Was man rund um ') + P + t('', '', ' unternehmen kann'), doen.length ? doen.slice(0, 4).map(function (p) { return p.name + (p.distance ? ' (' + w(p.distance) + ')' : ''); }).join(', ') : t('Uitjes, wandelingen en plekken die jullie zelf aanraden', 'Outings, walks and places you recommend yourselves', 'Ausflüge, Wanderungen und Orte, die Sie selbst empfehlen')],
             [t('Wanneer kom je naar ' + R + '?', 'When to come to ' + R + '?', 'Wann kommt man am besten nach ' + R + '?'), t('Per seizoen wat er te doen is, met het klimaatoverzicht van deze site', 'What to do in each season, with the climate overview on this site', 'Was es je Saison zu tun gibt, mit der Klimaübersicht dieser Website')],
             [t('Een week met kinderen, met vrienden of met z’n tweeën', 'A week with kids, with friends or as a couple', 'Eine Woche mit Kindern, mit Freunden oder zu zweit'), t('Wat werkt voor welke groep, met tips uit jouw ervaring', 'What works for which group, with tips from your experience', 'Was für welche Gruppe passt, mit Tipps aus Ihrer Erfahrung')]],
-          bron: eten.length || doen.length ? t('Adressen uit OpenStreetMap, ', 'Addresses from OpenStreetMap, ', 'Adressen aus OpenStreetMap, ') + vanaf + '.' : '' },
+          bron: eten.length || doen.length ? t('Adressen uit OpenStreetMap', 'Addresses from OpenStreetMap', 'Adressen aus OpenStreetMap') + vanaf + '.' : '' },
         { kicker: t('Waarom', 'Why', 'Warum'), t: t('Waarom een blog op je eigen site?', 'Why a blog on your own site?', 'Warum ein Blog auf der eigenen Website?'), img: img(2, ['living', 'kitchen']), alt: N,
           intro: t('Een blog zorgt dat gasten je vinden zonder dat je voor advertenties betaalt.', 'A blog helps guests find you without paying for ads.', 'Ein Blog sorgt dafür, dass Gäste Sie finden, ohne dass Sie für Werbung zahlen.'),
           body: [t('Mensen zoeken op Google en in AI-assistenten naar ‘vakantiehuis ' + P + '’ of ‘wat te doen in ' + R + '’. Een site met echte, actuele stukken over de plek komt daar hoger.',

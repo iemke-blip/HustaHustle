@@ -143,11 +143,11 @@ function loadLeaflet() {
   return leafletP;
 }
 // globaal: geen adres bekend of bewust niet getoond; dan een cirkel om de plek in plaats van een punt.
-function LiveMap({ ratio = '16/10', places, globaal }) {
+function LiveMap({ ratio = '16/10', places, globaal = !window.vhS('adres', '') }) {
   const ref = React.useRef(null);
   const [failed, setFailed] = React.useState(false);
   React.useEffect(() => {
-    let map = null, on = true;
+    let map = null, on = true, kijk = null;
     loadLeaflet().then(L => {
       if (!on || !ref.current) return;
       map = L.map(ref.current, { scrollWheelZoom: false, attributionControl: true });
@@ -164,9 +164,12 @@ function LiveMap({ ratio = '16/10', places, globaal }) {
         const div = document.createElement('div'); const b = document.createElement('strong'); b.textContent = p.name; div.appendChild(b); div.appendChild(document.createElement('br')); div.appendChild(document.createTextNode(p.category)); m.bindPopup(div);
         pts.push(p.coords);
       });
-      map.fitBounds(pts, { padding: [28, 28], maxZoom: globaal ? 12 : 13 });
+      const pas = () => { map.invalidateSize(); map.fitBounds(pts, { padding: [28, 28], maxZoom: globaal ? 12 : 13 }); };
+      pas();
+      // De kolom wordt breder als het weer niet geladen kan worden; de kaart groeit dan mee.
+      if (window.ResizeObserver) { let b = ref.current.offsetWidth; kijk = new ResizeObserver(() => { if (ref.current && ref.current.offsetWidth !== b) { b = ref.current.offsetWidth; pas(); } }); kijk.observe(ref.current); }
     }).catch(() => on && setFailed(true));
-    return () => { on = false; if (map) map.remove(); };
+    return () => { on = false; if (kijk) kijk.disconnect(); if (map) map.remove(); };
   }, [places && places.map(p => p.name).join('|')]);
   if (failed) return <Photo ratio={ratio} label={window.VH_I18N.ui('Kaart kon niet laden')} />;
   return <div ref={ref} role="region" aria-label="Kaart van de omgeving" style={{ aspectRatio: ratio, width: '100%', borderRadius: 'var(--radius-photo, var(--radius-lg))', overflow: 'hidden', background: 'var(--surface-sunken)', zIndex: 0, position: 'relative' }}></div>;
