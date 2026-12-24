@@ -142,7 +142,8 @@ function loadLeaflet() {
   leafletP.catch(() => { leafletP = null; });
   return leafletP;
 }
-function LiveMap({ ratio = '16/10', places }) {
+// globaal: geen adres bekend of bewust niet getoond; dan een cirkel om de plek in plaats van een punt.
+function LiveMap({ ratio = '16/10', places, globaal }) {
   const ref = React.useRef(null);
   const [failed, setFailed] = React.useState(false);
   React.useEffect(() => {
@@ -155,21 +156,65 @@ function LiveMap({ ratio = '16/10', places }) {
       const pin = (color, size) => L.divIcon({ className: '', html: '<span style="display:block;width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:' + color + ';border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></span>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
       const house = window.vhHouse();
       const pts = [];
-      L.marker(house.coords, { icon: pin(accent, 22), title: house.name }).addTo(map).bindPopup('<strong>' + house.name + '</strong><br>' + window.VH_I18N.ui('Ligging bij benadering'));
+      if (globaal) L.circle(house.coords, { radius: 3000, color: accent, weight: 2, fillColor: accent, fillOpacity: .18 }).addTo(map);
+      else L.marker(house.coords, { icon: pin(accent, 22), title: house.name }).addTo(map).bindPopup('<strong>' + house.name + '</strong><br>' + window.VH_I18N.ui('Ligging bij benadering'));
       pts.push(house.coords);
       (places || []).filter(p => p.coords).forEach(p => {
         const m = L.marker(p.coords, { icon: pin('#444', 14), title: p.name }).addTo(map);
         const div = document.createElement('div'); const b = document.createElement('strong'); b.textContent = p.name; div.appendChild(b); div.appendChild(document.createElement('br')); div.appendChild(document.createTextNode(p.category)); m.bindPopup(div);
         pts.push(p.coords);
       });
-      map.fitBounds(pts, { padding: [28, 28], maxZoom: 13 });
+      map.fitBounds(pts, { padding: [28, 28], maxZoom: globaal ? 12 : 13 });
     }).catch(() => on && setFailed(true));
     return () => { on = false; if (map) map.remove(); };
   }, [places && places.map(p => p.name).join('|')]);
   if (failed) return <Photo ratio={ratio} label={window.VH_I18N.ui('Kaart kon niet laden')} />;
   return <div ref={ref} role="region" aria-label="Kaart van de omgeving" style={{ aspectRatio: ratio, width: '100%', borderRadius: 'var(--radius-photo, var(--radius-lg))', overflow: 'hidden', background: 'var(--surface-sunken)', zIndex: 0, position: 'relative' }}></div>;
 }
-Object.assign(window, { VHLiveWeather: LiveWeather, VHLiveMap: LiveMap, VHClimate: Climate });
+/* ---------- Ligging en route ---------- */
+// Eerst de kaart van OpenStreetMap; Google Maps laadt pas na een klik (Google plaatst cookies en ziet het IP-adres).
+// vhS('adres') = het adres dat de eigenaar zelf openbaar wil tonen (houses.content.address). Zonder adres: alleen de plaats.
+const LT = {
+  nl: { t: 'Hier ligt het huis', ben: 'We laten de omgeving zien, niet het exacte adres. Dat krijg je van de eigenaar.', midden: 'De route gaat naar het midden van dit gebied. Het adres op de kaart is niet dat van het huis.', van: 'Waar vertrek je?', ph: 'Bijvoorbeeld Utrecht', knop: 'Toon de route', g: 'Bekijk in Google Maps', uit: 'Google Maps laadt pas als je erop klikt. Google kan dan cookies plaatsen.', open: 'Open de route in Google Maps', groot: 'Open de kaart in Google Maps', kaart: 'Kaart met de ligging van het huis', leeg: 'Vul een plaats of adres in.' },
+  en: { t: 'Where the house is', ben: 'We show the area, not the exact address. You get that from the owner.', midden: 'The route leads to the centre of this area. The address on the map is not that of the house.', van: 'Where are you coming from?', ph: 'For example Utrecht', knop: 'Show the route', g: 'View in Google Maps', uit: 'Google Maps only loads when you click it. Google may then place cookies.', open: 'Open the route in Google Maps', groot: 'Open the map in Google Maps', kaart: 'Map showing where the house is', leeg: 'Enter a town or address.' },
+  de: { t: 'Hier liegt das Haus', ben: 'Wir zeigen die Umgebung, nicht die genaue Adresse. Diese bekommen Sie vom Eigentümer.', midden: 'Die Route führt in die Mitte dieses Gebiets. Die Adresse auf der Karte ist nicht die des Hauses.', van: 'Wo starten Sie?', ph: 'Zum Beispiel Köln', knop: 'Route anzeigen', g: 'In Google Maps ansehen', uit: 'Google Maps lädt erst, wenn Sie darauf klicken. Google kann dann Cookies setzen.', open: 'Route in Google Maps öffnen', groot: 'Karte in Google Maps öffnen', kaart: 'Karte mit der Lage des Hauses', leeg: 'Geben Sie einen Ort oder eine Adresse ein.' }
+};
+function Ligging({ m, house, lang }) {
+  const { Button } = NS, T = LT[lang] || LT.nl;
+  const [google, setGoogle] = React.useState(false), [van, setVan] = React.useState(''), [route, setRoute] = React.useState(''), [fout, setFout] = React.useState(false);
+  const c = house.coords, heeft = Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]) && (c[0] || c[1]), adres = window.vhS('adres', '');
+  if (!heeft && !adres) return null;
+  const doel = adres || c.join(','), e = encodeURIComponent, hl = '&hl=' + lang + '&output=embed';
+  const src = route ? 'https://www.google.com/maps?saddr=' + e(route) + '&daddr=' + e(doel) + hl : 'https://www.google.com/maps?q=' + e(doel) + '&z=' + (adres ? 15 : 12) + hl;
+  const link = route ? 'https://www.google.com/maps/dir/?api=1&origin=' + e(route) + '&destination=' + e(doel) : 'https://www.google.com/maps/search/?api=1&query=' + e(doel);
+  const ga = ev => { ev.preventDefault(); const v = van.trim(); setFout(!v); if (!v) return; setRoute(v); setGoogle(true); if (window.vhTrack) window.vhTrack('route'); };
+  const ratio = m ? '1/1' : '16/10', plek = [house.place, house.region].filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
+  return <window.VHSection m={m} id="ligging">
+    <div style={{ display: 'grid', gridTemplateColumns: m ? 'minmax(0,1fr)' : 'minmax(0,1.6fr) minmax(0,1fr)', gap: m ? 24 : 56, alignItems: 'center' }}>
+      <div style={{ order: m ? 1 : 0, position: 'relative' }}>
+        {google || !heeft ? (google ? <iframe key={src} src={src} title={T.kaart} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" style={{ display: 'block', width: '100%', aspectRatio: ratio, border: 0, borderRadius: 'var(--radius-photo, var(--radius-lg))', background: 'var(--surface-sunken)' }}></iframe>
+          : <div style={{ aspectRatio: ratio, display: 'grid', placeItems: 'center', background: 'var(--surface-sunken)', borderRadius: 'var(--radius-photo, var(--radius-lg))' }}><Button variant="secondary" onClick={() => setGoogle(true)}>{T.g}</Button></div>)
+          : <><LiveMap ratio={ratio} places={[]} globaal={!adres} />
+            <div style={{ position: 'absolute', left: 16, bottom: 16, background: 'var(--surface-card)', borderRadius: 'var(--radius-btn)' }}><Button variant="secondary" icon="map-pin" onClick={() => setGoogle(true)}>{T.g}</Button></div></>}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <h2 style={{ fontSize: m ? 30 : 'var(--fs-h2)' }}>{T.t}</h2>
+        <p style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>{adres || plek}</p>
+        {!adres && <p style={{ fontSize: 16, lineHeight: 1.5, color: 'var(--text-2)', margin: 0 }}>{T.ben}{google && route && ' ' + T.midden}</p>}
+        <form onSubmit={ga} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
+          <label htmlFor="vh-van" style={{ fontSize: 16, fontWeight: 600 }}>{T.van}</label>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <input id="vh-van" value={van} onChange={ev => setVan(ev.target.value)} placeholder={T.ph} autoComplete="address-level2" aria-invalid={fout} aria-describedby={fout ? 'vh-van-fout' : undefined} style={{ flex: '1 1 180px', minWidth: 0, minHeight: 48, boxSizing: 'border-box', padding: '0 14px', border: '1.5px solid ' + (fout ? 'var(--error, #b3261e)' : 'var(--border-strong)'), borderRadius: 'var(--radius-btn)', background: 'var(--surface-card)', color: 'var(--text-1)', font: 'inherit', fontSize: 17 }} />
+            <Button type="submit">{T.knop}</Button>
+          </div>
+          {fout && <span id="vh-van-fout" role="alert" style={{ fontSize: 15 }}>{T.leeg}</span>}
+        </form>
+        {google ? <a href={link} target="_blank" rel="noopener noreferrer" style={{ fontSize: 16, color: 'var(--accent-text)' }}>{route ? T.open : T.groot}</a> : <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--text-2)', margin: 0 }}>{T.uit}</p>}
+      </div>
+    </div>
+  </window.VHSection>;
+}
+Object.assign(window, { VHLigging: Ligging, VHLiveWeather: LiveWeather, VHLiveMap: LiveMap, VHClimate: Climate });
 // Webcam: { src, href, title, bron }. Met src het beeld zelf (alleen als de beheerder van de camera dat toestaat), altijd
 // klikbaar naar de bron; zonder src een link naar de camera. title mag per taal: { nl, de, en }.
 window.vhWebcam = lang => {

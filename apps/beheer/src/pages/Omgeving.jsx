@@ -43,7 +43,9 @@ function Ligging({ c, set }) {
         <label>Breedtegraad (precies)<input type="number" step="any" value={c.coords?.[0] ?? ''} onChange={(e) => set('coords', [Number(e.target.value), c.coords?.[1] ?? 0])} /></label>
         <label>Lengtegraad (precies)<input type="number" step="any" value={c.coords?.[1] ?? ''} onChange={(e) => set('coords', [c.coords?.[0] ?? 0, Number(e.target.value)])} /></label>
       </div>
-      <p className="muted small">Op je site tonen we de ligging bij benadering. Wil je de exacte plek: kopieer de coördinaten uit Google Maps (rechtsklik op het huis).</p>
+      <label>Adres op je site (optioneel)<input value={c.address || ''} onChange={(e) => set('address', e.target.value)} placeholder="Straat 1, postcode en plaats, land" /></label>
+      <p className="muted small">Dit adres is voor iedereen zichtbaar en de route gaat ernaartoe. Laat je het leeg, dan zien gasten alleen de plaats en een globale kaart.</p>
+      <p className="muted small">Zonder adres tonen we de ligging bij benadering. Wil je de exacte plek: kopieer de coördinaten uit Google Maps (rechtsklik op het huis).</p>
     </>
   )
 }

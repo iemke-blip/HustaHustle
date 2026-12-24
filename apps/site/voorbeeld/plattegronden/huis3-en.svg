@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 644 1209" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/><defs>
+<pattern id="fpHhuis3" width="87.3" height="21.8" patternUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="#ead9be"/><path d="M0 0H87.3M0 10.9H87.3M21.8 0V10.9M65.5 10.9V21.8" stroke="#d9c4a2" stroke-width=".8"/></pattern>
+<pattern id="fpThuis3" width="21.8" height="21.8" patternUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="#e6ebe8"/><path d="M0 0H21.8M0 0V21.8" stroke="#cdd6d2" stroke-width="1"/></pattern></defs>
+<text x="22" y="36" font-size="19" font-weight="700" fill="#2b2a27">Ground floor</text>
+<g data-room="Living room" data-room-nl="Woonkamer" style="cursor:pointer">
+<rect class="vl" x="22" y="48" width="381.8" height="261.8" fill="url(#fpHhuis3)"/>
+<rect class="m" x="142" y="108" width="141.8" height="95.5" rx="2.7" fill="#d8cdbb" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="150.2" y="78" width="125.5" height="49.1" rx="7.6" fill="#c9cfc4" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="160" y="92.2" width="105.8" height="31.6" rx="4.4" fill="#dfe3da" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M212.9 92.2L212.9 123.8" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="212.9" cy="159.8" rx="22.9" ry="16.4" fill="#cfae7e" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="289.3" y="138" width="40.9" height="40.9" rx="8.7" fill="#c9cfc4" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="37.3" y="143.5" width="22.9" height="43.6" rx="2.2" fill="#6b665d" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="48.7" cy="165.3" rx="7.1" ry="7.1" fill="#f0a35a" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="149.5" y="228.7" width="126.8" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="212.9" y="248.1" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Living room</text>
+</g>
+<g>
+<rect class="vl" x="403.8" y="48" width="218.2" height="261.8" fill="#e3dccf"/>
+<rect class="m" x="412" y="53.5" width="201.8" height="17.5" rx="1.6" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M452.4 53.5L452.4 70.9" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M492.7 53.5L492.7 70.9" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M533.1 53.5L533.1 70.9" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M573.5 53.5L573.5 70.9" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="465.7" y="192.1" width="94.4" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="512.9" y="211.5" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Entrance</text>
+</g>
+<g data-room="Dining room" data-room-nl="Eetkamer" style="cursor:pointer">
+<rect class="vl" x="22" y="309.8" width="305.5" height="218.2" fill="url(#fpHhuis3)"/>
+<rect class="m" x="94" y="464.7" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="94" y="397.1" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="128.9" y="464.7" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="128.9" y="397.1" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="163.8" y="464.7" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="163.8" y="397.1" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="198.7" y="464.7" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="198.7" y="397.1" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="233.6" y="464.7" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="233.6" y="397.1" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="87.5" y="413.5" width="174.5" height="54.5" rx="4.4" fill="#cfae7e" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="111.3" y="353.5" width="126.8" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="174.7" y="372.9" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Dining room</text>
+</g>
+<g data-room="Kitchen" data-room-nl="Keuken" style="cursor:pointer">
+<rect class="vl" x="327.5" y="309.8" width="294.5" height="218.2" fill="url(#fpThuis3)"/>
+<rect class="m" x="332.9" y="488.7" width="283.6" height="33.8" rx="1.1" fill="#f4f1ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="343.8" y="495.3" width="33.8" height="21.8" rx="3.3" fill="#cfd9dc" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="582.7" cy="513.3" rx="5.5" ry="5.5" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="582.7" cy="498.5" rx="5.5" ry="5.5" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="599.1" cy="513.3" rx="5.5" ry="5.5" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="599.1" cy="498.5" rx="5.5" ry="5.5" fill="#4a4741" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="432.9" y="353.5" width="83.6" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="474.7" y="372.9" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Kitchen</text>
+</g>
+<path d="M22 48h381.8v261.8h-381.8zM403.8 48h218.2v261.8h-218.2zM22 309.8h305.5v218.2h-305.5zM327.5 309.8h294.5v218.2h-294.5z" fill="none" stroke="#3a3833" stroke-width="5" stroke-linejoin="round"/>
+<path d="M189.7 309.8h46.4" stroke="#e3dccf" stroke-width="6"/>
+<path d="M489.7 309.8h46.4" stroke="#e3dccf" stroke-width="6"/>
+<path d="M151.5 309.8h46.4" stroke="#e3dccf" stroke-width="6"/>
+<path d="M451.5 309.8h46.4" stroke="#e3dccf" stroke-width="6"/>
+<path d="M81 48h32" stroke="#fff" stroke-width="5"/><path d="M81 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M231 48h32" stroke="#fff" stroke-width="5"/><path d="M231 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M381 48h32" stroke="#fff" stroke-width="5"/><path d="M381 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M531 48h32" stroke="#fff" stroke-width="5"/><path d="M531 48h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M81 528h32" stroke="#fff" stroke-width="5"/><path d="M81 528h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M231 528h32" stroke="#fff" stroke-width="5"/><path d="M231 528h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M381 528h32" stroke="#fff" stroke-width="5"/><path d="M381 528h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M531 528h32" stroke="#fff" stroke-width="5"/><path d="M531 528h32" stroke="#6fa8bf" stroke-width="2"/>
+<g data-room="Terrace" data-room-nl="Terras" style="cursor:pointer">
+<rect class="vl" x="22" y="534" width="600" height="120" fill="#dcc7a3" stroke="#8d857a" stroke-width="1.5"/>
+<path d="M24.7 554L619.3 554" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M24.7 574L619.3 574" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M24.7 594L619.3 594" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M24.7 614L619.3 614" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M24.7 634L619.3 634" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="107.5" y="559.9" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="107.5" y="619.4" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="142" y="559.9" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="142" y="619.4" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="176.5" y="559.9" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="176.5" y="619.4" width="21.8" height="19.6" rx="4.4" fill="#e9dcc3" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="101.1" y="576.3" width="103.6" height="46.4" rx="4.4" fill="#cfae7e" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="491.1" y="550.4" width="40.9" height="92.7" rx="5.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="491.1" y="550.4" width="40.9" height="27.3" rx="5.5" fill="#e8d6b6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="551.1" y="550.4" width="40.9" height="92.7" rx="5.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="551.1" y="550.4" width="40.9" height="27.3" rx="5.5" fill="#e8d6b6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="280.2" y="581" width="83.6" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="322" y="600.4" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Terrace</text>
+</g>
+<text x="22" y="714" font-size="19" font-weight="700" fill="#2b2a27">First floor</text>
+<g data-room="Bedroom 1" data-room-nl="Slaapkamer 1" style="cursor:pointer">
+<rect class="vl" x="22" y="726" width="349.1" height="240" fill="url(#fpHhuis3)"/>
+<rect class="m" x="150.2" y="732.5" width="92.7" height="109.1" rx="4.4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="150.2" y="771.8" width="92.7" height="69.8" rx="4.4" fill="#b9c4d6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="156.7" y="738" width="36.5" height="19.6" rx="5.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="199.8" y="738" width="36.5" height="19.6" rx="5.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="127.3" y="733.6" width="19.6" height="19.6" rx="3.3" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="246.2" y="733.6" width="19.6" height="19.6" rx="3.3" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="337.3" y="870.5" width="27.3" height="84.5" rx="1.6" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M350.9 870.5L350.9 955.1" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="143.9" y="890.6" width="105.2" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="196.5" y="910" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Bedroom 1</text>
+</g>
+<g data-room="Bedroom 2" data-room-nl="Slaapkamer 2" style="cursor:pointer">
+<rect class="vl" x="371.1" y="726" width="250.9" height="240" fill="url(#fpHhuis3)"/>
+<rect class="m" x="435.2" y="732.5" width="49.1" height="109.1" rx="4.4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="435.2" y="771.8" width="49.1" height="69.8" rx="4.4" fill="#b9c4d6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="441.7" y="738" width="36" height="19.6" rx="5.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="508.8" y="732.5" width="49.1" height="109.1" rx="4.4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="508.8" y="771.8" width="49.1" height="69.8" rx="4.4" fill="#b9c4d6" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="515.4" y="738" width="36" height="19.6" rx="5.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="487.5" y="733.6" width="18" height="18" rx="3.3" fill="#d9bf98" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="443.9" y="890.6" width="105.2" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="496.5" y="910" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Bedroom 2</text>
+</g>
+<g data-room="Bathroom 1" data-room-nl="Badkamer 1" style="cursor:pointer">
+<rect class="vl" x="22" y="966" width="180" height="185.5" fill="url(#fpThuis3)"/>
+<rect class="m" x="27.5" y="1105.1" width="90" height="40.9" rx="10.9" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="32.9" y="1110.5" width="79.1" height="30" rx="10.9" fill="#dbe6ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="172" y="1132.9" width="21.8" height="12" rx="1.6" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="182.9" cy="1119.8" rx="10.9" ry="14.7" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="27.5" y="1053.3" width="24.5" height="35.5" rx="2.7" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="40" cy="1070.7" rx="7.1" ry="10.4" fill="#dbe6ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="54" y="1001.2" width="116" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="112" y="1020.6" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Bathroom 1</text>
+</g>
+<g>
+<rect class="vl" x="202" y="966" width="130.9" height="185.5" fill="#e3dccf"/>
+<rect class="m" x="286.5" y="1006.9" width="38.2" height="136.4" rx="1.1" fill="#f4efe6" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M286.5 1128.1L324.7 1128.1" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M286.5 1113L324.7 1113" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M286.5 1097.8L324.7 1097.8" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M286.5 1082.7L324.7 1082.7" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M286.5 1067.5L324.7 1067.5" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M286.5 1052.4L324.7 1052.4" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M286.5 1037.2L324.7 1037.2" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M286.5 1022.1L324.7 1022.1" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="225.7" y="1045.7" width="83.6" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="267.5" y="1065.1" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Landing</text>
+</g>
+<g data-room="Bathroom 2" data-room-nl="Badkamer 2" style="cursor:pointer">
+<rect class="vl" x="332.9" y="966" width="125.5" height="185.5" fill="url(#fpThuis3)"/>
+<rect class="m" x="338.4" y="1096.9" width="49.1" height="49.1" rx="2.7" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="362.9" cy="1121.5" rx="3.8" ry="3.8" fill="#9aa5a8" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M338.4 1096.9L387.5 1096.9" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="428.4" y="1132.9" width="21.8" height="12" rx="1.6" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="439.3" cy="1119.8" rx="10.9" ry="14.7" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="338.4" y="1053.3" width="24.5" height="32.7" rx="2.7" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<ellipse class="m" cx="350.9" cy="1069.6" rx="7.1" ry="10.4" fill="#dbe6ea" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="337.6" y="1001.2" width="116" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="395.6" y="1020.6" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Bathroom 2</text>
+</g>
+<g data-room="Bedroom 3" data-room-nl="Slaapkamer 3" style="cursor:pointer">
+<rect class="vl" x="458.4" y="966" width="163.6" height="185.5" fill="url(#fpHhuis3)"/>
+<rect class="m" x="485.6" y="1035.8" width="49.1" height="109.1" rx="4.4" fill="#fffdf8" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="485.6" y="1035.8" width="49.1" height="69.8" rx="4.4" fill="#d8b99a" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="m" x="492.2" y="1119.8" width="36" height="19.6" rx="5.5" fill="#fff" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M534.7 1124.2L546.7 1124.2" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M534.7 1106.7L546.7 1106.7" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M534.7 1089.3L546.7 1089.3" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M534.7 1071.8L546.7 1071.8" stroke="#8d857a" stroke-width="1.2"/>
+<path d="M546.7 1129.6L546.7 1064.2" stroke="#8d857a" stroke-width="1.2"/>
+<rect class="lb" x="487.6" y="1001.2" width="105.2" height="26" rx="4" fill="#fffdf8" fill-opacity=".92"/><text x="540.2" y="1020.6" font-size="18" font-weight="600" text-anchor="middle" fill="#2b2a27">Bedroom 3</text>
+</g>
+<path d="M22 726h349.1v240h-349.1zM371.1 726h250.9v240h-250.9zM22 966h180v185.5h-180zM202 966h130.9v185.5h-130.9zM332.9 966h125.5v185.5h-125.5zM458.4 966h163.6v185.5h-163.6z" fill="none" stroke="#3a3833" stroke-width="5" stroke-linejoin="round"/>
+<path d="M173.4 966h46.4" stroke="#e3dccf" stroke-width="6"/>
+<path d="M473.4 966h46.4" stroke="#e3dccf" stroke-width="6"/>
+<path d="M88.8 966h46.4" stroke="#e3dccf" stroke-width="6"/>
+<path d="M244.3 966h46.4" stroke="#e3dccf" stroke-width="6"/>
+<path d="M372.5 966h46.4" stroke="#e3dccf" stroke-width="6"/>
+<path d="M517 966h46.4" stroke="#e3dccf" stroke-width="6"/>
+<path d="M81 726h32" stroke="#fff" stroke-width="5"/><path d="M81 726h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M231 726h32" stroke="#fff" stroke-width="5"/><path d="M231 726h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M381 726h32" stroke="#fff" stroke-width="5"/><path d="M381 726h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M531 726h32" stroke="#fff" stroke-width="5"/><path d="M531 726h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M81 1151.5h32" stroke="#fff" stroke-width="5"/><path d="M81 1151.5h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M231 1151.5h32" stroke="#fff" stroke-width="5"/><path d="M231 1151.5h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M381 1151.5h32" stroke="#fff" stroke-width="5"/><path d="M381 1151.5h32" stroke="#6fa8bf" stroke-width="2"/>
+<path d="M531 1151.5h32" stroke="#fff" stroke-width="5"/><path d="M531 1151.5h32" stroke="#6fa8bf" stroke-width="2"/>
+<text x="22" y="1189.5" font-size="15" fill="#6f695f">Schematic, for guidance only. Not to scale.</text></svg>

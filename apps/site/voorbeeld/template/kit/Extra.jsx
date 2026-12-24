@@ -57,68 +57,91 @@ const ROOMS = {
   'Beneden': [['Slaapkamer 1', '2-persoonsbed'], ['Slaapkamer 2', '2-persoonsbed'], ['Slaapkamer 3', '2 stapelbedden'], ['Badkamers', '3'], ['Extra', 'Terras, ski- en schoenenruimte']],
   'Boven klein': [['Slaapkamer', '2-persoonsbed + stapelbed'], ['Woonkamer', '2-persoons slaapbank'], ['Badkamer', '1, met inloopdouche'], ['Extra', 'Houtkachel, tussendeur naar de Heuboden']]
 };
-function Practical({ m }) {
+// Regels van een groep voorzieningen: naam met de toelichting eronder, dunne lijn ertussen.
+function AmenLijst({ items, who }) {
+  return <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>{items.map(([, n, , d, tags], i) => { const hi = who && String(tags || '').split(',').includes(who);
+    return <li key={n} style={{ padding: '10px 0', borderTop: i ? '1px solid var(--border)' : 0 }}>
+      <span style={{ fontSize: 17, fontWeight: 600, background: hi ? 'var(--accent-soft)' : 'none', boxShadow: hi ? '0 0 0 5px var(--accent-soft)' : 'none' }}>{n}</span>
+      {d && <span style={{ display: 'block', fontSize: 15, lineHeight: 1.45, color: 'var(--text-2)', marginTop: 2 }}>{d}</span>}
+    </li>; })}</ul>;
+}
+// Wat er allemaal is: groepen met een foto van die ruimte naast elkaar, de rest als kolommen eronder.
+// Wat de eigenaar nog niet heeft ingevuld staat samen in één regel, niet als lege rijen tussen de rest.
+function Voorzieningen({ m, n }) {
   const [who, setWho] = React.useState(null);
-  const RM = vhS('rooms', ROOMS), AM = vhS('amen', AMEN);
+  const AM = vhS('amen', AMEN) || [];
+  const G = AM.map(([cat, pics, items]) => ({ cat, pics: pics || [], ja: items.filter(x => x[2] === 'ja') })).filter(g => g.ja.length);
+  const open0 = [].concat(...AM.map(c => c[2].filter(x => x[2] !== 'ja')));
+  const [open, setOpen] = React.useState(G.length ? G[0].cat : null);
+  if (!G.length && !open0.length) return null;
+  const beeld = G.filter(g => g.pics.length), rest = G.filter(g => !g.pics.length);
+  const src = p => /^https:/.test(p) ? p : 'img/' + p + '.jpg';
+  const kol = k => 'repeat(' + (n ? Math.min(k, 2) : Math.min(k, 4)) + ',minmax(0,1fr))';
+  return <div id="voorzieningen">
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px 40px', marginBottom: m ? 20 : 32 }}>
+      <h3 style={{ fontSize: m ? 24 : 32 }}>{u('Wat er allemaal is')}</h3>
+      <div role="group" aria-label={u('Wie komt er mee?')} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 20px' }}>
+        <span style={{ fontSize: 16, color: 'var(--text-2)' }}>{u('Wie komt er mee?')}</span>
+        {WHO.map(([k, w]) => <button key={k} onClick={() => setWho(who === k ? null : k)} aria-pressed={who === k} style={{ minHeight: 44, padding: 0, border: 0, borderBottom: '2px solid ' + (who === k ? 'var(--accent)' : 'transparent'), background: 'none', color: 'var(--text-1)', font: 'inherit', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}>{u(w)}</button>)}
+      </div>
+    </div>
+    {m ? <div style={{ borderBottom: '1px solid var(--border-strong)' }}>{G.map(g => { const is = open === g.cat; return <div key={g.cat} style={{ borderTop: '1px solid var(--border-strong)' }}>
+        <button onClick={() => setOpen(is ? null : g.cat)} aria-expanded={is} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: 56, background: 'none', border: 0, padding: 0, color: 'var(--text-1)', font: 'inherit', fontSize: 18, fontWeight: 700, cursor: 'pointer' }}>{g.cat}<Icon name={is ? 'chevron-up' : 'chevron-down'} size={20} /></button>
+        {is && <div style={{ paddingBottom: 16 }}>{g.pics.length > 0 && <div style={{ marginBottom: 6 }}><Photo src={src(g.pics[0])} alt={g.cat} ratio="3/2" /></div>}<AmenLijst items={g.ja} who={who} /></div>}
+      </div>; })}</div>
+    : <>
+      {beeld.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: kol(beeld.length), gap: n ? '40px 28px' : 28, alignItems: 'start' }}>{beeld.map(g => <div key={g.cat}>
+        <Photo src={src(g.pics[0])} alt={g.cat} ratio={beeld.length > 2 && !n ? '4/5' : '3/2'} />
+        <h4 style={{ fontFamily: 'var(--font-sub)', fontWeight: 'var(--sub-weight)', fontSize: 23, margin: '18px 0 6px' }}>{g.cat}</h4>
+        <AmenLijst items={g.ja} who={who} />
+      </div>)}</div>}
+      {rest.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: kol(rest.length), gap: '32px 28px', marginTop: beeld.length ? 48 : 0 }}>{rest.map(g => <div key={g.cat} style={{ borderTop: '1px solid var(--border-strong)', paddingTop: 16 }}>
+        <h4 style={{ fontFamily: 'var(--font-sub)', fontWeight: 'var(--sub-weight)', fontSize: 23, margin: '0 0 6px' }}>{g.cat}</h4>
+        <AmenLijst items={g.ja} who={who} />
+      </div>)}</div>}
+    </>}
+    {open0.length > 0 && <p style={{ fontSize: 16, lineHeight: 1.6, color: 'var(--text-2)', maxWidth: 820, margin: (m ? 20 : 40) + 'px 0 0' }}>
+      <strong style={{ color: 'var(--text-1)' }}>{u('Nog niet ingevuld door de eigenaar:')}</strong>{' '}
+      {open0.map((x, i) => { const hi = who && String(x[4] || '').split(',').includes(who), w = i ? x[1].charAt(0).toLowerCase() + x[1].slice(1) : x[1]; const naam = /^[A-Z]{2}/.test(x[1]) || document.documentElement.lang === 'de' ? x[1] : w;
+        return <React.Fragment key={x[1] + i}>{i ? ', ' : ''}<span style={hi ? { background: 'var(--accent-soft)', color: 'var(--text-1)', fontWeight: 600 } : null}>{naam}</span></React.Fragment>; })}. {u('Vraag gerust na als iets voor jullie belangrijk is.')}</p>}
+  </div>;
+}
+function Practical({ m, n }) {
+  const RM = vhS('rooms', ROOMS);
   const [unit, setUnit] = React.useState(Object.keys(RM)[0]);
-  const [open, setOpen] = React.useState(m ? 'Slapen' : null);
-  const [tour, setTour] = React.useState(false);
+  const [tour, setTour] = React.useState(null); // null = dicht, anders de ruimte waar het fotoscherm begint
   const facts = vhS('facts', [['users', 'Max. 10 gasten'], ['bed-double', '22 bedden'], ['bath', '6 badkamers'], ['heater', 'Sauna'], ['mountain-snow', '15 min naar de piste'], ['wifi', 'Wifi: snelheid volgt']]);
-  // Voorzieningen als drie kolommen, of als rustige tabel per onderdeel.
-  const tabel = ['hutte', 'raster', 'boutique', 'spinnaker'].includes(window.VH_TPL);
-  const FP = vhS('floorplan', null), fp = FP && (typeof FP === 'string' ? FP : FP[unit]);
-  const plan = fp ? <FloorPlan src={fp} unit={unit} m={m} /> : Object.keys(RM).length > 1 ? <Photo ratio="4/3" label={u('Plattegrond volgt')} /> : vhS('floorplanExample', null) ? <FloorPlanExample m={m} /> : null;
+  const FP = vhS('floorplan', null), fp = FP && (typeof FP === 'string' ? FP : FP[unit]), vb = vhS('floorplanExample', null);
+  const plan = fp ? <FloorPlan src={fp} unit={unit} m={m} /> : Object.keys(RM).length > 1 ? <Photo ratio="4/3" label={u('Plattegrond volgt')} /> : vb ? <FloorPlan src={vb} unit={unit} m={m} voorbeeld note={vhS('floorplanNote', '')} /> : null;
   const keus = { minHeight: 44, padding: '0 14px', borderRadius: 'var(--radius-btn)', fontWeight: 600, cursor: 'pointer' };
-  // Indeling met de plattegrond op volle breedte: in een smalle kolom was de tekening niet te lezen.
-  const indeling = <div id="indeling" style={{ display: 'grid', gridTemplateColumns: m || !plan ? '1fr' : 'minmax(0,1fr) minmax(0,1.5fr)', gap: m ? 20 : 56, alignItems: 'start', margin: m ? '8px 0 32px' : '16px 0 56px', scrollMarginTop: 24 }}>
+  // Elke ruimte met een kleine foto; klikken opent het fotoscherm bij die ruimte.
+  const L = roomList(unit), RMU = RM[unit] || [], los = RMU.filter(([k]) => !L.some(r => r.room === k)), maat = vhS('size', '');
+  const regel = { display: 'grid', gridTemplateColumns: (m ? 88 : 112) + 'px minmax(0,1fr)', gap: 16, alignItems: 'center', width: '100%', padding: '12px 0', border: 0, borderBottom: '1px solid var(--border)', background: 'none', color: 'var(--text-1)', font: 'inherit', textAlign: 'left' };
+  const tekst = (k, v) => <span><span style={{ display: 'block', fontSize: 17, fontWeight: 600 }}>{u(k)}</span>{v && <span style={{ display: 'block', fontSize: 15, lineHeight: 1.45, color: 'var(--text-2)', marginTop: 2 }}>{v}</span>}</span>;
+  const met = L.filter(r => r.photos.length), zonder = L.filter(r => !r.photos.length).map(r => [r.room, r.note]).concat(los, maat ? [[u('Oppervlakte'), maat]] : []);
+  const indeling = <div id="indeling" style={{ display: 'grid', gridTemplateColumns: m || !plan ? '1fr' : 'minmax(0,1fr) minmax(0,1.25fr)', gap: m ? 28 : 56, alignItems: 'start', margin: m ? '8px 0 48px' : '16px 0 80px', scrollMarginTop: 24 }}>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <h3 style={{ fontSize: m ? 24 : 28 }}>{vhS('roomsTitle', 'Indeling per appartement')}</h3>
-      {Object.keys(RM).length > 1 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{Object.keys(RM).map(u => <button key={u} onClick={() => setUnit(u)} aria-pressed={unit === u} style={{ ...keus, border: '1.5px solid ' + (u === unit ? 'var(--accent)' : 'var(--border)'), background: u === unit ? 'var(--accent)' : 'var(--surface-card)', color: u === unit ? 'var(--on-accent)' : 'var(--text-1)' }}>{window.vhName(u)}</button>)}</div>}
-      <div>{RM[unit].concat([[u('Oppervlakte'), vhS('size', '') || u('volgt')]]).map(([k, v]) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '10px 0', borderBottom: '1px solid var(--border)', fontSize: 16 }}><span style={{ color: 'var(--text-2)' }}>{k}</span><span style={{ fontWeight: 600, textAlign: 'right' }}>{v}</span></div>)}</div>
-      {roomList(unit).length > 0 && <div><Button variant="secondary" full={m} icon="images" onClick={() => setTour(true)}>{u('Kamer voor kamer')}</Button></div>}
+      <h3 style={{ fontSize: m ? 24 : 32 }}>{vhS('roomsTitle', 'Indeling per appartement')}</h3>
+      {Object.keys(RM).length > 1 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{Object.keys(RM).map(u => <button key={u} onClick={() => setUnit(u)} aria-pressed={unit === u} style={{ ...keus, border: '1.5px solid ' + (u === unit ? 'var(--accent)' : 'var(--border)'), background: u === unit ? 'var(--accent)' : 'var(--surface-card)', color: u === unit ? 'var(--on-accent)' : 'var(--text-1)' }}>{u === 'main' ? window.VH_I18N.ui('Het huis') : window.vhName(u)}</button>)}</div>}
+      <div>
+        {met.map((r, i) => <button key={r.room + i} type="button" onClick={() => setTour(r.room)} style={{ ...regel, cursor: 'pointer' }}>
+          <Photo src={r.photos[0]} alt="" ratio="4/3" radius="var(--radius-sm)" />{tekst(r.room, r.note)}
+        </button>)}
+        {zonder.map(([k, v], i) => <div key={k + i} style={{ ...regel, gridTemplateColumns: '1fr' }}>{tekst(k, v)}</div>)}
+      </div>
+      {met.length > 0 && <div><Button variant="secondary" full={m} icon="images" onClick={() => setTour(met[0].room)}>{u('Kamer voor kamer')}</Button></div>}
     </div>
     {plan}
   </div>;
   return <Section m={m} alt id="praktisch">
     <SectionHead m={m} title={u('Alles wat je wilt weten')}>{u('Van bedden en badkamers tot wifi en wasmachine. Zo weet je vooraf precies wat je meeneemt.')}</SectionHead>
-    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(6,1fr)', gap: 8, marginBottom: 24 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(6,1fr)', gap: 8, marginBottom: m ? 28 : 40 }}>
       {facts.map(([ic, t]) => <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', fontSize: 16, fontWeight: 600 }}><Icon name={ic} size={20} />{t}</div>)}
     </div>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
-      <span style={{ fontSize: 17, fontWeight: 600 }}>{u('Wie komt er mee?')}</span>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{WHO.map(([k, n, ic]) => <button key={k} onClick={() => setWho(who === k ? null : k)} aria-pressed={who === k} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 14px', borderRadius: 'var(--radius-pill)', border: who === k ? '2px solid var(--accent)' : '1.5px solid var(--border)', background: who === k ? 'var(--accent-soft)' : 'var(--surface-card)', color: 'var(--text-1)', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}><Icon name={ic} size={18} />{u(n)}</button>)}</div>
-      {who && <span style={{ fontSize: 16, color: 'var(--text-2)' }}>{u('Wat voor jullie belangrijk is, staat gemarkeerd.')}</span>}
-    </div>
     {indeling}
-    <div style={m || tabel ? { display: 'grid', gap: 0 } : { columnCount: 3, columnGap: 40 }}>
-      {AM.map(([cat, pics, items]) => { const isOpen = !m || open === cat; return <div key={cat} style={{ breakInside: 'avoid', borderTop: (tabel && !m ? 1 : 2) + 'px solid var(--border-strong)', padding: m ? '4px 0' : tabel ? '22px 0' : '14px 0 32px', display: tabel && !m ? 'grid' : 'block', gridTemplateColumns: '220px minmax(0,1fr)', gap: 40 }}>
-        {m ? <button onClick={() => setOpen(isOpen ? null : cat)} aria-expanded={isOpen} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: 52, background: 'none', border: 0, padding: 0, color: 'var(--text-1)', fontSize: 18, fontWeight: 700, cursor: 'pointer' }}>{cat}<Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={20} /></button>
-          : <h3 style={{ fontSize: 21, marginBottom: tabel ? 0 : 8 }}>{cat}</h3>}
-        {isOpen && !tabel && pics.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(' + pics.length + ',1fr)', gap: 6, margin: m ? '0 0 8px' : '0 0 10px' }}>{pics.map(f => <Photo key={f} src={'img/' + f + '.jpg'} alt="" ratio={pics.length === 1 ? '16/9' : '4/3'} radius="var(--radius-sm)" />)}</div>}
-        {isOpen && <div style={tabel && !m ? { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: '6px 32px' } : { paddingBottom: m ? 12 : 0 }}>{items.map(([ic, n, s, d, tags]) => { const hi = who && tags.split(',').includes(who);
-          return <div key={n} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '9px 8px', margin: '0 -8px', borderRadius: 'var(--radius-sm)', background: hi ? 'var(--accent-soft)' : 'transparent' }}>
-            <Icon name={ic} size={20} style={{ marginTop: 3, flex: 'none' }} />
-            <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 16, fontWeight: 600 }}>{n}</div>{d && <div style={{ fontSize: 15, color: 'var(--text-2)' }}>{d}</div>}</div>
-            {s !== 'ja' && <span style={{ fontSize: 14, color: 'var(--text-2)', flex: 'none' }}>{u('Volgt')}</span>}
-          </div>; })}</div>}
-      </div>; })}
-    </div>
-    {tour && <PhotoOverlay m={m} onClose={() => setTour(false)} />}
-    {AM.some(c => c[2].some(x => x[2] !== 'ja')) && <p style={{ fontSize: 15, color: 'var(--text-2)', marginTop: 16 }}>{u('“Volgt” betekent: de eigenaar vult dit nog in. Vraag gerust na als iets voor jullie belangrijk is.')}</p>}
+    <Voorzieningen m={m} n={n} />
+    {tour !== null && <PhotoOverlay m={m} titel={u('Kamer voor kamer')} units={[unit]} start={tour} onClose={() => setTour(null)} />}
   </Section>;
-}
-
-// Nog geen plattegrond van dit huis: een gemarkeerde voorbeeldplattegrond met uitleg hoe we hem maken (vhS('floorplanExample'), vhS('floorplanNote')).
-function FloorPlanExample({ m }) {
-  const ex = vhS('floorplanExample', null);
-  if (!ex) return null;
-  return <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-    <div style={{ position: 'relative', borderRadius: 'var(--radius-sm)', border: '1.5px dashed var(--border)', background: '#fff', overflow: 'hidden' }}>
-      <img src={ex} alt={u('Voorbeeld van een plattegrond')} loading="lazy" style={{ display: 'block', width: '100%', opacity: .7 }} />
-      <span style={{ position: 'absolute', top: 10, right: 10, padding: '4px 10px', borderRadius: 'var(--radius-pill)', background: 'var(--accent)', color: 'var(--on-accent)', fontSize: 14, fontWeight: 700 }}>{u('Voorbeeld')}</span>
-    </div>
-    <p style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--text-2)' }}>{vhS('floorplanNote', '')}</p>
-  </div>;
 }
 
 /* ---------- Eten, drinken en winkels ---------- */
@@ -246,8 +269,11 @@ function AreaPhotos({ m }) {
 }
 // Klikbare plattegrond: een SVG met <g data-room="Slaapkamer 1"> per ruimte wordt inline gezet; klik toont de foto's van die ruimte.
 // Eerst de naam in de huidige taal (data-room), dan de NL-sleutel (data-room-nl).
-const findRoom = (L, n, nl) => L.find(r => r.room === n || r.room === u(n)) || (nl ? L.find(r => r.room === nl || r.room === u(nl)) : null);
-function FloorPlan({ src, unit, m }) {
+const findRoom = (L, n, nl) => L.find(r => r.room === n || r.room === u(n)) || (nl ? L.find(r => r.room === nl || r.room === u(nl)) : null) || opSoort(L, nl || n);
+// Heet de ruimte op de tekening anders dan in de lijst ("Slaapkamer 2" tegenover "Slaapkamers")? Dan de zoveelste ruimte van dezelfde soort.
+const opSoort = (L, n) => { const s = window.vhSoort && window.vhSoort(n); if (!s) return null; const Z = L.filter(r => window.vhSoort(r.room) === s); return Z.length === 1 ? Z[0] : Z[Number((/\d+/.exec(n) || [1])[0]) - 1] || null; };
+// voorbeeld: nog geen plattegrond van dit huis; een gemarkeerde algemene tekening, wel met de foto's van dit huis achter elke ruimte.
+function FloorPlan({ src, unit, m, voorbeeld, note }) {
   const [svg, setSvg] = React.useState(null);
   const [room, setRoom] = React.useState(null);
   const ref = React.useRef(null);
@@ -270,8 +296,12 @@ function FloorPlan({ src, unit, m }) {
   const R = room && (findRoom(roomList(unit), room[0], room[1]) || { room: room[0], photos: [], note: '' });
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
     <style>{'.vh-fp [data-room]{transition:opacity .15s}.vh-fp [data-room]:hover .vl,.vh-fp [data-room]:focus .vl{fill:#f7d98c!important}.vh-fp [data-room]:hover .lb,.vh-fp [data-room]:focus .lb{fill:#fff!important;fill-opacity:1!important}.vh-fp [data-room]:focus{outline:none}'}</style>
-    <div ref={ref} className="vh-fp" style={{ borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', background: '#fff', overflow: 'hidden' }} dangerouslySetInnerHTML={{ __html: svg }} />
+    <div style={{ position: 'relative' }}>
+      <div ref={ref} className="vh-fp" style={{ borderRadius: 'var(--radius-sm)', border: voorbeeld ? '1.5px dashed var(--border)' : '1px solid var(--border)', background: '#fff', overflow: 'hidden' }} dangerouslySetInnerHTML={{ __html: svg }} />
+      {voorbeeld && <span style={{ position: 'absolute', top: 10, right: 10, padding: '4px 10px', borderRadius: 'var(--radius-pill)', background: 'var(--accent)', color: 'var(--on-accent)', fontSize: 14, fontWeight: 700 }}>{u('Voorbeeld')}</span>}
+    </div>
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 14, color: 'var(--text-2)' }}><Icon name="mouse-pointer-click" size={16} />{u('Klik op een ruimte voor de foto’s')}</span>
+    {note && <p style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--text-2)', margin: 0 }}>{note}</p>}
     {R && <div role="dialog" aria-modal="true" aria-label={u(R.room)} onClick={e => { if (e.target === e.currentTarget) setRoom(null); }} style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(14,14,12,.6)', display: 'grid', placeItems: m ? 'end stretch' : 'center', padding: m ? 0 : 24 }}>
       <div style={{ boxSizing: 'border-box', width: m ? '100%' : 'min(860px, 100%)', maxHeight: m ? '88vh' : '86vh', overflowY: 'auto', background: 'var(--surface-card)', borderRadius: m ? '16px 16px 0 0' : 'var(--radius-lg)', padding: m ? 16 : 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
@@ -310,28 +340,33 @@ function RoomTour({ m, unit, head = true }) {
   const L = roomList(unit);
   const [big, setBig] = React.useState(null);
   if (!L.length) return null;
-  const done = L.filter(r => r.photos.length).length;
-  return <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+  const met = L.filter(r => r.photos.length), zonder = L.filter(r => !r.photos.length), done = met.length;
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: m ? 28 : 40 }}>
     {head && <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
       <h2 style={{ fontSize: 26 }}>{u('Kamer voor kamer')}</h2>
       <span style={{ fontSize: 15, color: 'var(--text-2)' }}>{done} {u('van')} {L.length} {u('ruimtes in beeld')}</span></div>}
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{L.map(r => <a key={r.room} href={'#ruimte-' + unit + '-' + r.room} onClick={e => { e.preventDefault(); const el = document.getElementById('ruimte-' + unit + '-' + r.room); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, padding: '0 12px', borderRadius: 'var(--radius-pill)', border: '1px solid var(--border)', color: 'var(--text-1)', fontSize: 14, fontWeight: 600, textDecoration: 'none', background: 'var(--surface-card)' }}>{u(r.room)}<span style={{ color: 'var(--text-2)', fontWeight: 400 }}>{r.photos.length || '–'}</span></a>)}</div>
-    {L.map(r => <section key={r.room} id={'ruimte-' + unit + '-' + r.room} style={{ display: 'flex', flexDirection: 'column', gap: 8, scrollMarginTop: 80 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}><h3 style={{ fontSize: 20 }}>{u(r.room)}</h3>{r.note && <span style={{ fontSize: 15, color: 'var(--text-2)' }}>{r.note}</span>}</div>
-      {r.photos.length ? <div style={{ display: 'grid', gridTemplateColumns: r.photos.length === 1 ? (m ? '1fr' : 'minmax(0,2fr) minmax(0,1fr)') : m ? '1fr 1fr' : 'repeat(3,minmax(0,1fr))', gap: 8 }}>
-        {r.photos.map((src, i) => <button key={src} onClick={() => setBig(src)} aria-label={u(r.room) + ' ' + (i + 1)} style={{ padding: 0, border: 0, background: 'none', cursor: 'zoom-in', borderRadius: 'var(--radius-md)', overflow: 'hidden', gridColumn: m && r.photos.length === 3 && i === 0 ? '1 / -1' : undefined }}><img src={src} alt={u(r.room)} loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: '4/3', objectFit: 'cover' }} /></button>)}
-      </div> : <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 16px', borderRadius: 'var(--radius-md)', border: '1.5px dashed var(--border)', color: 'var(--text-2)', fontSize: 15 }}><Icon name="camera" size={20} />{u('Foto volgt')}. {u('Vraag gerust na als je iets wilt zien.')}</div>}
-    </section>)}
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{met.map((r, i) => <a key={r.room + i} href={'#ruimte-' + unit + '-' + r.room} onClick={e => { e.preventDefault(); const el = document.getElementById('ruimte-' + unit + '-' + r.room); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 14px', borderRadius: 'var(--radius-pill)', border: '1px solid var(--border)', color: 'var(--text-1)', fontSize: 14, fontWeight: 600, textDecoration: 'none', background: 'var(--surface-card)' }}>{u(r.room)}<span style={{ color: 'var(--text-2)', fontWeight: 400 }}>{r.photos.length > 1 ? r.photos.length : ''}</span></a>)}</div>
+    {met.map((r, i) => { const kop = <div><h3 style={{ fontSize: m ? 22 : 26 }}>{u(r.room)}</h3>{r.note && <p style={{ fontSize: 16, lineHeight: 1.5, color: 'var(--text-2)', margin: '6px 0 0' }}>{r.note}</p>}</div>, een = r.photos.length === 1;
+      return <section key={r.room + i} id={'ruimte-' + unit + '-' + r.room} style={{ display: 'grid', gridTemplateColumns: !m && een ? 'minmax(0,2fr) minmax(0,1fr)' : 'minmax(0,1fr)', gap: m ? 12 : een ? 32 : 14, scrollMarginTop: 90 }}>
+        {(m || !een) && kop}
+        <div style={{ display: 'grid', gridTemplateColumns: een ? '1fr' : 'repeat(2,minmax(0,1fr))', gap: 8 }}>
+          {r.photos.map((src, j) => <button key={src} onClick={() => setBig(src)} aria-label={u(r.room) + ' ' + (j + 1)} style={{ padding: 0, border: 0, background: 'none', cursor: 'zoom-in', borderRadius: 'var(--radius-md)', overflow: 'hidden', gridColumn: r.photos.length % 2 && j === 0 ? '1 / -1' : undefined }}><img src={src} alt={u(r.room)} loading={i < 2 ? 'eager' : 'lazy'} style={{ display: 'block', width: '100%', aspectRatio: een || j || !(r.photos.length % 2) ? '4/3' : '2/1', objectFit: 'cover' }} /></button>)}
+        </div>
+        {!m && een && kop}
+      </section>; })}
+    {zonder.length > 0 && <p style={{ fontSize: 16, lineHeight: 1.5, color: 'var(--text-2)', margin: 0, paddingTop: 16, borderTop: '1px solid var(--border)' }}><strong style={{ color: 'var(--text-1)' }}>{u('Foto volgt')}:</strong> {zonder.map(r => u(r.room)).join(', ')}. {u('Vraag gerust na als je iets wilt zien.')}</p>}
     {big && <div role="dialog" aria-modal="true" onClick={() => setBig(null)} style={{ position: 'fixed', inset: 0, zIndex: 2100, background: 'rgba(14,14,12,.92)', display: 'grid', placeItems: 'center', padding: 16, cursor: 'zoom-out' }}><img src={big} alt="" style={{ maxWidth: '100%', maxHeight: '100%', borderRadius: 'var(--radius-md)' }} /></div>}
   </div>;
 }
-function PhotoOverlay({ m, onClose, house }) {
-  const units = roomUnits();
+// titel, units en start (ruimte om bij te beginnen) zijn optioneel; zonder: alle foto's van alle eenheden.
+function PhotoOverlay({ m, onClose, house, titel, units: U0, start }) {
+  const units = U0 || roomUnits();
+  React.useEffect(() => { const el = start && document.getElementById('ruimte-' + units[0] + '-' + start); if (el && start !== (roomList(units[0]).find(r => r.photos.length) || {}).room) el.scrollIntoView({ block: 'start' }); }, []);
   React.useEffect(() => { const k = e => { if (e.key === 'Escape') onClose(); }; addEventListener('keydown', k); const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; if (window.vhTrack) window.vhTrack('photos_all'); return () => { removeEventListener('keydown', k); document.body.style.overflow = o; }; }, []);
   const all = units.flatMap(roomList), done = all.filter(r => r.photos.length).length;
   return <div role="dialog" aria-modal="true" aria-label={u('Alle foto’s')} style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'var(--surface-page, #fff)', overflowY: 'auto' }}>
     <div style={{ position: 'sticky', top: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: m ? '10px 16px' : '14px 32px', background: 'var(--surface-card)', borderBottom: '1px solid var(--border)' }}>
-      <div style={{ display: 'flex', flexDirection: 'column' }}><strong style={{ fontSize: 18 }}>{u('Alle foto’s')}</strong><span style={{ fontSize: 14, color: 'var(--text-2)' }}>{done} {u('van')} {all.length} {u('ruimtes in beeld')}</span></div>
+      <div style={{ display: 'flex', flexDirection: 'column' }}><strong style={{ fontSize: 18 }}>{titel || u('Alle foto’s')}</strong><span style={{ fontSize: 14, color: 'var(--text-2)' }}>{done} {u('van')} {all.length} {u('ruimtes in beeld')}</span></div>
       <Button variant="secondary" icon="x" onClick={onClose}>{u('Sluiten')}</Button>
     </div>
     <div style={{ maxWidth: 1080, margin: '0 auto', padding: m ? '20px 16px 48px' : '32px 32px 64px', display: 'flex', flexDirection: 'column', gap: 40 }}>

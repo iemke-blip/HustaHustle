@@ -20,7 +20,7 @@ const TX = {
         'Kom je er samen niet uit, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens of de toezichthouder in je eigen land.']]
     ],
     ext: a => a.length ? `Voor ${a.join(', ').replace(/, ([^,]*)$/, ' en $1')} haalt je browser gegevens op bij die dienst. Die ziet dan je IP-adres.` : '',
-    kaart: 'de kaart (OpenStreetMap)', weer: 'het weer (Open-Meteo)', cam: b => `de webcam (${b})`,
+    kaart: 'de kaart (OpenStreetMap, en Google Maps pas als je daar zelf op klikt)', weer: 'het weer (Open-Meteo)', cam: b => `de webcam (${b})`,
     bij: 'Wat gebeurt er met mijn gegevens?', kort: 'We gebruiken je gegevens alleen om je boeking te regelen. Je betaalt rechtstreeks aan de eigenaar; Huusta ziet je bankgegevens niet. Je kunt je gegevens altijd laten inzien, verbeteren of verwijderen. De hele tekst staat op de privacypagina, onderaan de site.'
   },
   de: {
@@ -40,7 +40,7 @@ const TX = {
         'Finden Sie gemeinsam keine Lösung, können Sie sich bei der niederländischen Datenschutzbehörde (Autoriteit Persoonsgegevens) oder der Aufsichtsbehörde in Ihrem Land beschweren.']]
     ],
     ext: a => a.length ? `Für ${a.join(', ').replace(/, ([^,]*)$/, ' und $1')} ruft Ihr Browser Daten bei diesem Dienst ab. Der Dienst sieht dabei Ihre IP-Adresse.` : '',
-    kaart: 'die Karte (OpenStreetMap)', weer: 'das Wetter (Open-Meteo)', cam: b => `die Webcam (${b})`,
+    kaart: 'die Karte (OpenStreetMap, und Google Maps erst, wenn Sie selbst darauf klicken)', weer: 'das Wetter (Open-Meteo)', cam: b => `die Webcam (${b})`,
     bij: 'Was geschieht mit meinen Daten?', kort: 'Wir nutzen Ihre Daten nur für Ihre Buchung. Sie zahlen direkt an die Eigentümer; Huusta sieht Ihre Bankdaten nicht. Sie können Ihre Daten jederzeit einsehen, berichtigen oder löschen lassen. Der ganze Text steht auf der Datenschutzseite, unten auf der Website.'
   },
   en: {
@@ -60,7 +60,7 @@ const TX = {
         'If you can’t work it out together, you can complain to the Dutch data protection authority (Autoriteit Persoonsgegevens) or the regulator in your own country.']]
     ],
     ext: a => a.length ? `For ${a.join(', ').replace(/, ([^,]*)$/, ' and $1')}, your browser fetches data from that service, which then sees your IP address.` : '',
-    kaart: 'the map (OpenStreetMap)', weer: 'the weather (Open-Meteo)', cam: b => `the webcam (${b})`,
+    kaart: 'the map (OpenStreetMap, and Google Maps only once you click on it yourself)', weer: 'the weather (Open-Meteo)', cam: b => `the webcam (${b})`,
     bij: 'What happens to my details?', kort: 'We only use your details to arrange your booking. You pay the owner directly; Huusta never sees your bank details. You can always see, correct or delete your details. The full text is on the privacy page, linked at the bottom of the site.'
   }
 };

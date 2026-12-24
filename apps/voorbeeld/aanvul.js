@@ -62,12 +62,15 @@
     var land = String(h.country || '').toLowerCase();
     var guests = Number(c.guests || h.sleeps || 0);
     var rooms = Array.isArray(c.rooms) ? c.rooms : [];
-    var txt = [c.intro, c.houseT, c.houseP, c.size, c.place, h.region].concat(c.pills || [], [].concat.apply([], c.ben || []), [].concat.apply([], rooms))
-      .filter(Boolean).join(' ').toLowerCase();
+    // Feiten zoeken we altijd in de eigen (Nederlandse) tekst, ook voor de Engelse en Duitse site; c is al vertaald.
+    var o = h.content || {}, kamers0 = Array.isArray(o.rooms) ? o.rooms : [];
+    var txt = [o.intro, o.houseT, o.houseP, o.size, o.place, h.region].concat(o.pills || [], [].concat.apply([], o.ben || []), [].concat.apply([], kamers0))
+      .filter(Boolean).join(' ').toLowerCase().replace(/\b(geen|zonder)\s+[\wëéèö-]+/g, ' ');
     var heeft = function (re) { return re.test(txt); };
-    var soort = /alpenlicht|hutte/.test(h.template || '') || /oostenrijk|zwitserland/.test(land) ||
-      /alpen|tirol|pinzgau|savoie|dolomiet|ski|piste|berg/.test(txt) ? 'berg'
-      : /spinnaker|longboard/.test(h.template || '') || /\bzee\b|strand|kust|costa|playa|plage|mare\b|beach|boulevard/.test(txt) ? 'kust' : 'land';
+    // Hele woorden, zodat "bergruimte" of "uitzicht op de bergen" een strandhuis niet in een skihuis verandert.
+    var soort = /alpenlicht|hutte/.test(h.template || '') || /oostenrijk|zwitserland/.test(land) ? 'berg'
+      : /spinnaker|longboard/.test(h.template || '') || /\bzee\b|strand|\bkust|costa|playa|plage|\bmare\b|beach|boulevard/.test(txt) ? 'kust'
+      : /\b(alpen|tirol|pinzgau|savoie|dolomieten|ski|skiën|skigebied|skipistes?|skilift|skiliften|wintersport)\b/.test(txt) ? 'berg' : 'land';
 
     // Echte adressen uit content.food / content.places (OpenStreetMap, via de sales-agent).
     var food = Array.isArray(c.food) ? c.food : [];
@@ -77,10 +80,16 @@
     var doen = places.filter(function (p) { return !/eten|boodschap/i.test(p.cat || ''); });
     var supermarkt = places.filter(function (p) { return /boodschap/i.test(p.cat || ''); })[0];
     var isSuper = supermarkt && /^supermarkt/i.test(supermarkt.category || '');
+    // Zonder adres van de eigenaar is de plek op de kaart bij benadering (vaak het midden van het dorp).
+    // Dan noemen we geen precieze afstand vanaf het huis.
+    var precies = live || !!(o.address && String(o.address).trim());
+    var ligt = function (d) { return precies ? t(' ligt op ', ' is ', ' liegt ') + w(d) + t('', ' away', ' entfernt') : t(' is in de buurt', ' is nearby', ' ist in der Nähe'); };
+    var vanaf = precies ? t('afstand vanaf het huis', 'distance from the house', 'Entfernung ab dem Haus')
+      : t('afstand bij benadering, vanaf het punt op de kaart', 'approximate distance, from the point on the map', 'ungefähre Entfernung, ab dem Punkt auf der Karte');
     var area = Array.isArray(c.areaPics) ? c.areaPics : [];
-    if (food.length && !c.foodSource) site.foodSource = t('Adressen uit OpenStreetMap, afstand vanaf het huis. De eigenaar zet er eigen favorieten bij.',
-      'Addresses from OpenStreetMap, distance from the house. The owner adds their own favourites.',
-      'Adressen aus OpenStreetMap, Entfernung ab dem Haus. Der Eigentümer ergänzt eigene Lieblingsadressen.');
+    if (food.length && !c.foodSource) site.foodSource = t('Adressen uit OpenStreetMap, ' + vanaf + '. De eigenaar zet er eigen favorieten bij.',
+      'Addresses from OpenStreetMap, ' + vanaf + '. The owner adds their own favourites.',
+      'Adressen aus OpenStreetMap, ' + vanaf + '. Der Eigentümer ergänzt eigene Lieblingsadressen.');
     if (food.length && !c.foodTitle) site.foodTitle = t('Uit eten in en rond ', 'Eating out in and around ', 'Essen gehen in und um ') + P;
     if (area.length) site.areaPics = area;
     // Vaste woorden uit OpenStreetMap in de gekozen taal (namen en plaatsen blijven zoals ze zijn).
@@ -126,60 +135,98 @@
     }
 
     /* ---------- Indeling: kamer voor kamer en plattegrond ---------- */
-    // Eigen foto's bij de ruimtes (woonkamer, keuken, eerste slaapkamer, buiten); de overige ruimtes uit 'rooms' tonen "foto volgt".
-    if (!c.roomPhotos) {
-      var eerste = function (re, d) { var r = rooms.filter(function (x) { return re.test(x[0] || ''); })[0]; return r ? r[0] : d; };
-      var RP = [];
-      if (have.living) RP.push([eerste(/woon|living|salon/i, t('Woonkamer', 'Living room', 'Wohnzimmer')), ['img/living.jpg']]);
-      if (have.kitchen) RP.push([eerste(/keuken|kitchen/i, t('Keuken', 'Kitchen', 'Küche')), ['img/kitchen.jpg']]);
-      if (have.bedroom) RP.push([eerste(/slaap|bedroom|chambre/i, t('Slaapkamer', 'Bedroom', 'Schlafzimmer')), ['img/bedroom.jpg']]);
-      var buiten = ['terrace', 'hero'].filter(function (k) { return have[k]; }).map(function (k) { return 'img/' + k + '.jpg'; });
-      if (buiten.length) RP.push([t('Buiten', 'Outside', 'Draußen'), buiten]);
-      if (have.extra) RP.push([have.extra.caption || 'Extra', ['img/extra.jpg']]);
-      site.roomPhotos = { main: RP };
+    // Elke ruimte met de foto's die erbij horen. Een foto hoort bij een ruimte op grond van zijn plek (living, kitchen, ...)
+    // of zijn bijschrift ("Slaapkamer met twee bedden"). content.roomPhotos = { main: [[ruimte, [foto's], tekst]] } gaat voor;
+    // een foto daarin is een sleutel van het huis ('living') of een https-link.
+    var fotoPad = function (p) { return /^https:\/\//.test(p) ? p : have[p] ? 'img/' + p + '.jpg' : ''; };
+    if (o.roomPhotos) {
+      site.roomPhotos = {};
+      Object.keys(o.roomPhotos).forEach(function (k) {
+        site.roomPhotos[k] = (o.roomPhotos[k] || []).map(function (r) {
+          var i = kamers0.map(function (x) { return x[0]; }).indexOf(r[0]), v = i >= 0 && rooms.length === kamers0.length ? rooms[i] : null; // vertaalde naam en tekst
+          return [v ? v[0] : r[0], (r[1] || []).map(fotoPad).filter(Boolean), v ? v[1] : r[2] || ''];
+        });
+      });
+    } else site.roomPhotos = { main: ruimtes() };
+    function ruimtes() {
+      var soortVan = window.vhSoort || function () { return ''; };
+      var R = rooms.filter(function (r) { return r && r[0] && !/^extra$/i.test(r[0]); }).map(function (r, i) {
+        var n = rooms.length === kamers0.length ? kamers0[rooms.indexOf(r)] : r;
+        return { naam: r[0], tekst: r[1] || '', soort: soortVan(n[0]), bron: (n[0] + ' ' + (n[1] || '')).toLowerCase(), fotos: [] };
+      });
+      var NAAM = { woon: t('Woonkamer', 'Living room', 'Wohnzimmer'), eet: t('Eethoek', 'Dining area', 'Essbereich'), keuken: t('Keuken', 'Kitchen', 'Küche'),
+        slaap: t('Slaapkamer', 'Bedroom', 'Schlafzimmer'), bad: t('Badkamer', 'Bathroom', 'Badezimmer'), sauna: 'Sauna', buiten: t('Buiten', 'Outside', 'Draußen') };
+      var VAST = { living: 'woon', kitchen: 'keuken', bedroom: 'slaap', terrace: 'buiten' };
+      ['living', 'kitchen', 'bedroom', 'terrace', 'hero', 'extra', 'detail', 'sfeer1', 'sfeer2', 'sfeer3'].forEach(function (k) {
+        if (!have[k]) return;
+        var bij = String(have[k].caption || ''), sr = VAST[k] || soortVan(bij) || (k === 'hero' ? 'buiten' : '');
+        if (!sr) return;
+        var zelfde = R.filter(function (r) { return r.soort === sr; }), doel = zelfde[0];
+        if (sr === 'slaap' && zelfde.length > 1) {
+          // Meer slaapkamers: kies op bijschrift. Is het niet zeker welke het is, dan een eigen regel in plaats van een gok.
+          var past = ['master', 'hoofd', 'grote', 'stapel', 'twee bedden', 'eenpersoons', 'boven', 'beneden', 'kinder', 'zolder'].filter(function (x) { return bij.toLowerCase().indexOf(x) >= 0; });
+          var beste = zelfde.filter(function (r) { return past.some(function (x) { return r.bron.indexOf(x) >= 0 || (x === 'twee bedden' && /twee (eenpersoons|boxsprings|losse|bedden)|2 (eenpersoons|bedden|x 1)/.test(r.bron)); }); });
+          doel = beste.length === 1 ? beste[0] : null;
+        }
+        if (!doel && sr === 'keuken') doel = R.filter(function (r) { return /keuken|kitchen|küche/i.test(r.naam); })[0];
+        if (!doel) { doel = R.filter(function (r) { return r.nieuw && r.soort === sr; })[0]; }
+        if (!doel) { doel = { naam: NAAM[sr], tekst: '', soort: sr, bron: '', fotos: [], nieuw: true }; R.push(doel); }
+        if (doel.fotos.length < 4) doel.fotos.push('img/' + k + '.jpg');
+      });
+      var VOLG = ['woon', 'eet', 'keuken', 'slaap', 'bad', 'sauna', '', 'buiten'];
+      return R.map(function (r, i) { return [VOLG.indexOf(r.soort) * 100 + i, r]; }).sort(function (a, b) { return a[0] - b[0]; })
+        .map(function (x) { return [x[1].naam, x[1].fotos, x[1].tekst]; });
     }
+    // Aantal slaap- en badkamers: wat de eigenaar zelf noemt ("3 slaapkamers", "twee badkamers"), anders de losse kamers in de indeling.
+    var TEL = { twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, negen: 9, tien: 10 };
+    var tel = function (woord) {
+      var re = new RegExp('(\\d+|' + Object.keys(TEL).join('|') + ')\\s+(?:[\\wëéèö]+\\s+){0,2}?' + woord + 's\\b', 'i');
+      var bronnen = [o.size].concat(o.pills || [], [o.houseT, o.intro], kamers0.map(function (r) { return r.join(' '); }), [o.houseP]);
+      for (var i = 0, n = 0; i < bronnen.length && !n; i++) { var x = re.exec(bronnen[i] || ''); if (x) n = TEL[x[1].toLowerCase()] || Number(x[1]); }
+      kamers0.forEach(function (r) { var x = /^\s*(\d+)\b/.exec(r[1] || ''); if (!n && x && new RegExp('^' + woord + 's$', 'i').test(r[0] || '')) n = Number(x[1]); });
+      if (!n && [o.size].concat(o.pills || []).some(function (x) { return new RegExp('\\b1 ' + woord + '\\b', 'i').test(x || ''); })) n = 1;
+      var los = kamers0.filter(function (r) { return new RegExp(woord + '(?!s)', 'i').test(r[0] || '') && (window.vhSoort || String)(r[0]) === (woord === 'slaapkamer' ? 'slaap' : 'bad'); }).length;
+      return Math.max(n > 40 ? 0 : n, los);
+    };
+    var slaap = tel('slaapkamer'), bad = tel('badkamer');
     if (c.floorplan) site.floorplan = c.floorplan;
     else if (!live) {
-      // content.floorplanExample: een algemene voorbeeldplattegrond die beter past dan die van het voorbeeldhuis
-      // ('klein' = 2 slaapkamers en een los gastenverblijf in de tuin, scripts/plattegrond/plan.py).
-      var FPX = { klein: '/voorbeeld/plattegronden/klein-' }[c.floorplanExample];
-      site.floorplanExample = location.origin + (FPX ? FPX + L + '.svg' : '/voorbeeld/' + VB + '/img/plattegrond-' + L + '.svg');
-      site.floorplanNote = t('Voorbeeld van een plattegrond (' + (FPX ? 'niet van dit huis' : 'van een van onze voorbeeldhuizen') + '). Voor jouw huis maken we hem met RoomSketcher, ' +
-        'van een schets, de maten of een filmpje met je telefoon. Gasten klikken dan op een ruimte en zien de foto’s van die kamer.',
-        'Example of a floor plan (' + (FPX ? 'not of this house' : 'from one of our example houses') + '). For your house we make it with RoomSketcher, ' +
-        'from a sketch, the measurements or a short video on your phone. Guests then click on a room and see the photos of that room.',
-        'Beispiel eines Grundrisses (' + (FPX ? 'nicht von diesem Haus' : 'von einem unserer Beispielhäuser') + '). Für Ihr Haus erstellen wir ihn mit RoomSketcher, ' +
-        'aus einer Skizze, den Maßen oder einem kurzen Handyvideo. Gäste klicken dann auf einen Raum und sehen die Fotos dieses Zimmers.');
+      // Algemene voorbeeldplattegrond met gewone kamernamen, naar het aantal slaapkamers (scripts/plattegrond/plan.py).
+      // content.floorplanExample = 'klein' kiest de variant met een los gastenverblijf in de tuin.
+      var maat = o.floorplanExample === 'klein' ? 'klein' : 'huis' + Math.min(5, Math.max(2, slaap || Math.ceil((guests || 6) / 2)));
+      site.floorplanExample = location.origin + '/voorbeeld/plattegronden/' + maat + '-' + L + '.svg';
+      site.floorplanNote = t('Dit is een voorbeeldtekening, niet de indeling van dit huis. Voor jouw huis maken we de echte, van een schets, de maten of een filmpje met je telefoon.',
+        'This is an example drawing, not the layout of this house. For your house we make the real one, from a sketch, the measurements or a short video on your phone.',
+        'Dies ist eine Beispielzeichnung, nicht die Aufteilung dieses Hauses. Für Ihr Haus erstellen wir die echte, aus einer Skizze, den Maßen oder einem kurzen Handyvideo.');
     }
 
     /* ---------- Inventaris: alles wat je wilt weten ---------- */
-    var slaap = rooms.filter(function (r) { return /slaap|kamer|bedroom|chambre/i.test(r[0] || '') && !/bad|woon/i.test(r[0] || ''); }).length;
-    var badM = /(\d+)\s*badkamers?/.exec(txt);
-    var bad = badM ? Number(badM[1]) : rooms.filter(function (r) { return /badkamer|douche/i.test(r[0] || ''); }).length;
-    var nSlaap = function (n) { return n + t(' slaapkamers', n > 1 ? ' bedrooms' : ' bedroom', ' Schlafzimmer'); };
+    var nSlaap = function (n) { return n + t(n > 1 ? ' slaapkamers' : ' slaapkamer', n > 1 ? ' bedrooms' : ' bedroom', ' Schlafzimmer'); };
     var nBad = function (n) { return n + (n > 1 ? t(' badkamers', ' bathrooms', ' Bäder') : t(' badkamer', ' bathroom', ' Bad')); };
     var nGast = function (n) { return n + t(' gasten', ' guests', ' Gäste'); };
     var voorN = guests ? t('Voor ', 'For ', 'Für ') + guests + t(' personen', ' people', ' Personen') : '';
     if (leeg(site.amen)) {
       var j = function (re) { return heeft(re) ? 'ja' : '?'; };
+      // Toelichting bij iets wat er is: alleen wat uit de eigen tekst blijkt, nooit een open vraag of een keuzelijst.
+      var als = function (re, tekst) { return heeft(re) ? tekst : ''; };
       site.amen = [
         [t('Slapen', 'Sleeping', 'Schlafen'), have.bedroom ? ['bedroom'] : [], [['bed-double', t('Bedden', 'Beds', 'Betten'), guests || slaap ? 'ja' : '?', (slaap ? nSlaap(slaap) : '') + (slaap && guests ? t(' voor ', ' for ', ' für ') : '') + (guests ? nGast(guests) : ''), ''],
-          ['bed', t('Beddengoed en handdoeken', 'Bed linen and towels', 'Bettwäsche und Handtücher'), j(/beddengoed|handdoek|linnen/), t('Inbegrepen of zelf meenemen', 'Included or bring your own', 'Inklusive oder selbst mitbringen'), ''],
-          ['baby', t('Babybedje en kinderstoel', 'Cot and high chair', 'Babybett und Hochstuhl'), j(/babybed|kinderstoel|baby/), '', 'kids']]],
+          ['bed', t('Beddengoed en handdoeken', 'Bed linen and towels', 'Bettwäsche und Handtücher'), j(/(beddengoed|bedlinnen|handdoeken)[^.]{0,30}(inbegrepen|inclusief)|(inclusief|met) (beddengoed|bedlinnen|handdoeken)/), '', ''],
+          ['baby', t('Babybedje en kinderstoel', 'Cot and high chair', 'Babybett und Hochstuhl'), j(/babybed|kinderbed|kinderstoel/), '', 'kids']]],
         [t('Badkamers', 'Bathrooms', 'Badezimmer'), [], [['bath', t('Badkamers', 'Bathrooms', 'Badezimmer'), bad ? 'ja' : '?', bad ? nBad(bad) : '', 'ouderen'], ['wind', t('Föhn', 'Hairdryer', 'Föhn'), j(/f[öo]hn|haardroger/), '', '']]],
         [t('Keuken', 'Kitchen', 'Küche'), have.kitchen ? ['kitchen'] : [], [['utensils', t('Borden, bestek en pannen', 'Plates, cutlery and pans', 'Geschirr, Besteck und Töpfe'), 'ja', voorN, ''],
-          ['refrigerator', t('Vaatwasser', 'Dishwasher', 'Geschirrspüler'), j(/vaatwas/), '', ''], ['coffee', t('Koffiezetapparaat', 'Coffee maker', 'Kaffeemaschine'), j(/koffie|nespresso|senseo/), t('Filter, pads of bonen', 'Filter, pods or beans', 'Filter, Pads oder Bohnen'), ''],
-          ['microwave', t('Oven en magnetron', 'Oven and microwave', 'Backofen und Mikrowelle'), j(/oven|magnetron/), '', ''], ['users', t('Eettafel', 'Dining table', 'Esstisch'), 'ja', voorN, '']]],
-        [t('Wassen', 'Laundry', 'Wäsche'), [], [['washing-machine', t('Wasmachine', 'Washing machine', 'Waschmaschine'), j(/wasmachine/), '', ''], ['wind', t('Droger', 'Dryer', 'Trockner'), j(/droger/), '', ''], ['shirt', t('Strijkijzer en -plank', 'Iron and ironing board', 'Bügeleisen und -brett'), j(/strijk/), '', '']]],
+          ['refrigerator', t('Vaatwasser', 'Dishwasher', 'Geschirrspüler'), j(/vaatwas|afwasmachine/), '', ''], ['coffee', t('Koffiezetapparaat', 'Coffee maker', 'Kaffeemaschine'), j(/koffie|nespresso|senseo/), als(/nespresso/, 'Nespresso') || als(/senseo/, 'Senseo') || als(/dolce gusto/, 'Dolce Gusto'), ''],
+          ['microwave', t('Oven', 'Oven', 'Backofen'), j(/(^|[^a-z])(combi-?)?oven\b/), '', ''], ['microwave', t('Magnetron', 'Microwave', 'Mikrowelle'), j(/magnetron|microgolf/), '', ''], ['users', t('Eettafel', 'Dining table', 'Esstisch'), 'ja', voorN, '']]],
+        [t('Wassen', 'Laundry', 'Wäsche'), [], [['washing-machine', t('Wasmachine', 'Washing machine', 'Waschmaschine'), j(/wasmachine/), '', ''], ['wind', t('Droger', 'Dryer', 'Trockner'), j(/(was)?droger|droogkast/), '', ''], ['shirt', t('Strijkijzer en -plank', 'Iron and ironing board', 'Bügeleisen und -brett'), j(/strijk/), '', '']]],
         [t('Warmte en koeling', 'Heating and cooling', 'Heizung und Kühlung'), have.living ? ['living'] : [], soort === 'berg'
           ? [['heater', t('Verwarming', 'Heating', 'Heizung'), 'ja', '', 'ouderen'], ['flame', t('Houtkachel of open haard', 'Wood stove or fireplace', 'Holzofen oder Kamin'), j(/kachel|open haard|haard/), '', ''], ['heater', 'Sauna', j(/sauna/), '', 'sport'], ['thermometer', t('Vloerverwarming', 'Underfloor heating', 'Fußbodenheizung'), j(/vloerverwarming/), '', 'ouderen']]
-          : [['snowflake', t('Airco', 'Air conditioning', 'Klimaanlage'), j(/airco|airconditioning/), t('In de slaapkamers?', 'In the bedrooms?', 'In den Schlafzimmern?'), 'ouderen,kids'], ['wind', t('Ventilatoren', 'Fans', 'Ventilatoren'), j(/ventilator/), '', ''], ['flame', t('Open haard', 'Fireplace', 'Kamin'), j(/open haard|haard|kachel/), t('Voor koele avonden', 'For cool evenings', 'Für kühle Abende'), ''], ['heater', t('Verwarming', 'Heating', 'Heizung'), j(/verwarming/), t('Voor voor- en naseizoen', 'For spring and autumn', 'Für Vor- und Nachsaison'), '']]],
-        [t('Wifi en media', 'Wifi and media', 'WLAN und Medien'), [], [['wifi', t('Wifi', 'Wifi', 'WLAN'), j(/wifi|internet|glasvezel/), t('Snelheid volgt', 'Speed to follow', 'Geschwindigkeit folgt'), 'tieners,werk'], ['tv', t('TV en zenders', 'TV and channels', 'TV und Sender'), j(/\btv\b|televisie|netflix/), t('NL-zenders?', 'Which channels?', 'Welche Sender?'), 'tieners'], ['laptop', t('Werkplek', 'Workspace', 'Arbeitsplatz'), j(/werkplek|bureau/), '', 'werk']]],
+          : [['snowflake', t('Airco', 'Air conditioning', 'Klimaanlage'), j(/airco|airconditioning/), als(/airco[^.,;]{0,25}(slaapkamers|kamers)|slaapkamers met airco/, t('In de slaapkamers', 'In the bedrooms', 'In den Schlafzimmern')), 'ouderen,kids'], ['wind', t('Ventilatoren', 'Fans', 'Ventilatoren'), j(/ventilator/), '', ''], ['flame', t('Open haard', 'Fireplace', 'Kamin'), j(/open haard|haard|kachel/), '', ''], ['heater', t('Verwarming', 'Heating', 'Heizung'), j(/(centrale|vloer)?verwarming/), '', '']]],
+        [t('Wifi en media', 'Wifi and media', 'WLAN und Medien'), [], [['wifi', t('Wifi', 'Wifi', 'WLAN'), j(/wifi|internet|glasvezel/), als(/glasvezel/, t('Glasvezel', 'Fibre', 'Glasfaser')), 'tieners,werk'], ['tv', t('TV en zenders', 'TV and channels', 'TV und Sender'), j(/\b(smart-?)?tv\b|televisie|netflix/), als(/netflix/, 'Netflix'), 'tieners'], ['laptop', t('Werkplek', 'Workspace', 'Arbeitsplatz'), j(/werkplek|bureau/), '', 'werk']]],
         [t('Buiten en vervoer', 'Outdoors and getting around', 'Draußen und unterwegs'), have.terrace ? ['terrace'] : [], [['sun', t('Terras of tuin', 'Terrace or garden', 'Terrasse oder Garten'), j(/terras|tuin|balkon|veranda/), '', ''],
-          heeft(/zwembad|pool/) ? ['waves', t('Zwembad', 'Swimming pool', 'Pool'), 'ja', '', 'kids,sport'] : ['flame', t('Barbecue', 'Barbecue', 'Grill'), j(/bbq|barbecue/), '', ''],
-          ['car', t('Parkeren', 'Parking', 'Parken'), j(/parkeer|parking|garage|oprit/), '', ''], ['plug-zap', t('Laadpunt elektrische auto', 'EV charging point', 'Ladestation für E-Autos'), j(/laadpunt|laadpaal/), '', '']]
-          .concat(supermarkt ? [['shopping-basket', isSuper ? t('Supermarkt', 'Supermarket', 'Supermarkt') : t('Winkel in de buurt', 'Shop nearby', 'Geschäft in der Nähe'), 'ja', supermarkt.name + t(' op ', ', ', ', ') + w(supermarkt.distance), '']] : [])],
-        [t('Veiligheid', 'Safety', 'Sicherheit'), [], [['bell-ring', t('Rookmelders', 'Smoke alarms', 'Rauchmelder'), '?', '', 'kids'], ['fire-extinguisher', t('Brandblusser', 'Fire extinguisher', 'Feuerlöscher'), '?', '', ''], ['cross', t('EHBO-doos', 'First aid kit', 'Erste-Hilfe-Kasten'), '?', '', 'kids'], ['shield-check', t('Traphekje en stopcontactbeveiliging', 'Stair gate and socket covers', 'Treppenschutzgitter und Steckdosenschutz'), '?', '', 'kids']]],
+          heeft(/zwembad|\bpool\b/) ? ['waves', t('Zwembad', 'Swimming pool', 'Pool'), 'ja', als(/verwarmd zwembad/, t('Verwarmd', 'Heated', 'Beheizt')), 'kids,sport'] : ['flame', t('Barbecue', 'Barbecue', 'Grill'), j(/bbq|barbecue/), '', ''],
+          ['car', t('Parkeren', 'Parking', 'Parken'), j(/parke(er|re)|parking|garage|\boprit\b/), als(/gratis parke/, t('Gratis', 'Free', 'Kostenlos')), ''], ['plug-zap', t('Laadpunt elektrische auto', 'EV charging point', 'Ladestation für E-Autos'), j(/laadpunt|laadpaal/), '', '']]
+          .concat(supermarkt ? [['shopping-basket', isSuper ? t('Supermarkt', 'Supermarket', 'Supermarkt') : t('Winkel in de buurt', 'Shop nearby', 'Geschäft in der Nähe'), 'ja', supermarkt.name + (precies ? t(' op ', ', ', ', ') + w(supermarkt.distance) : ''), '']] : [])],
+        [t('Veiligheid', 'Safety', 'Sicherheit'), [], [['bell-ring', t('Rookmelders', 'Smoke alarms', 'Rauchmelder'), j(/rookmelder/), '', 'kids'], ['fire-extinguisher', t('Brandblusser', 'Fire extinguisher', 'Feuerlöscher'), j(/brandblus/), '', ''], ['cross', t('EHBO-doos', 'First aid kit', 'Erste-Hilfe-Kasten'), '?', '', 'kids'], ['shield-check', t('Traphekje', 'Stair gate', 'Treppenschutzgitter'), j(/traphek/), '', 'kids']]],
       ];
     }
     if (!site.facts || site.facts.length < 3) {
@@ -190,8 +237,8 @@
       if (heeft(/sauna/)) F.push(['heater', 'Sauna']);
       if (heeft(/airco/)) F.push(['snowflake', t('Airco', 'Air conditioning', 'Klimaanlage')]);
       if (heeft(/wifi|internet/)) F.push(['wifi', t('Wifi', 'Wifi', 'WLAN')]);
-      if (supermarkt) F.push(['shopping-basket', (isSuper ? t('Supermarkt ', 'Supermarket ', 'Supermarkt ') : t('Winkel ', 'Shop ', 'Geschäft ')) + w(supermarkt.distance)]);
-      var r0 = restaurants[0]; if (r0 && F.length < 6) F.push(['utensils', 'Restaurant ' + w(String(r0[2] || '').split(' · ').pop())]);
+      if (supermarkt && precies) F.push(['shopping-basket', (isSuper ? t('Supermarkt ', 'Supermarket ', 'Supermarkt ') : t('Winkel ', 'Shop ', 'Geschäft ')) + w(supermarkt.distance)]);
+      var r0 = restaurants[0]; if (r0 && precies && F.length < 6) F.push(['utensils', 'Restaurant ' + w(String(r0[2] || '').split(' · ').pop())]);
       site.facts = F.slice(0, 6);
     }
 
@@ -227,7 +274,7 @@
             [t('Wat te doen rond ', 'Things to do around ', 'Was man rund um ') + P + t('', '', ' unternehmen kann'), doen.length ? doen.slice(0, 4).map(function (p) { return p.name + ' (' + w(p.distance) + ')'; }).join(', ') : t('Uitjes, wandelingen en plekken die jullie zelf aanraden', 'Outings, walks and places you recommend yourselves', 'Ausflüge, Wanderungen und Orte, die Sie selbst empfehlen')],
             [t('Wanneer kom je naar ' + R + '?', 'When to come to ' + R + '?', 'Wann kommt man am besten nach ' + R + '?'), t('Per seizoen wat er te doen is, met het klimaatoverzicht van deze site', 'What to do in each season, with the climate overview on this site', 'Was es je Saison zu tun gibt, mit der Klimaübersicht dieser Website')],
             [t('Een week met kinderen, met vrienden of met z’n tweeën', 'A week with kids, with friends or as a couple', 'Eine Woche mit Kindern, mit Freunden oder zu zweit'), t('Wat werkt voor welke groep, met tips uit jouw ervaring', 'What works for which group, with tips from your experience', 'Was für welche Gruppe passt, mit Tipps aus Ihrer Erfahrung')]],
-          bron: eten.length || doen.length ? t('Adressen uit OpenStreetMap, afstand vanaf het huis.', 'Addresses from OpenStreetMap, distance from the house.', 'Adressen aus OpenStreetMap, Entfernung ab dem Haus.') : '' },
+          bron: eten.length || doen.length ? t('Adressen uit OpenStreetMap, ', 'Addresses from OpenStreetMap, ', 'Adressen aus OpenStreetMap, ') + vanaf + '.' : '' },
         { kicker: t('Waarom', 'Why', 'Warum'), t: t('Waarom een blog op je eigen site?', 'Why a blog on your own site?', 'Warum ein Blog auf der eigenen Website?'), img: img(2, ['living', 'kitchen']), alt: N,
           intro: t('Een blog zorgt dat gasten je vinden zonder dat je voor advertenties betaalt.', 'A blog helps guests find you without paying for ads.', 'Ein Blog sorgt dafür, dass Gäste Sie finden, ohne dass Sie für Werbung zahlen.'),
           body: [t('Mensen zoeken op Google en in AI-assistenten naar ‘vakantiehuis ' + P + '’ of ‘wat te doen in ' + R + '’. Een site met echte, actuele stukken over de plek komt daar hoger.',
@@ -245,9 +292,9 @@
     /* ---------- Alleen op voorbeeldsites ---------- */
     if (leeg(data.tips)) {
       var T = [];
-      if (restaurants[0]) T.push([t('Uit eten', 'Eating out', 'Essen gehen'), restaurants[0][0] + ' (' + w(restaurants[0][1]).toLowerCase() + ')' + t(' ligt op ', ' is ', ' liegt ') + w(String(restaurants[0][2] || '').split(' · ').pop()) + t('. Hier zet je je eigen favoriet, met waarom.', ' away. Here you put your own favourite, and why.', ' entfernt. Hier steht Ihr eigener Favorit, mit Begründung.')]);
-      if (doen[0]) T.push([t('Even weg', 'A day out', 'Ein Ausflug'), doen[0].name + t(' ligt op ', ' is ', ' liegt ') + w(doen[0].distance) + t('. Hier vertel je wat jullie zelf het liefst doen.', ' away. Here you tell guests what you like to do yourselves.', ' entfernt. Hier erzählen Sie, was Sie selbst am liebsten machen.')]);
-      if (supermarkt) T.push([t('Boodschappen', 'Groceries', 'Einkaufen'), supermarkt.name + t(' ligt op ', ' is ', ' liegt ') + w(supermarkt.distance) + t('. Handig voor de eerste avond.', ' away. Handy for the first evening.', ' entfernt. Praktisch für den ersten Abend.')]);
+      if (restaurants[0]) T.push([t('Uit eten', 'Eating out', 'Essen gehen'), restaurants[0][0] + ' (' + w(restaurants[0][1]).toLowerCase() + ')' + ligt(String(restaurants[0][2] || '').split(' · ').pop()) + t('. Hier zet je je eigen favoriet, met waarom.', '. Here you put your own favourite, and why.', '. Hier steht Ihr eigener Favorit, mit Begründung.')]);
+      if (doen[0]) T.push([t('Even weg', 'A day out', 'Ein Ausflug'), doen[0].name + ligt(doen[0].distance) + t('. Hier vertel je wat jullie zelf het liefst doen.', '. Here you tell guests what you like to do yourselves.', '. Hier erzählen Sie, was Sie selbst am liebsten machen.')]);
+      if (supermarkt) T.push([t('Boodschappen', 'Groceries', 'Einkaufen'), supermarkt.name + ligt(supermarkt.distance) + t('. Handig voor de eerste avond.', '. Handy for the first evening.', '. Praktisch für den ersten Abend.')]);
       if (!T.length) T.push([t('Tip van de eigenaar', 'Tip from the owner', 'Tipp des Eigentümers'), t('Hier vertelt de eigenaar wat jullie zelf het liefst doen in ' + P + '.', 'Here the owner tells guests what they like to do in ' + P + '.', 'Hier erzählt der Eigentümer, was er selbst in ' + P + ' am liebsten macht.')]);
       data.tips = T;
     }

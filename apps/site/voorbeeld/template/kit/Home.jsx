@@ -334,9 +334,10 @@ function HomeScreen(p) {
     <window.VHSfeer m={m} />
     <Availability {...p} />
     {window.VHDirect && <window.VHDirect m={m} lang={p.lang} onNav={p.onNav} />}
-    <window.VHPractical m={m} />
+    <window.VHPractical m={m} n={p.n} />
     <Reviews {...p} />
     <Area {...p} />
+    <window.VHLigging m={m} house={house} lang={p.lang} />
     <window.VHFood m={m} compact onNav={p.onNav} />
     {window.VH_DATA.events.length > 0 && <Agenda m={m} lang={p.lang} />}
     {window.VHBlog && <window.VHBlog m={m} />}
