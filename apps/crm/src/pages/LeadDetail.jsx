@@ -12,7 +12,7 @@ import { EVENT_LABELS, INTEREST, ontwerpTekst, trechterTekst, platformLabel, STA
 function eventText(ev) {
   const d = ev.data || {}
   if (ev.kind === 'ontwerp_gekozen') return ontwerpTekst(d)
-  if (ev.kind === 'ontwerp_gestart') return trechterTekst(d)
+  if (ev.kind === 'ontwerp_gestart') return trechterTekst(ev.ontwerp_trechter?.stappen)
   if (ev.kind === 'preview_bekeken') return d.maak ? 'Via de link met Maak hem van jou' : ''
   if (ev.kind === 'status') return `${statusLabel(d.van)} → ${statusLabel(d.naar)}`
   if (ev.kind === 'notitie') return d.tekst
@@ -41,7 +41,7 @@ export default function LeadDetail({ profile }) {
   const load = useCallback(async () => {
     const [o, ev, t] = await Promise.all([
       supabase.from('owners').select('*, houses(*), assigned:profiles!owners_assigned_to_fkey(full_name)').eq('id', id).maybeSingle(),
-      supabase.from('events').select('id, kind, data, created_at, actor').eq('owner_id', id).order('created_at', { ascending: false }),
+      supabase.from('events').select('id, kind, data, created_at, actor, ontwerp_trechter(stappen)').eq('owner_id', id).order('created_at', { ascending: false }),
       supabase.from('tasks').select('id, title, due_at, done_at').eq('owner_id', id).order('done_at', { nullsFirst: true }).order('due_at'),
     ])
     if (o.error) setError(o.error.message)

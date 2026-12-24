@@ -71,9 +71,8 @@ const ONTWERP = {
   url: { ja: 'heeft webadres', nee: 'geen webadres', weetniet: 'weet webadres niet' }, inrichten: { zelf: 'richt zelf in', samen: 'wil samen inrichten' },
   wensen: { omgeving: 'weer en omgeving', reviews: 'reviews', map: 'welkomstmap', prijzen: 'prijzen naar platforms', inbox: 'gasteninbox', dynamisch: 'dynamische prijzen', promotie: 'promotie' },
 }
-// Hoe ver een eigenaar in het paneel kwam en wat er gewijzigd is (event ontwerp_gestart, rpc preview_ontwerp).
-export function trechterTekst(d) {
-  const s = d.stappen
+// Hoe ver een eigenaar in het paneel kwam en wat er gewijzigd is (tabel ontwerp_trechter, rpc preview_ontwerp).
+export function trechterTekst(s) {
   if (!s) return ''
   const vragen = ['kanaal', 'accounts', 'url', 'inrichten', 'wensen'].filter((k) => s[k]).length
   const tot = s.advies ? 'het advies' : s.zie_vragen || vragen ? 'de vragen' : s.zie_foto || s.foto ? 'de foto' : s.zie_kleur || s.kleur ? 'de kleur' : 'de sfeer'
