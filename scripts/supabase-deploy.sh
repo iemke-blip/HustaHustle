@@ -62,6 +62,7 @@ mail-verzenden
 resend-webhook --no-verify-jwt
 opbrengst-rapport --no-verify-jwt
 proefsite --no-verify-jwt
+lead-melding --no-verify-jwt
 boeken --no-verify-jwt
 LIJST
 

@@ -71,6 +71,16 @@ const ONTWERP = {
   url: { ja: 'heeft webadres', nee: 'geen webadres', weetniet: 'weet webadres niet' }, inrichten: { zelf: 'richt zelf in', samen: 'wil samen inrichten' },
   wensen: { omgeving: 'weer en omgeving', reviews: 'reviews', map: 'welkomstmap', prijzen: 'prijzen naar platforms', inbox: 'gasteninbox', dynamisch: 'dynamische prijzen', promotie: 'promotie' },
 }
+// Hoe ver een eigenaar in het paneel kwam en wat er gewijzigd is (event ontwerp_gestart, rpc preview_ontwerp).
+export function trechterTekst(d) {
+  const s = d.stappen
+  if (!s) return ''
+  const vragen = ['kanaal', 'accounts', 'url', 'inrichten', 'wensen'].filter((k) => s[k]).length
+  const tot = s.advies ? 'het advies' : s.zie_vragen || vragen ? 'de vragen' : s.zie_foto || s.foto ? 'de foto' : s.zie_kleur || s.kleur ? 'de kleur' : 'de sfeer'
+  const gewijzigd = ['sfeer', 'kleur', 'foto'].filter((k) => s[k]).map((k) => `${k} ${s[k]}x`)
+  return [`Kwam tot ${tot}`, gewijzigd.length ? `Wijzigde ${gewijzigd.join(', ')}` : 'Wijzigde niets aan het ontwerp',
+    vragen && `Beantwoordde ${vragen} ${vragen === 1 ? 'vraag' : 'vragen'}`, s.pakket && 'Bekeek ook het andere pakket'].filter(Boolean).join('. ')
+}
 export function ontwerpTekst(d) {
   const a = d.antwoorden || {}
   return [
