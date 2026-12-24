@@ -8,11 +8,11 @@ const { CalendarMonth, StickyBookBar } = NS;
 const { vhS } = window;
 const I = window.VH_I18N;
 const W = {
-  nl: { huis: 'Het huis', prijs: 'Prijzen', ligging: 'Ligging', kies: 'Kies je data', kijk: 'Scroll en loop mee', is: 'Wat er is', kamers: 'Alle foto’s per kamer', vanaf: 'Vanaf', nacht: 'per nacht', prijsT: 'Prijzen', wanneer: 'Wanneer kom je?', buurt: 'In de buurt', meer: 'Meer over de omgeving', eig: 'Je huurt rechtstreeks van de eigenaar.', eigN: n => 'Je huurt rechtstreeks van ' + n + '.', menu: 'Op deze pagina', schets: 'Voorbeeldtekening. De kamers en maten komen van de eigenaar, de plaats van de muren is een schets.', bekijk: 'Bekijken', beheer: 'Voor de eigenaar', door: 'Gemaakt door Huusta',
+  nl: { huis: 'Het huis', prijs: 'Prijzen', ligging: 'Ligging', kies: 'Kies je data', kijk: 'Scroll en loop mee', is: 'Wat er is', kamers: 'Alle foto’s per kamer', vanaf: 'Vanaf', nacht: 'per nacht', prijsT: 'Prijzen', wanneer: 'Wanneer kom je?', buurt: 'In de buurt', meer: 'Meer over de omgeving', eig: 'Je huurt rechtstreeks van de eigenaar.', eigN: n => 'Je huurt rechtstreeks van ' + n + '.', menu: 'Op deze pagina', schets: 'Voorbeeldtekening. De kamers en maten komen van de eigenaar, de plaats van de muren is een schets.', vrij: 'Voorbeeldtekening. De kamers komen van de eigenaar, de indeling en de maten zijn een schets.', bekijk: 'Bekijken', beheer: 'Voor de eigenaar', door: 'Gemaakt door Huusta',
     balk: n => 'Voorbeeld voor ' + n + '.', balk2: 'Je gasten zien deze balk niet, en de site is nog niet openbaar.', mis: 'Wat missen we nog?', kaart: 'Tik op een kamer' },
-  en: { huis: 'The house', prijs: 'Prices', ligging: 'Location', kies: 'Pick your dates', kijk: 'Scroll and walk along', is: 'What’s here', kamers: 'All photos by room', vanaf: 'From', nacht: 'per night', prijsT: 'Prices', wanneer: 'When are you coming?', buurt: 'Nearby', meer: 'More about the area', eig: 'You rent directly from the owner.', eigN: n => 'You rent directly from ' + n + '.', menu: 'On this page', schets: 'Example drawing. Rooms and sizes come from the owner, the position of the walls is a sketch.', bekijk: 'View', beheer: 'For the owner', door: 'Made by Huusta',
+  en: { huis: 'The house', prijs: 'Prices', ligging: 'Location', kies: 'Pick your dates', kijk: 'Scroll and walk along', is: 'What’s here', kamers: 'All photos by room', vanaf: 'From', nacht: 'per night', prijsT: 'Prices', wanneer: 'When are you coming?', buurt: 'Nearby', meer: 'More about the area', eig: 'You rent directly from the owner.', eigN: n => 'You rent directly from ' + n + '.', menu: 'On this page', schets: 'Example drawing. Rooms and sizes come from the owner, the position of the walls is a sketch.', vrij: 'Example drawing. The rooms come from the owner, the layout and sizes are a sketch.', bekijk: 'View', beheer: 'For the owner', door: 'Made by Huusta',
     balk: n => 'Preview for ' + n + '.', balk2: 'Your guests don’t see this bar, and the site isn’t public yet.', mis: 'What’s still missing?', kaart: 'Tap a room' },
-  de: { huis: 'Das Haus', prijs: 'Preise', ligging: 'Lage', kies: 'Daten wählen', kijk: 'Scrollen und mitgehen', is: 'Was es gibt', kamers: 'Alle Fotos nach Raum', vanaf: 'Ab', nacht: 'pro Nacht', prijsT: 'Preise', wanneer: 'Wann kommen Sie?', buurt: 'In der Nähe', meer: 'Mehr über die Umgebung', eig: 'Sie mieten direkt beim Eigentümer.', eigN: n => 'Sie mieten direkt bei ' + n + '.', menu: 'Auf dieser Seite', schets: 'Beispielzeichnung. Räume und Maße stammen vom Eigentümer, die Lage der Wände ist eine Skizze.', bekijk: 'Ansehen', beheer: 'Für den Eigentümer', door: 'Erstellt von Huusta',
+  de: { huis: 'Das Haus', prijs: 'Preise', ligging: 'Lage', kies: 'Daten wählen', kijk: 'Scrollen und mitgehen', is: 'Was es gibt', kamers: 'Alle Fotos nach Raum', vanaf: 'Ab', nacht: 'pro Nacht', prijsT: 'Preise', wanneer: 'Wann kommen Sie?', buurt: 'In der Nähe', meer: 'Mehr über die Umgebung', eig: 'Sie mieten direkt beim Eigentümer.', eigN: n => 'Sie mieten direkt bei ' + n + '.', menu: 'Auf dieser Seite', schets: 'Beispielzeichnung. Räume und Maße stammen vom Eigentümer, die Lage der Wände ist eine Skizze.', vrij: 'Beispielzeichnung. Die Räume stammen vom Eigentümer, Aufteilung und Maße sind eine Skizze.', bekijk: 'Ansehen', beheer: 'Für den Eigentümer', door: 'Erstellt von Huusta',
     balk: n => 'Vorschau für ' + n + '.', balk2: 'Ihre Gäste sehen diese Leiste nicht, und die Website ist noch nicht öffentlich.', mis: 'Was fehlt noch?', kaart: 'Raum antippen' }
 };
 const CSS = `
@@ -74,6 +74,9 @@ const CSS = `
 .he-klein{font-size:15px;line-height:1.5;color:var(--text-2);margin-top:22px;max-width:46em}.he-klik:focus-visible{outline:none;box-shadow:none;stroke:var(--accent);stroke-width:.08}
 @keyframes he-in{from{opacity:0;transform:scale(1.05)}}
 
+.he-3d.nacht{background:var(--he-nacht);color:#fff;--border-strong:#fff;--text-2:#d9dbe6;--accent:#fff}
+.he-geel{background:var(--he-vlak)}
+
 /* Ondergaande zon */
 .he-zon{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#2f3f7c 0%,#6a62a0 34%,#c9808f 66%,#f6b071 100%);padding-block:clamp(80px,10vw,150px) 0}
 .he-zon .bol{position:absolute;left:62%;top:0;width:clamp(150px,21vw,330px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff6d6 0 42%,#ffd98c 70%,#ffc56e 100%);transform:translateY(calc(var(--p,.5)*min(92vw,1150px) - 60px));will-change:transform}
@@ -113,6 +116,7 @@ function useScenes(ref, sleutel) {
       const r = x.getBoundingClientRect(), vh = innerHeight, vast = x.dataset.scene === 'vast';
       let p = vast ? -r.top / Math.max(1, r.height - vh) : x.dataset.scene === 'lees' ? (vh * .88 - r.top) / (r.height + vh * .3) : (vh - r.top) / (vh + r.height);
       p = Math.max(0, Math.min(1, p));
+      if (x.dataset.licht) return window.VHZomerDagZet(x, p);
       x.style.setProperty('--p', p.toFixed(4));
       if (x.classList.contains('boog')) x.style.setProperty('--q', Math.min(1, p * 1.35).toFixed(4));
       const t = x.querySelector('[data-tel]'); if (t) { const q = Math.min(1, p * 1.12), n = Math.round(Number(t.dataset.tel) * (1 - q)); t.textContent = n > 0 ? t.dataset.voor + n + t.dataset.na : t.dataset.klaar; }
@@ -133,17 +137,19 @@ function helften(naam) {
   for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), d = Math.max(a.length, b.length); if (d < v) { v = d; best = [a, b]; } }
   return best;
 }
+const Nav = ({ X, house, lang, setLang, naar }) => <nav className="he-nav" aria-label={X.menu}><span>{[house.place, house.region].filter((x, i, l) => x && l.indexOf(x) === i).join(', ')}</span>
+        {[['huis', X.huis], ['prijs', X.prijs], ['ligging', X.ligging]].map(([k, l]) => <button key={k} className="he-link naar" onClick={() => naar('home#' + k)}>{l}</button>)}
+        <div className="he-taal" role="group" aria-label="Taal / Language">{['nl', 'de', 'en'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l}</button>)}</div>
+        <button className="he-knop wit" onClick={() => naar('home#beschikbaarheid')}>{X.kies}</button></nav>;
 function Op({ HE, T, X, house, lang, setLang, naar }) {
+  if (HE.dag) return <window.VHZomerDag stappen={HE.dag} naam={house.name.replace(/\s*\([^)]*\)/g, '').trim()} kop={T.kop} punten={T.punten || []} hint={X.kijk} nav={<Nav X={X} house={house} lang={lang} setLang={setLang} naar={naar} />} />;
   const [a, b] = helften(house.name), lang1 = Math.max(a.length, b.length, 5), heel = a + (b ? ' ' + b : '');
   const maat = 'min(' + (32 / lang1).toFixed(2) + 'vw, 120px)', mob = 'min(' + (172 / Math.max(heel.length, 9)).toFixed(2) + 'vw, 76px)';
   return <header className={'he-op' + (HE.deur ? '' : ' boog')} data-scene="vast">
     <div className={'he-podium' + (HE.deur ? ' deuren' : '')}>
       <img className="beeld" src={HE.top.src} alt={HE.top.bij || heel} fetchpriority="high" style={HE.deur ? { transformOrigin: HE.deur.punt[0] + '% ' + HE.deur.punt[1] + '%' } : null} />
       {HE.deur && <img className="binnen" src={HE.deur.binnen.src} alt={HE.deur.binnen.bij} decoding="async" />}
-      <nav className="he-nav" aria-label={X.menu}><span>{[house.place, house.region].filter((x, i, l) => x && l.indexOf(x) === i).join(', ')}</span>
-        {[['huis', X.huis], ['prijs', X.prijs], ['ligging', X.ligging]].map(([k, l]) => <button key={k} className="he-link naar" onClick={() => naar('home#' + k)}>{l}</button>)}
-        <div className="he-taal" role="group" aria-label="Taal / Language">{['nl', 'de', 'en'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l}</button>)}</div>
-        <button className="he-knop wit" onClick={() => naar('home#beschikbaarheid')}>{X.kies}</button></nav>
+      <Nav X={X} house={house} lang={lang} setLang={setLang} naar={naar} />
       <h1 aria-label={heel}>
         <span className="he-deur l"><span className="he-naam een-m" style={{ fontSize: mob }}>{heel}</span><span className="he-naam twee" style={{ fontSize: maat }}>{a}</span><span className="he-kop">{T.kop}</span></span>
       </h1>
@@ -155,14 +161,14 @@ function Op({ HE, T, X, house, lang, setLang, naar }) {
 }
 function Plan({ plan, h, X, lang }) {
   const K = plan.lagen.flatMap(l => l.kamers.concat(l.buiten || [])).filter(k => k.n), [id, setId] = React.useState(plan.start || K[0].id), k = K.find(x => x.id === id) || K[0], w = o => (o && (o[lang] || o.nl)) || '';
-  return <section className="he-3d" id="huis"><div className="he-w">
+  return <section className={'he-3d' + (plan.nacht ? ' nacht' : '')} id="huis"><div className="he-w">
     <div className="g"><window.VHHuis3D plan={plan} taal={lang} actief={k.id} kies={setId} />
       <div className="he-kamer"><Tekst {...h} />
         {k.foto && <div className="f"><img key={k.foto} src={'img/' + k.foto + '.jpg'} alt={w(k.n)} /></div>}
         <div aria-live="polite"><h3>{w(k.n)}</h3><p>{w(k.s)}</p></div>
         <div className="he-keus" role="group" aria-label={X.kaart}>{K.map(x => <button key={x.id} aria-pressed={x.id === k.id} onClick={() => setId(x.id)}>{w(x.n)}</button>)}</div>
       </div></div>
-    {plan.schets && <p className="he-klein">{X.schets}</p>}
+    {plan.schets && <p className="he-klein">{plan.schets === 'vrij' ? X.vrij : X.schets}</p>}
   </div></section>;
 }
 function Hoofdstuk({ h, i, HE, X, lang }) {
@@ -180,10 +186,11 @@ const datum = (d, lang) => new Date(d + 'T12:00').toLocaleDateString(lang === 'e
 const euro = n => '€ ' + Math.round(n).toLocaleString('nl-NL');
 function Prijs({ HE, T, X, lang, house }) {
   const P = T.prijs || {}, S = HE.seizoenen, kol = P.kolommen || (S.length > 1 && S.length < 7 ? S.map(s => [datum(s.from, lang) + ' – ' + datum(s.to, lang), euro(s.price), X.nacht]) : null);
-  if (!HE.eigenPrijs || (!kol && !P.p && !(house.from > 0))) return null;
+  const heuvel = !P.kolommen && S.length > 6;
+  if (!HE.eigenPrijs || (!kol && !heuvel && !P.p && !(house.from > 0))) return null;
   return <section className="he-pr" id="prijs"><div className="he-w"><h2>{P.t || X.prijsT}</h2>
-    {kol ? <ul>{kol.map(([w, p, e]) => <li key={w} className="he-kom">{w}<b>{p}</b>{e}</li>)}</ul> : <p className="he-groot" style={{ marginTop: 28 }}>{X.vanaf} {euro(house.from)} {X.nacht}</p>}
-    {P.p && <p>{P.p}</p>}</div></section>;
+    {heuvel ? <window.VHHeuvel seizoenen={S} lang={lang} /> : kol ? <ul>{kol.map(([w, p, e]) => <li key={w} className="he-kom">{w}<b>{p}</b>{e}</li>)}</ul> : <p className="he-groot" style={{ marginTop: 28 }}>{X.vanaf} {euro(house.from)} {X.nacht}</p>}
+    {P.p && <p style={heuvel ? { marginTop: 24 } : null}>{P.p}</p>}</div></section>;
 }
 function Kalender({ m, X, lang, onNav, unit, setUnit, house }) {
   const K = window.VHKal.use(), D = window.VH_DATA.units, U = D[unit] || D[Object.keys(D)[0]], wd = I.T(lang).wd;
@@ -204,14 +211,16 @@ function HuisEerst(p) {
   const [alle, setAlle] = React.useState(false), PO = window.VHPhotoOverlay, D = vhS('direct', null), zin = String(T.eigenaar || T.zin || ''), woorden = zin.split(/ +/).filter(Boolean);
   useScenes(ref, lang);
   const multi = (house.units || []).length > 1, eerste = HE.hoofdstukken.findIndex(h => h.vorm !== 'laan');
+  const zeg = woorden.length > 0 && <div className={HE.dag ? 'he-geel' : undefined}><section className={'he-w he-zeg' + (zin.length > 190 ? ' lang' : '')} data-scene="lees"><p aria-label={zin}>{woorden.map((w, i) => <i key={i} aria-hidden="true" style={{ '--i': i, '--n': woorden.length + 1 }}>{w} </i>)}</p>{T.eigenaar && HE.naam && <p className="n">{HE.naam}</p>}
+        {HE.eigenaarFoto && <div className="he-kom" style={{ maxWidth: 640, margin: '40px auto 0' }}><img src={HE.eigenaarFoto.src} alt={HE.eigenaarFoto.bij || HE.naam} loading="lazy" /></div>}</section></div>;
   return <div ref={ref} className="he">
     <style>{CSS}</style>
     {HE.balk && <Balk B={HE.balk} X={X} />}
     <Op HE={HE} T={T} X={X} house={house} lang={lang} setLang={p.setLang} naar={onNav} />
     <main>
-      {woorden.length > 0 && <section className={'he-w he-zeg' + (zin.length > 190 ? ' lang' : '')} data-scene="lees"><p aria-label={zin}>{woorden.map((w, i) => <i key={i} aria-hidden="true" style={{ '--i': i, '--n': woorden.length + 1 }}>{w} </i>)}</p>{T.eigenaar && HE.naam && <p className="n">{HE.naam}</p>}
-        {HE.eigenaarFoto && <div className="he-kom" style={{ maxWidth: 640, margin: '40px auto 0' }}><img src={HE.eigenaarFoto.src} alt={HE.eigenaarFoto.bij || HE.naam} loading="lazy" /></div>}</section>}
+      {!HE.dag && zeg}
       {HE.hoofdstukken.map((h, i) => <div key={i} id={i === eerste && !HE.plan && !multi ? 'huis' : undefined}><Hoofdstuk h={h} i={i} HE={HE} X={X} lang={lang} /></div>)}
+      {HE.dag && zeg}
       {multi && <Eenheden {...p} X={X} />}
       {(T.wat || []).length > 0 && <section className="he-w he-is" id="indeling"><h2>{X.is}</h2><dl>{T.wat.map(([a, b]) => <div key={a} className="he-kom"><dt>{a}</dt><dd>{b}</dd></div>)}</dl><button className="he-link he-lijn" onClick={() => setAlle(true)}>{X.kamers}</button></section>}
       {HE.reviews && <window.VHReviews {...p} />}
