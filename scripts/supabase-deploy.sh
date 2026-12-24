@@ -16,6 +16,9 @@ sql() { # $1 = SQL; geeft JSON terug
 }
 
 applied=$(sql "select coalesce(json_agg(name), '[]') as n from supabase_migrations.schema_migrations" | jq -r '.[0].n[]')
+# Twee migraties met hetzelfde nummer: de tweede wordt nooit genoteerd en draait dan bij elke uitrol opnieuw.
+dubbel=$(ls supabase/migrations | cut -d_ -f1 | sort | uniq -d)
+if [ -n "$dubbel" ]; then echo "Dubbel versienummer in supabase/migrations: $dubbel"; exit 1; fi
 for f in supabase/migrations/*.sql; do
   base=$(basename "$f" .sql); version=${base%%_*}; name=${base#*_}
   if grep -qx "$name" <<<"$applied"; then continue; fi
