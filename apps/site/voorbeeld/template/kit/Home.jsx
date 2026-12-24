@@ -349,5 +349,5 @@ function HomeScreen(p) {
     {m && house.from > 0 && <StickyBookBar position="sticky" from={house.from} unit={I.T(p.lang).nightS} cta={t(p.lang, 'price')} onCta={() => p.onNav('boeken')} />}
   </div>;
 }
-window.VHHome = HomeScreen;
+Object.assign(window, { VHHome: HomeScreen, VHReviews: Reviews, VHAgenda: Agenda });
 })();

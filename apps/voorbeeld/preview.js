@@ -15,7 +15,7 @@
   var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
   var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
   var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
-  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
+  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Huis3D', 'HuisEerst', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
 
   function message(title, text) {
     document.getElementById('root').innerHTML =
@@ -49,6 +49,11 @@
       if (k === 'ownerIntro') c.owner.intro = v; else if (k === 'ownerTitle') c.owner.title = v; else if (k === 'priceNote') c.price.note = v; else c[k] = v;
     });
     return c;
+  }
+
+  // Nieuwe opzet "huis eerst" (opzet.js, kit/HuisEerst.jsx): alleen met ?opzet=nieuw in de link of content.opzet.aan.
+  function nieuweOpzet(h) {
+    return !!window.VH_OPZET && h.template === 'boutique' && (/[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
   }
 
   // Zet de gegevens uit de database om naar de instellingen die de template leest.
@@ -215,6 +220,7 @@
     var out ={ site: site, data: data, ov: ov, note: note, lang: L };
     // Lege blokken aanvullen met feiten en (op voorbeeldsites) uitleg hoe we ze vullen; zie aanvul.js.
     if (window.VH_AANVUL) window.VH_AANVUL(h, c, out, LIVE);
+    if (nieuweOpzet(h)) window.VH_OPZET(h, h.content || {}, c, out, LIVE);
     return out;
   }
 
@@ -414,7 +420,7 @@
     // Hoofdfoto meteen laten laden (grootste element bovenaan; scheelt seconden op mobiel).
     var pre = document.createElement('link');
     pre.rel = 'preload'; pre.as = 'image'; pre.fetchPriority = 'high';
-    pre.href = fotomap + 'img/hero.jpg';
+    pre.href = fotomap + 'img/' + ((nieuweOpzet(h) && (h.content.opzet || {}).deur || {}).foto || 'hero') + '.jpg';
     document.head.appendChild(pre);
     if ((h.content || {}).intro) {
       var d = document.createElement('meta'); d.name = 'description'; d.content = String(h.content.intro).slice(0, 160);
