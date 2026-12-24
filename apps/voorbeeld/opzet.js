@@ -9,10 +9,11 @@
 //       hoofdstukken: [{ t, p, fotos: [sleutel], avond }], wat: [[kop, zin]],
 //       hoofdstuk.vorm: 'laan' (door de foto lopen, tel = [van, voor, na, klaar], punt = verdwijnpunt), 'zon' (ondergaande zon),
 //         'plan' (het huis in 3D, content.opzet.plan, zie kit/Huis3D.jsx) of leeg (tekst met foto's)
+//         'dag' (Zomerdal: één dag bij het huis, stappen = [{ t, p, foto, licht 0-4 }], zie kit/ZomerDag.jsx)
 //       ligging: { t, punten: [[afstand, tekst]] }, prijs: { t, p, kolommen: [[periode, prijs]] } } }
 // Past de eigenaar zijn tekst later aan, dan klopt src niet meer en verdelen we de nieuwe tekst zelf (zie automatisch).
 (function () {
-  var KLEUR = { zomerdal: { vlak: '#f0c65a', inkt: '#2d2c1d', nacht: '#282a1b', zacht: '#f6f0dc' }, boutique: { vlak: '#b8c9c8', inkt: '#22302f', nacht: '#22302f', zacht: '#e9e4da' } };
+  var KLEUR = { zomerdal: { vlak: '#f0c65a', inkt: '#23264a', nacht: '#171a3b', zacht: '#f6f0dc' }, boutique: { vlak: '#b8c9c8', inkt: '#22302f', nacht: '#22302f', zacht: '#e9e4da' } };
   var gelijk = function (a, b) { return String(a == null ? '' : a) === String(b == null ? '' : b); };
   var volgt = function (s) { return /volgt|\bfollows?\b|\bfolgt\b|onbekend/i.test(s || ''); };
   var zin = function (s) { s = String(s || '').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/[.\s]+$/, '') + '.' : ''; };
@@ -59,6 +60,7 @@
     var plan = geldt && O.plan && (!live || !O.plan.schets) ? O.plan : null;
     if (plan) plan.lagen.forEach(function (l) { l.kamers.forEach(function (k) { if (k.foto) op[k.foto] = 1; }); });
     else H = H.filter(function (x) { return x.vorm !== 'plan'; });
+    if (geldt && T.dag && site.tpl === 'zomerdal') T.dag.forEach(function (x) { op[x.foto] = 1; });
     var rest = Object.keys(have).filter(function (k) { return !op[k]; });
     if (rest.length) H.push({ t: '', p: '', vorm: '', fotos: rest.map(foto) });
 
@@ -71,10 +73,27 @@
         .slice(0, 5).map(function (p) { return [p.distance, p.name + (p.tip ? '. ' + zin(p.tip) : ', ' + String(p.category).split(' · ')[0].toLowerCase())]; }) };
     }
 
+    // Zomerdal: de hoofdstukken worden één dag. Zonder geschreven opzet krijgt elke stap één foto en een paar zinnen; nacht alleen bij een avondfoto.
+    var dag = null;
+    if (site.tpl === 'zomerdal') {
+      dag = [{ foto: foto2(top), licht: 0 }];
+      if (geldt && T.dag) T.dag.forEach(function (x) { if (have[x.foto]) { op[x.foto] = 1; dag.push({ t: x.t || '', p: x.p || '', foto: foto(x.foto), licht: x.licht }); } });
+      else {
+        var F = H.reduce(function (l, x) { return l.concat(x.fotos); }, []), avond = F.filter(function (f) { return /avond|nacht|zonsondergang|evening|night|sunset/i.test((have[f.key] || {}).caption || ''); });
+        F = F.filter(function (f) { return avond.indexOf(f) < 0; }).concat(avond);
+        var Zi = zinnen(H.map(function (x) { return x.p; }).join(' ')), n = Math.min(6, F.length, Math.max(1, Zi.length)), kies = F.slice(0, n - Math.min(avond.length, 1)).concat(avond.slice(0, 1)).slice(0, n), laatst = avond.length ? 4 : 2.1;
+        // Tussen middag en avond is de lucht te donker voor donkere en te licht voor witte letters.
+        var uur = function (l) { return l > 2.1 && l < 3 ? (l < 2.5 ? 2.1 : 3) : l; };
+        kies.forEach(function (f, i) { dag.push({ t: i ? '' : (T.kop !== c.houseT && c.houseT) || '', p: Zi.slice(Math.round(i * Zi.length / n), Math.round((i + 1) * Zi.length / n)).join(' '), foto: f, licht: i === n - 1 && n > 1 ? laatst : uur(.8 + i * (laatst - 1.2) / Math.max(1, n - 1)) }); });
+        H = [{ t: '', p: '', vorm: '', fotos: F.filter(function (f) { return kies.indexOf(f) < 0; }) }].filter(function (x) { return x.fotos.length; });
+      }
+    }
+    function foto2(k) { return have[k] ? foto(k) : { key: k, src: 'img/' + k + '.jpg', bij: '' }; }
+
     var pr = c.price || {}, vandaag = new Date().toISOString().slice(0, 10);
     var seizoenen = ((c0.pricing || {}).seasons || []).filter(function (x) { return x && x.from && x.to >= vandaag && Number(x.price) > 0; }).sort(function (a, b) { return a.from < b.from ? -1 : 1; });
     if (geldt && (T.prijs || {}).p) cfg.note = ''; // de prijstekst staat al leesbaar in het prijsblok
-    site.he = { tekst: T, hoofdstukken: H, ligging: lig, seizoenen: seizoenen, top: have[top] ? foto(top) : { key: top, src: 'img/' + top + '.jpg', bij: '' }, deur: D ? { binnen: foto(D.binnen), punt: D.punt || [50, 50] } : null, plan: plan,
+    site.he = { tekst: T, dag: dag, hoofdstukken: H, ligging: lig, seizoenen: seizoenen, top: have[top] ? foto(top) : { key: top, src: 'img/' + top + '.jpg', bij: '' }, deur: D ? { binnen: foto(D.binnen), punt: D.punt || [50, 50] } : null, plan: plan,
       eigenPrijs: Number(pr.from) > 0, naam: o.name || '', eigenaarFoto: have.owner ? foto('owner') : null, contact: c.contact || '',
       agenda: !!(c.agenda || []).length, blog: !!(c.blog || []).length, reviews: data.reviews.length + (site.reviewScores || []).length > 0,
       balk: live ? null : balk(c0, c, have, site, t, geldt) };

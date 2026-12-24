@@ -42,6 +42,10 @@ function meubel([soort, x, y, w, d], r, A) {
     case 'balk': return [b(0, 0, w, d, 1.9, 2.05, HOUT, .5)];
     case 'ligstoel': return [b(0, 0, w, d, .1, .3, '#e9cf6a'), b(0, 0, w, .5, .3, .55, '#e9cf6a', .01)];
     case 'struik': return [b(0, 0, w, d, 0, .5, GROEN), b(.08, .08, w - .16, d - .16, .5, .7, '#93a97b', .01)];
+    case 'zwembad': return [b(0, 0, w, d, 0, .08, '#f1e6cf'), b(.3, .3, w - .6, d - .6, .08, .09, '#45aede', .01), b(.3, .3, w - .6, .22, .09, .1, '#8fd3ee', .02)];
+    case 'olijf': return [b(w / 2 - .08, d / 2 - .08, .16, .16, 0, .7, '#8a6b4a'), b(.05, .05, w - .1, d - .1, .7, 1.25, '#8fa079', .01), b(.22, .22, w - .44, d - .44, 1.25, 1.55, '#a3b38c', .02)];
+    case 'oven': return [b(0, 0, w, d, 0, .8, '#c98f62'), b(.1, .1, w - .2, d - .2, .8, 1.25, '#e2b48a', .01), b(w * .38, .1, .2, .2, 1.25, 1.7, '#c98f62', .02)];
+    case 'haard': return [b(0, 0, w, d, 0, 1, '#b5643f'), b(w * .2, d * .3, w * .6, d * .7 + .02, .1, .55, '#ffb23e', .01), b(-.06, 0, w + .12, d + .06, 1, 1.12, '#7a4b2c', .02)];
     case 'lavendel': return Array.from({ length: Math.max(1, Math.round(w / .45)) }, (_, i) => b(i * .45, 0, .32, d, 0, .32, i % 2 ? '#9a88c4' : '#8b78b8'));
     default: return [];
   }
@@ -58,15 +62,15 @@ function muren(L) {
 const inGat = (G, ri, vast, a, e, half) => (G || []).some(([x, y, r]) => r === ri && Math.abs((ri === 'h' ? y : x) - vast) < .2 && (a + e) / 2 > (ri === 'h' ? x : y) - half && (a + e) / 2 < (ri === 'h' ? x : y) + half);
 // Alle vlakken van één verdieping bij opbouw r (0 = platte tekening, 1 = af).
 function teken(L, r, plan) {
-  const uit = [], M = plan.muur || '#efe9de', A = plan.accent || '#6f97c4';
+  const uit = [], M = plan.muur || '#efe9de', A = plan.accent || '#6f97c4', G = plan.nacht ? '#ffd676' : '#cfe4f1';
   // Loopt de muur door in het volgende stuk, dan blijft de kopse kant weg (anders zie je naden).
   const stukken = muren(L).filter(([ri, vast, a, e]) => !inGat(L.deuren, ri, vast, a, e, .5)), begin = new Set(stukken.map(([ri, vast, a]) => ri + vast.toFixed(2) + ':' + a.toFixed(2)));
   stukken.forEach(([ri, vast, a, e]) => {
     const zo = begin.has(ri + vast.toFixed(2) + ':' + e.toFixed(2)) ? ri : '';
     const achter = vast < .01, hoog = (achter ? MUUR : LAAG) * r, raam = inGat(L.ramen, ri, vast, a, e, .55);
     const x = ri === 'h' ? a : vast - DIK / 2, y = ri === 'h' ? vast - DIK / 2 : a, w = ri === 'h' ? e - a : DIK, d = ri === 'h' ? DIK : e - a;
-    if (raam && achter) { uit.push(blok(x, y, w, d, 0, .75 * r, M, zo)); const g = blok(x, y, w, d, .75 * r, 1.65 * r, '#cfe4f1', zo); g.diep += .002; uit.push(g); const b = blok(x, y, w, d, 1.65 * r, hoog, M, zo); b.diep += .004; uit.push(b); }
-    else if (raam) { uit.push(blok(x, y, w, d, 0, .5 * r, M, zo)); const g = blok(x, y, w, d, .5 * r, hoog, '#cfe4f1', zo); g.diep += .002; uit.push(g); }
+    if (raam && achter) { uit.push(blok(x, y, w, d, 0, .75 * r, M, zo)); const g = blok(x, y, w, d, .75 * r, 1.65 * r, G, zo); g.diep += .002; uit.push(g); const b = blok(x, y, w, d, 1.65 * r, hoog, M, zo); b.diep += .004; uit.push(b); }
+    else if (raam) { uit.push(blok(x, y, w, d, 0, .5 * r, M, zo)); const g = blok(x, y, w, d, .5 * r, hoog, G, zo); g.diep += .002; uit.push(g); }
     else uit.push(blok(x, y, w, d, 0, hoog, M, zo));
   });
   // Luiken naast de ramen in de achtermuren, in de kleur van het huis.

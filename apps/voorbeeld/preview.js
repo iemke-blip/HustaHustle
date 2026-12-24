@@ -15,7 +15,7 @@
   var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
   var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
   var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
-  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Huis3D', 'HuisEerst', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
+  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Huis3D', 'ZomerDag', 'HuisEerst', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
 
   function message(title, text) {
     document.getElementById('root').innerHTML =
@@ -53,7 +53,7 @@
 
   // Nieuwe opzet "huis eerst" (opzet.js, kit/HuisEerst.jsx): alleen met ?opzet=nieuw in de link of content.opzet.aan.
   function nieuweOpzet(h) {
-    return !!window.VH_OPZET && h.template === 'boutique' && (/[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
+    return !!window.VH_OPZET && /^(boutique|zomerdal)$/.test(h.template) && (/[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
   }
 
   // Zet de gegevens uit de database om naar de instellingen die de template leest.
@@ -482,7 +482,7 @@
     var a = document.createElement('a');
     a.href = location.origin + '/p/vergelijk.html' + (INTERN ? '?intern' : '') + location.hash; // absoluut: <base> wijst naar de fotomap
     a.textContent = 'Vergelijk met je huidige site';
-    a.setAttribute('style', 'position:fixed;right:16px;bottom:16px;z-index:9999;background:#01292f;color:#fff;' +
+    a.setAttribute('style', 'position:fixed;right:16px;bottom:' + (window.innerWidth < 720 ? 92 : 16) + 'px;z-index:9999;background:#01292f;color:#fff;' +
       'font:600 15px/1 system-ui,sans-serif;padding:14px 18px;border-radius:999px;text-decoration:none;' +
       'box-shadow:0 6px 20px rgba(0,0,0,.25)');
     document.body.appendChild(a);
