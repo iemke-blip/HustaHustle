@@ -129,53 +129,81 @@ function Climate({ m, lang = 'nl', style }) {
   </div>;
 }
 
-// Kaart: Leaflet 1.9.4 van cdnjs, tegels van OpenStreetMap.
-const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
-let leafletP = null;
-function loadLeaflet() {
-  if (window.L) return Promise.resolve(window.L);
-  if (leafletP) return leafletP;
-  leafletP = new Promise((res, rej) => {
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = LEAFLET + 'leaflet.min.css'; document.head.appendChild(css);
-    const s = document.createElement('script'); s.src = LEAFLET + 'leaflet.min.js'; s.onload = () => res(window.L); s.onerror = rej; document.head.appendChild(s);
+// Kaart: MapLibre GL van cdnjs met kaartdata van OpenFreeMap (gratis, zonder sleutel, ook voor bedrijven; gegevens van OpenStreetMap).
+// Niet terug naar tile.openstreetmap.org: die weigert pagina's zonder Referer (onze /p/-links sturen die bewust niet mee) en is
+// niet voor een dienst als deze bedoeld. Laadt de kaart niet, dan komt er een rustig vlak; de Google-knop blijft werken.
+const MAPLIBRE = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.2/', KAART = 'https://tiles.openfreemap.org/styles/bright';
+let maplibreP = null;
+function loadMaplibre() {
+  if (window.maplibregl) return Promise.resolve(window.maplibregl);
+  if (maplibreP) return maplibreP;
+  maplibreP = new Promise((res, rej) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = MAPLIBRE + 'maplibre-gl.min.css'; document.head.appendChild(css);
+    const s = document.createElement('script'); s.src = MAPLIBRE + 'maplibre-gl.min.js'; s.onload = () => res(window.maplibregl); s.onerror = rej; document.head.appendChild(s);
   });
-  leafletP.catch(() => { leafletP = null; });
-  return leafletP;
+  maplibreP.catch(() => { maplibreP = null; });
+  return maplibreP;
 }
+const KT = {
+  nl: ['Kaart van de omgeving', 'Gebruik ctrl en scroll om te zoomen', 'Gebruik ⌘ en scroll om te zoomen', 'Gebruik twee vingers om de kaart te bewegen', 'Inzoomen', 'Uitzoomen'],
+  en: ['Map of the area', 'Use ctrl and scroll to zoom', 'Use ⌘ and scroll to zoom', 'Use two fingers to move the map', 'Zoom in', 'Zoom out'],
+  de: ['Karte der Umgebung', 'Zum Zoomen Strg und Scrollen verwenden', 'Zum Zoomen ⌘ und Scrollen verwenden', 'Karte mit zwei Fingern bewegen', 'Vergrößern', 'Verkleinern']
+};
+const kaartTaal = () => KT[document.documentElement.lang] || KT.nl;
+// Cirkel van km rond [lat, lon] als GeoJSON-vlak.
+const cirkel = ([lat, lon], km) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [Array.from({ length: 65 }, (_, i) => {
+  const h = i / 32 * Math.PI; return [lon + km / (111.32 * Math.cos(lat * Math.PI / 180)) * Math.cos(h), lat + km / 110.57 * Math.sin(h)]; })] } });
 // globaal: geen adres bekend of bewust niet getoond; dan een cirkel om de plek in plaats van een punt.
 function LiveMap({ ratio = '16/10', places, globaal = !window.vhS('adres', '') }) {
   const ref = React.useRef(null);
   const [failed, setFailed] = React.useState(false);
   React.useEffect(() => {
-    let map = null, on = true, kijk = null;
-    loadLeaflet().then(L => {
+    let map = null, on = true, kijk = null, zie = null;
+    const stuk = () => { if (on) setFailed(true); };
+    const start = () => loadMaplibre().then(ML => {
       if (!on || !ref.current) return;
-      map = L.map(ref.current, { scrollWheelZoom: false, attributionControl: true });
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+      const T = kaartTaal(), house = window.vhHouse(), ll = c => [Number(c[1]), Number(c[0])];
+      map = new ML.Map({ container: ref.current, style: KAART, center: ll(house.coords), zoom: globaal ? 11 : 12, maxZoom: 17, attributionControl: false,
+        cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, touchPitch: false,
+        locale: { 'Map.Title': T[0], 'CooperativeGesturesHandler.WindowsHelpText': T[1], 'CooperativeGesturesHandler.MacHelpText': T[2], 'CooperativeGesturesHandler.MobileHelpText': T[3], 'NavigationControl.ZoomIn': T[4], 'NavigationControl.ZoomOut': T[5] } });
+      map.touchZoomRotate.disableRotation();
+      map.addControl(new ML.NavigationControl({ showCompass: false }), 'top-left');
+      map.addControl(new ML.AttributionControl({ compact: false }), 'bottom-right');
+      // Komt de stijl niet binnen of weigert de bron de kaartdata, dan geen half beeld laten staan.
+      let klaar = false, fouten = 0, stijl = false;
+      map.once('styledata', () => { stijl = true; });
+      map.once('load', () => { klaar = true; });
+      map.on('error', () => { if (!klaar && (!stijl || ++fouten >= 3)) stuk(); });
+      map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });
       const accent = getComputedStyle(ref.current).getPropertyValue('--accent').trim() || '#1e5a4c';
-      const pin = (color, size) => L.divIcon({ className: '', html: '<span style="display:block;width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:' + color + ';border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></span>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
-      const house = window.vhHouse();
-      const pts = [];
-      if (globaal) L.circle(house.coords, { radius: 3000, color: accent, weight: 2, fillColor: accent, fillOpacity: .18 }).addTo(map);
-      else L.marker(house.coords, { icon: pin(accent, 22), title: house.name }).addTo(map).bindPopup('<strong>' + house.name + '</strong><br>' + window.VH_I18N.ui('Ligging bij benadering'));
-      pts.push(house.coords);
-      (places || []).filter(p => p.coords).forEach(p => {
-        const m = L.marker(p.coords, { icon: pin('#444', 14), title: p.name }).addTo(map);
-        const div = document.createElement('div'); const b = document.createElement('strong'); b.textContent = p.name; div.appendChild(b); div.appendChild(document.createElement('br')); div.appendChild(document.createTextNode(p.category)); m.bindPopup(div);
-        pts.push(p.coords);
-      });
-      const pas = () => { map.invalidateSize(); map.fitBounds(pts, { padding: [28, 28], maxZoom: globaal ? 12 : 13 }); };
+      const punt = (kleur, maat, titel) => { const el = document.createElement('div'); el.title = titel; el.style.cssText = 'box-sizing:border-box;cursor:pointer;width:' + maat + 'px;height:' + maat + 'px;border-radius:50%;background:' + kleur + ';border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)'; return el; };
+      const tekst = (kop, regel) => { const d = document.createElement('div'), b = document.createElement('strong'); b.textContent = kop; d.style.cssText = 'color:#222;font-size:14px;line-height:1.4'; d.append(b, document.createElement('br'), regel || ''); return d; };
+      const zet = (c, el, inhoud) => new ML.Marker({ element: el }).setLngLat(ll(c)).setPopup(new ML.Popup({ offset: 12, closeButton: false }).setDOMContent(inhoud)).addTo(map);
+      const vak = new ML.LngLatBounds();
+      if (globaal) {
+        const C = cirkel(house.coords, 3);
+        map.on('load', () => {
+          map.addSource('vh-plek', { type: 'geojson', data: C });
+          map.addLayer({ id: 'vh-plek', type: 'fill', source: 'vh-plek', paint: { 'fill-color': accent, 'fill-opacity': .18 } });
+          map.addLayer({ id: 'vh-plek-rand', type: 'line', source: 'vh-plek', paint: { 'line-color': accent, 'line-width': 2 } });
+        });
+      } else zet(house.coords, punt(accent, 22, house.name), tekst(house.name, window.VH_I18N.ui('Ligging bij benadering')));
+      vak.extend(ll(house.coords));
+      (places || []).filter(p => p.coords).forEach(p => { zet(p.coords, punt('#444', 14, p.name), tekst(p.name, p.category)); vak.extend(ll(p.coords)); });
+      const pas = () => { map.resize(); map.fitBounds(vak, { padding: 32, maxZoom: globaal ? 11 : 12, animate: false }); };
       pas();
       // De kolom wordt breder als het weer niet geladen kan worden; de kaart groeit dan mee.
       if (window.ResizeObserver) { let b = ref.current.offsetWidth; kijk = new ResizeObserver(() => { if (ref.current && ref.current.offsetWidth !== b) { b = ref.current.offsetWidth; pas(); } }); kijk.observe(ref.current); }
-    }).catch(() => on && setFailed(true));
-    return () => { on = false; if (kijk) kijk.disconnect(); if (map) map.remove(); };
+    }).catch(stuk);
+    // Pas laden als de kaart bijna in beeld is.
+    if (window.IntersectionObserver) { zie = new IntersectionObserver(E => { if (E.some(e => e.isIntersecting)) { zie.disconnect(); start(); } }, { rootMargin: '600px' }); zie.observe(ref.current); } else start();
+    return () => { on = false; if (zie) zie.disconnect(); if (kijk) kijk.disconnect(); if (map) map.remove(); };
   }, [places && places.map(p => p.name).join('|')]);
   if (failed) return <Photo ratio={ratio} label={window.VH_I18N.ui('Kaart kon niet laden')} />;
-  return <div ref={ref} role="region" aria-label="Kaart van de omgeving" style={{ aspectRatio: ratio, width: '100%', borderRadius: 'var(--radius-photo, var(--radius-lg))', overflow: 'hidden', background: 'var(--surface-sunken)', zIndex: 0, position: 'relative' }}></div>;
+  return <div ref={ref} role="region" aria-label={kaartTaal()[0]} style={{ aspectRatio: ratio, width: '100%', borderRadius: 'var(--radius-photo, var(--radius-lg))', overflow: 'hidden', background: 'var(--surface-sunken)', zIndex: 0, position: 'relative' }}></div>;
 }
 /* ---------- Ligging en route ---------- */
-// Eerst de kaart van OpenStreetMap; Google Maps laadt pas na een klik (Google plaatst cookies en ziet het IP-adres).
+// Eerst de kaart van OpenFreeMap; Google Maps laadt pas na een klik (Google plaatst cookies en ziet het IP-adres).
 // vhS('adres') = het adres dat de eigenaar zelf openbaar wil tonen (houses.content.address). Zonder adres: alleen de plaats.
 const LT = {
   nl: { t: 'Hier ligt het huis', ben: 'We laten de omgeving zien, niet het exacte adres. Dat krijg je van de eigenaar.', midden: 'De route gaat naar het midden van dit gebied. Het adres op de kaart is niet dat van het huis.', van: 'Waar vertrek je?', ph: 'Bijvoorbeeld Utrecht', knop: 'Toon de route', g: 'Bekijk in Google Maps', uit: 'Google Maps laadt pas als je erop klikt. Google kan dan cookies plaatsen.', open: 'Open de route in Google Maps', groot: 'Open de kaart in Google Maps', kaart: 'Kaart met de ligging van het huis', leeg: 'Vul een plaats of adres in.' },
@@ -198,7 +226,7 @@ function Ligging({ m, house, lang }) {
         {google || !heeft ? (google ? <iframe key={src} src={src} title={T.kaart} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" style={{ display: 'block', width: '100%', aspectRatio: ratio, border: 0, borderRadius: 'var(--radius-photo, var(--radius-lg))', background: 'var(--surface-sunken)' }}></iframe>
           : <div style={{ aspectRatio: ratio, display: 'grid', placeItems: 'center', background: 'var(--surface-sunken)', borderRadius: 'var(--radius-photo, var(--radius-lg))' }}><Button variant="secondary" onClick={() => setGoogle(true)}>{T.g}</Button></div>)
           : <><LiveMap ratio={ratio} places={[]} globaal={!adres} />
-            <div style={{ position: 'absolute', left: 16, bottom: 16, background: 'var(--surface-card)', borderRadius: 'var(--radius-btn)' }}><Button variant="secondary" icon="map-pin" onClick={() => setGoogle(true)}>{T.g}</Button></div></>}
+            <div style={{ position: 'absolute', left: 16, bottom: m ? 32 : 16, background: 'var(--surface-card)', borderRadius: 'var(--radius-btn)' }}><Button variant="secondary" icon="map-pin" onClick={() => setGoogle(true)}>{T.g}</Button></div></>}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <h2 style={{ fontSize: m ? 30 : 'var(--fs-h2)' }}>{T.t}</h2>
