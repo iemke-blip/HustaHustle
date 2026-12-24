@@ -49,8 +49,8 @@ function App() {
   };
   const props = { m, n, house, lang: s.lang, setLang: set('lang'), onNav, empty: false, few: false, unit, setUnit, tpl: s.tpl };
   const Locked = () => <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--surface-page)' }}><div style={{ maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 16, padding: 32, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)', color: 'var(--text-1)' }}><h2 style={{ fontSize: 28 }}>Dit is een voorbeeld</h2><p style={{ fontSize: 17, color: 'var(--text-2)' }}>Op deze demo kun je nog niet boeken. De echte site gaat pas open als de vergunning en het registratienummer rond zijn.</p><div><button onClick={() => onNav('home')} style={{ minHeight: 44, padding: '0 20px', borderRadius: 'var(--radius-btn)', border: 0, background: 'var(--accent)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>Terug naar het huis</button></div></div></div>;
-  const he = window.vhS('he', null); // nieuwe opzet "huis eerst" (kit/HuisEerst.jsx)
-  const Screen = { home: he ? window.VHHuisEerst : VHHome, appartement: VHUnit, boeken: VHBooking, omgeving: VHOmgeving, gastenmap: VHGastenmap, gastomgeving: VHGastomgeving, privacy: VHPrivacy, boekstatus: VHBoekstatus }[s.screen] || VHHome;
+  const he = window.vhS('he', null); // nieuwe opzet "huis eerst" (kit/HuisCompleet.jsx)
+  const Screen = { home: he ? window.VHHuisCompleet : VHHome, appartement: VHUnit, boeken: VHBooking, omgeving: VHOmgeving, gastenmap: VHGastenmap, gastomgeving: VHGastomgeving, privacy: VHPrivacy, boekstatus: VHBoekstatus }[s.screen] || VHHome;
   const page = <div data-template={theme} style={{ minHeight: '100%', ...(he ? window.vhS('heStijl', {}) : null) }}><Screen {...props} /></div>;
   const narrowPhone = vw < 430 || !BAR;
   return <div style={{ minHeight: '100vh', background: m && !narrowPhone ? '#d9d9d6' : 'transparent' }}>

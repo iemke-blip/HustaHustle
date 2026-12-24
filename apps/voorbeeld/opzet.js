@@ -1,16 +1,17 @@
 // Nieuwe opzet "huis eerst" (Iemke, 24 dec 2026): korte kop met de sterkste punten, de rest van de eigen tekst
 // verdeeld over de pagina bij de foto's waar hij over gaat, en uitleg over Huusta alleen in een balk voor de eigenaar.
-// Zet de gegevens klaar voor kit/HuisEerst.jsx (site.he). Alleen bekende feiten: wat we niet weten, staat in de balk.
+// Zet de gegevens klaar voor kit/HuisCompleet.jsx (site.he). Alleen bekende feiten: wat we niet weten, staat in de balk.
 //
 //   content.opzet = { src: { intro, houseP, ownerIntro },          // originelen waar de tekst uit komt
 //     deur: { foto, binnen, punt: [x%, y%] },                     // Boutique: door deze foto loop je naar foto 'binnen'
+//     fotos: [sleutel] = volgorde van het fotoblok,
 //     gevel: fotosleutel van het hele huis; achter de deur in de kop (kit/HuisCompleet.jsx),
 //     kleur: { vlak, inkt, nacht, zacht },                         // uit de eigen foto's
 //     nl|en|de: { kop, punten: [tekst], eigenaar, bij: { fotosleutel: bijschrift },
 //       hoofdstukken: [{ t, p, fotos: [sleutel], avond }], wat: [[kop, zin]],
-//       hoofdstuk.vorm: 'laan' (door de foto lopen, tel = [van, voor, na, klaar], punt = verdwijnpunt), 'zon' (ondergaande zon),
+//       hoofdstuk.vorm: 'zon' (ondergaande zon),
 //         'plan' (het huis in 3D, content.opzet.plan, zie kit/Huis3D.jsx) of leeg (tekst met foto's)
-//         'dag' (Zomerdal: één dag bij het huis, stappen = [{ t, p, foto, licht 0-4 }], zie kit/ZomerDag.jsx)
+//         'nacht' (sterrenhemel achter de foto)
 //       cijfers: [[getal, tekst]], afspraken: [[kop, zin]], eropuit: [fotosleutel bij de omgeving],
 //       ligging: { t, punten: [[afstand, tekst]] }, prijs: { t, p, kolommen: [[periode, prijs]] } } }
 // Past de eigenaar zijn tekst later aan, dan klopt src niet meer en verdelen we de nieuwe tekst zelf (zie automatisch).
@@ -56,13 +57,12 @@
     var D = geldt && O.deur && have[O.deur.foto] && have[O.deur.binnen] ? O.deur : null, top = D ? D.foto : have.hero ? 'hero' : Object.keys(have)[0] || 'hero';
     var op = { owner: 1 }; op[top] = 1; if (D) op[D.binnen] = 1;
     var H = (T.hoofdstukken || []).map(function (x) {
-      return { t: x.t || '', p: x.p || '', vorm: x.vorm || '', tel: x.tel || null, punt: x.punt || '50% 50%', fotos: (x.fotos || []).filter(function (k) { var ok = have[k] && !op[k]; op[k] = 1; return ok; }).map(foto) };
+      return { t: x.t || '', p: x.p || '', vorm: x.vorm || '', fotos: (x.fotos || []).filter(function (k) { var ok = have[k] && !op[k]; op[k] = 1; return ok; }).map(foto) };
     }).filter(function (x) { return x.t || x.p || x.fotos.length || x.vorm === 'plan'; });
     // Kamerfoto's in de plattegrond tellen ook als getoond.
     var plan = geldt && O.plan && (!live || !O.plan.schets) ? O.plan : null;
     if (plan) plan.lagen.forEach(function (l) { l.kamers.forEach(function (k) { if (k.foto) op[k.foto] = 1; }); });
     else H = H.filter(function (x) { return x.vorm !== 'plan'; });
-    if (geldt && T.dag && site.tpl === 'zomerdal') T.dag.forEach(function (x) { op[x.foto] = 1; });
     var rest = Object.keys(have).filter(function (k) { return !op[k]; });
     if (rest.length) H.push({ t: '', p: '', vorm: '', fotos: rest.map(foto) });
 
@@ -75,31 +75,15 @@
         .slice(0, 5).map(function (p) { return [p.distance, p.name + (p.tip ? '. ' + zin(p.tip) : ', ' + String(p.category).split(' · ')[0].toLowerCase())]; }) };
     }
 
-    // Zomerdal: de hoofdstukken worden één dag. Zonder geschreven opzet krijgt elke stap één foto en een paar zinnen; nacht alleen bij een avondfoto.
-    var dag = null;
-    if (site.tpl === 'zomerdal') {
-      dag = [{ foto: foto2(top), licht: 0 }];
-      if (geldt && T.dag) T.dag.forEach(function (x) { if (have[x.foto]) { op[x.foto] = 1; dag.push({ t: x.t || '', p: x.p || '', foto: foto(x.foto), licht: x.licht }); } });
-      else {
-        var F = H.reduce(function (l, x) { return l.concat(x.fotos); }, []), avond = F.filter(function (f) { return /avond|nacht|zonsondergang|evening|night|sunset/i.test((have[f.key] || {}).caption || ''); });
-        F = F.filter(function (f) { return avond.indexOf(f) < 0; }).concat(avond);
-        var Zi = zinnen(H.map(function (x) { return x.p; }).join(' ')), n = Math.min(6, F.length, Math.max(1, Zi.length)), kies = F.slice(0, n - Math.min(avond.length, 1)).concat(avond.slice(0, 1)).slice(0, n), laatst = avond.length ? 4 : 2.1;
-        // Tussen middag en avond is de lucht te donker voor donkere en te licht voor witte letters.
-        var uur = function (l) { return l > 2.1 && l < 3 ? (l < 2.5 ? 2.1 : 3) : l; };
-        kies.forEach(function (f, i) { dag.push({ t: i ? '' : (T.kop !== c.houseT && c.houseT) || '', p: Zi.slice(Math.round(i * Zi.length / n), Math.round((i + 1) * Zi.length / n)).join(' '), foto: f, licht: i === n - 1 && n > 1 ? laatst : uur(.8 + i * (laatst - 1.2) / Math.max(1, n - 1)) }); });
-        H = [{ t: '', p: '', vorm: '', fotos: F.filter(function (f) { return kies.indexOf(f) < 0; }) }].filter(function (x) { return x.fotos.length; });
-      }
-    }
-    function foto2(k) { return have[k] ? foto(k) : { key: k, src: 'img/' + k + '.jpg', bij: '' }; }
-
     var pr = c.price || {}, vandaag = new Date().toISOString().slice(0, 10);
     var seizoenen = ((c0.pricing || {}).seasons || []).filter(function (x) { return x && x.from && x.to >= vandaag && Number(x.price) > 0; }).sort(function (a, b) { return a.from < b.from ? -1 : 1; });
     if (geldt && (T.prijs || {}).p) cfg.note = ''; // de prijstekst staat al leesbaar in het prijsblok
-    var orde = ['hero', 'kitchen', 'living', 'bedroom', 'extra', 'terrace', 'detail', 'sfeer1', 'sfeer2', 'sfeer3'], alleF = orde.filter(function (k) { return have[k]; }).concat(Object.keys(have).filter(function (k) { return k !== 'owner' && orde.indexOf(k) < 0; }));
-    site.he = { geschreven: !!geldt, gevel: geldt && have[O.gevel] ? foto(O.gevel) : null, fotos: alleF.map(foto), tekst: T, dag: dag, hoofdstukken: H, ligging: lig, seizoenen: seizoenen, top: have[top] ? foto(top) : { key: top, src: 'img/' + top + '.jpg', bij: '' }, deur: D ? { binnen: foto(D.binnen), punt: D.punt || [50, 50] } : null, plan: plan,
+    var orde = (geldt && O.fotos || []).concat(['hero', 'kitchen', 'living', 'bedroom', 'extra', 'terrace', 'detail', 'sfeer1', 'sfeer2', 'sfeer3']), alleF = orde.filter(function (k, i) { return have[k] && orde.indexOf(k) === i; }).concat(Object.keys(have).filter(function (k) { return k !== 'owner' && orde.indexOf(k) < 0; }));
+    site.he = { geschreven: !!geldt, gevel: geldt && have[O.gevel] ? foto(O.gevel) : null, fotos: alleF.map(foto), tekst: T, hoofdstukken: H, ligging: lig, seizoenen: seizoenen, top: have[top] ? foto(top) : { key: top, src: 'img/' + top + '.jpg', bij: '' }, deur: D ? { binnen: foto(D.binnen), punt: D.punt || [50, 50] } : null, plan: plan,
       eigenPrijs: Number(pr.from) > 0, naam: o.name || '', eigenaarFoto: have.owner ? foto('owner') : null, contact: c.contact || '',
       agenda: !!(c.agenda || []).length, blog: !!(c.blog || []).length, reviews: data.reviews.length + (site.reviewScores || []).length > 0,
-      balk: live ? null : balk(c0, c, have, site, t, geldt) };
+      balk: live ? null : Object.assign(balk(c0, c, have, site, t, geldt), { vergelijk: c0.vergelijker ?
+        location.origin + '/p/vergelijk.html' + (/[?&]intern\b/.test(location.search) ? '?intern' : '') + location.hash : '' }) };
     var K = Object.assign({}, KLEUR[site.tpl] || KLEUR.zomerdal, O.kleur), mix = function (n) { return 'color-mix(in srgb, ' + K.inkt + ' ' + n + '%, #fff)'; };
     site.heStijl = { '--he-vlak': K.vlak, '--he-nacht': K.nacht, '--he-zacht': K.zacht,
       '--surface-page': '#fff', '--surface-alt': '#fff', '--surface-card': '#fff', '--surface-sunken': mix(7), '--surface-inverse': K.nacht, '--on-inverse': '#fff',

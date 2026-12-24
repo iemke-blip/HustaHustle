@@ -1,4 +1,4 @@
-// Boutique, sfeer én informatie (Iemke, 24 dec 2026): vier soorten bezoekers moeten met de pagina uit de voeten kunnen.
+// Boutique en Zomerdal, sfeer én informatie (Iemke, 24 dec 2026): vier soorten bezoekers moeten met de pagina uit de voeten kunnen.
 // Rood wil snel prijs, datum en boeken: alles staat in het eerste scherm en in de balk die meeloopt. Blauw wil weten hoe het zit:
 // cijfers, voorzieningen, plattegrond, prijzen, klimaat. Geel wil beleven: de deuren, de foto's, de zon, wat er te doen is.
 // Groen wil vertrouwen: het verhaal van het huis, wie verhuurt, afspraken en vragen. Beweging houdt niemand op: de deuren gaan
@@ -55,6 +55,11 @@ const STIJL = `
 .hc .hc-maand{display:flex;flex-wrap:wrap;gap:10px 34px;align-items:baseline;margin:22px 0 14px!important;border-top:1px solid #ffffff66;padding-top:18px}.hc-maand strong{font:400 clamp(30px,3vw,44px)/1 var(--font-display);min-width:4.6em}.hc-maand li b{font-size:24px;font-weight:600;margin-right:6px}
 .hc-doen{padding-block:clamp(64px,8vw,120px) 0}.hc-doen figure{margin-bottom:clamp(28px,3.4vw,52px)}.hc-doen figure img{height:clamp(240px,34vw,470px);object-fit:cover}
 .hc-lijsten{columns:3 280px;column-gap:clamp(28px,4vw,64px)}.hc-lijsten section{break-inside:avoid;padding-bottom:36px}.hc-lijsten li{padding:10px 0;border-top:1px solid var(--border);line-height:1.35}.hc-lijsten li b{font-weight:600}.hc-lijsten li span{display:block;font-size:15.5px;color:var(--text-2)}
+/* Boutique: Bodoni op een kleinere optische maat, dan zijn de dunne lijnen steviger. */
+.hc.boutique{font-variation-settings:'opsz' 11}.hc.boutique h1,.hc.boutique h2,.hc.boutique h3,.hc.boutique .hc-cijfers b,.hc.boutique .he-pr li b,.hc.boutique .he-groot,.hc.boutique .he-voet .naam,.hc.boutique .hc-mee .n,.hc.boutique .hc-maand strong,.hc.boutique .hc-dagen li:first-child b{font-weight:500;font-variation-settings:'opsz' 11}
+.hc-nacht{color:#fff;background:radial-gradient(circle at 12% 18%,#fff 0 1.4px,transparent 2px),radial-gradient(circle at 31% 9%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 44% 14%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 63% 7%,#fff 0 1.4px,transparent 2px),radial-gradient(circle at 78% 15%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 91% 31%,#fff 0 1.3px,transparent 1.9px),var(--he-nacht);padding-block:clamp(64px,8vw,120px) 0}.hc-nacht .he-duo{padding-block:0}
+.zomerdal .hc-fotos{max-width:1232px;margin-inline:auto;padding-inline:clamp(20px,4vw,40px)!important;gap:16px;padding-top:clamp(40px,5vw,72px)}.zomerdal .hc-fotos button{border:8px solid #fff;box-shadow:0 6px 20px rgba(20,20,40,.22);transition:transform .3s}.zomerdal .hc-fotos button:nth-child(odd){transform:rotate(-.7deg)}.zomerdal .hc-fotos button:nth-child(even){transform:rotate(.8deg)}.zomerdal .hc-fotos button:hover{transform:none}
+@media(min-width:821px){.hc.zomerdal .hc-cijfers{display:flex;flex-wrap:wrap;justify-content:space-between;padding-bottom:0}.zomerdal .hc-cijfers li{max-width:200px}.zomerdal .hc-cijfers b{font-size:clamp(34px,3.7vw,52px)}}
 @media(max-width:1180px){.hc-mee .knopjes{display:none}}
 @media(max-width:820px){
 .hc-op{grid-template-columns:minmax(0,1fr)}.hc-beeld{order:-1;min-height:0;aspect-ratio:1/.84}.hc-links{min-height:0;padding:20px 20px 24px}.hc-plek{min-height:0;font-size:16px}.hc h1{margin-top:8px}.hc-kop{margin:12px 0 0;font-size:19px}.hc-feiten{margin-top:18px!important;font-size:16px;gap:0 18px}.hc-feiten li{padding:8px 0;gap:9px}
@@ -71,14 +76,17 @@ function Kop({ HE, T, X, Y, house, lang, setLang, naar }) {
   const naam = schoon(house.name), lang1 = Math.max(...naam.split(/\s+/).map(w => w.length), 7), K = window.VHKal.use();
   const dag = d => d.toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
   const G = HE.gevel || HE.top, kies = () => naar('home#beschikbaarheid'), van = HE.eigenPrijs && house.from > 0;
-  return <header><div className="hc-op">
-    <div className="hc-links"><span className="hc-plek">{uniek([house.place, house.region, house.alt]).join(', ')}</span>
-      <h1 style={{ fontSize: 'clamp(46px, min(' + (63 / lang1).toFixed(2) + 'vw, 11.5svh), 116px)' }}>{naam}</h1><p className="hc-kop">{T.kop}</p>
-      <ul className="hc-feiten">{(vhS('facts', []) || []).slice(0, 6).map(([ic, t]) => <li key={t}><Icon name={ic} size={21} />{t}</li>)}</ul></div>
+  const zomer = window.VH_TPL === 'zomerdal', plaats = <span className="hc-plek">{uniek([house.place, house.region, house.alt]).join(', ')}</span>, zin = <p className="hc-kop">{T.kop}</p>;
+  const feiten = <ul className="hc-feiten">{(vhS('facts', []) || []).slice(0, 6).map(([ic, t]) => <li key={t}><Icon name={ic} size={21} />{t}</li>)}</ul>;
+  const taal = <div className="hc-nav he-taal" role="group" aria-label="Taal / Language">{['nl', 'de', 'en'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l}</button>)}</div>;
+  return <header>{zomer ? <window.VHZomerKop foto={G} naam={naam} taal={taal} tekst={<>{plaats}<h1 style={{ fontSize: 'clamp(min(50px, ' + (150 / lang1).toFixed(1) + 'vw), min(' + (47 / lang1).toFixed(2) + 'vw, 13svh), 124px)' }}>{naam}</h1>{zin}{feiten}</>} /> : <div className="hc-op">
+    <div className="hc-links">{plaats}
+      <h1 style={{ fontSize: 'clamp(46px, min(' + (63 / lang1).toFixed(2) + 'vw, 11.5svh), 116px)' }}>{naam}</h1>{zin}
+      {feiten}</div>
     <div className="hc-beeld"><img className={'gevel' + (HE.gevel && HE.deur ? ' na' : '')} src={G.src} alt={G.bij || naam} fetchpriority="high" />
       {HE.gevel && HE.deur && <img className="poort" src={HE.top.src} alt="" style={{ transformOrigin: HE.deur.punt[0] + '% ' + HE.deur.punt[1] + '%' }} />}
-      <div className="hc-nav he-taal" role="group" aria-label="Taal / Language">{['nl', 'de', 'en'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l}</button>)}</div></div>
-  </div>
+      {taal}</div>
+  </div>}
   <div className={'hc-boek' + (house.from > 0 ? ' van' : '')}><button onClick={kies}><span>{Y.aan}</span><b>{K.leeg ? Y.dag : dag(K.start)}</b></button><button onClick={kies}><span>{Y.weg}</span><b>{K.klaar ? dag(K.end) : Y.dag}</b></button>
     <button onClick={() => naar('boeken')}><span>{Y.gasten}</span><b>{house.guests}</b></button>{van ? <button onClick={() => naar('home#prijs')}><span>{X.vanaf}</span><b>€ {house.from} {X.nacht}</b></button> : <button onClick={kies}><span>{X.prijs}</span><b>{X.kies}</b></button>}
     <button className="ga" onClick={kies}>{Y.prijs}</button></div></header>;
@@ -142,6 +150,7 @@ function Kamers({ X, Y, open }) {
 function Verhaal({ h, i }) {
   const f = h.fotos[0];
   if (h.vorm === 'zon' && f) return <section className="he-zon" data-scene="door"><span className="bol" aria-hidden="true"></span><div className="he-w"><div className="he-txt">{h.t && <h2>{h.t}</h2>}{h.p && <p>{h.p}</p>}</div></div><figure><div className="he-lijst" data-scene="door"><img src={f.src} alt={f.bij} loading="lazy" decoding="async" /></div>{f.bij && <figcaption>{f.bij}</figcaption>}</figure></section>;
+  if (h.vorm === 'nacht' && f) return <section className="hc-nacht"><div className="he-w he-duo"><figure><img src={f.src} alt={f.bij} loading="lazy" decoding="async" />{f.bij && <figcaption>{f.bij}</figcaption>}</figure><div className="he-txt">{h.t && <h2>{h.t}</h2>}{h.p && <p>{h.p}</p>}</div></div></section>;
   if (!h.t && !h.p) return null;
   return <section className="hc-duo"><div className={f ? 'he-w he-duo' + (i % 2 ? ' om' : '') : 'he-w'} style={{ paddingBlock: 0 }}>{f && <figure><img src={f.src} alt={f.bij} loading="lazy" decoding="async" />{f.bij && <figcaption>{f.bij}</figcaption>}</figure>}<div className="he-txt">{h.t && <h2>{h.t}</h2>}{h.p && <p>{h.p}</p>}</div></div></section>;
 }
@@ -153,10 +162,10 @@ function HuisCompleet(p) {
   // Eerst de foto's van het huis bij elkaar; een foto die bij een verhaal hoort of al bovenaan staat, komt daar.
   const H = HE.hoofdstukken.filter(h => h.vorm !== 'plan'), vast = HE.geschreven ? H.filter(h => h.t || h.p).flatMap(h => h.fotos.slice(0, 1).map(f => f.key)).concat(T.eropuit || []) : [], kop = (HE.gevel || HE.top).key;
   const F = (HE.fotos || []).filter(f => f.key !== kop && !vast.includes(f.key) && !(HE.gevel && f.key === HE.top.key)), in5 = F.slice(0, 5).map(f => f.key);
-  const V = H.map(h => ({ ...h, fotos: h.fotos.filter(f => vast.includes(f.key) || !in5.includes(f.key)) })).reduce((l, h) => { const v = l[l.length - 1]; if (v && !h.t && !h.fotos.length && v.vorm !== 'zon') v.p = [v.p, h.p].filter(Boolean).join(' '); else l.push(h); return l; }, []), voor = V.filter(h => h.vorm !== 'zon'), zon = V.filter(h => h.vorm === 'zon');
+  const V = H.map(h => ({ ...h, fotos: h.fotos.filter(f => vast.includes(f.key) || !in5.includes(f.key)) })).reduce((l, h) => { const v = l[l.length - 1]; if (v && !h.t && !h.fotos.length && v.vorm !== 'zon') v.p = [v.p, h.p].filter(Boolean).join(' '); else l.push(h); return l; }, []), voor = V.filter(h => !['zon', 'nacht'].includes(h.vorm)), zon = V.filter(h => ['zon', 'nacht'].includes(h.vorm));
   const plan = HE.plan && (HE.hoofdstukken.find(h => h.vorm === 'plan') || { t: X.huis, p: '' }), multi = (house.units || []).length > 1, plek = house.place || house.region || schoon(house.name), van = HE.eigenPrijs && house.from > 0;
   const cijfers = T.cijfers || [], af = (HE.fotos || []).find(f => (T.eropuit || []).includes(f.key));
-  return <div ref={ref} className="he hc"><style>{CSS + STIJL}</style>
+  return <div ref={ref} className={'he hc ' + window.VH_TPL}><style>{CSS + STIJL}</style>
     {HE.balk && <Balk B={HE.balk} X={X} />}
     <Kop HE={HE} T={T} X={X} Y={Y} house={house} lang={lang} setLang={p.setLang} naar={onNav} />
     <Mee X={X} Y={Y} house={house} naar={onNav} van={van} weer={!!(weer || klimaat)} />
