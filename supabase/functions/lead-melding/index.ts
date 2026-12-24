@@ -1,6 +1,6 @@
 // Meteen een mail aan Iemke als een eigenaar op de voorbeeldsite een offerte vraagt of een opmerking stuurt ("Maak hem van jou").
 //   POST { event: <id> } + x-huusta-secret   aangeroepen door preview_ontwerp via huusta_roep (alleen intern)
-// Gaat nooit naar de eigenaar zelf. Elke inzending wordt één keer gemeld (events.data.gemeld).
+// Gaat nooit naar de eigenaar zelf. Resend verstuurt dezelfde inzending maar één keer (Idempotency-Key).
 // Secrets: HUUSTA_INTERN_SECRET, RESEND_API_KEY. Deploy met --no-verify-jwt.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -15,7 +15,6 @@ Deno.serve(async (req) => {
   const { data: e } = await admin.from("events").select("id, kind, data, owner_id, owners(name, email, is_test)").eq("id", Number(event) || 0).maybeSingle();
   if (!e || e.kind !== "ontwerp_gekozen") return antwoord({ error: "Onbekende inzending" }, 404);
   const d = (e.data ?? {}) as Record<string, any>;
-  if (d.gemeld) return antwoord({ ok: true, al: true });
   const o = e.owners as any, naam = o?.name ?? "Een eigenaar";
   const onderwerp = `${o?.is_test ? "TEST: " : ""}${naam} ${d.akkoord ? `vraagt een offerte${d.pakket ? ` (${d.pakket})` : ""}` : "heeft een vraag over de voorbeeldsite"}`;
   const tekst = [
@@ -30,6 +29,5 @@ Deno.serve(async (req) => {
     body: JSON.stringify({ from: "Huusta <hallo@huusta.com>", to: [AAN], subject: onderwerp, text: tekst }),
   });
   if (!r.ok) { console.error("Melding niet verstuurd", r.status, await r.text()); return antwoord({ error: "Versturen mislukt" }, 502); }
-  await admin.from("events").update({ data: { ...d, gemeld: new Date().toISOString() } }).eq("id", e.id);
   return antwoord({ ok: true });
 });
