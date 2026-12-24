@@ -18,7 +18,7 @@ function OmgevingScreen({ m, n, house, lang, setLang, onNav, empty }) {
     <VHHeader m={m} n={n} house={house} lang={lang} setLang={setLang} onNav={onNav} />
     <main>
     <Section m={m} style={{ paddingBottom: 0 }}>
-      <SectionHead m={m} title={u('Rond') + ' ' + house.name}>{u('Afstanden zijn een eerste schatting vanaf de voordeur. De eigenaar vult ze aan met eigen tips.')}</SectionHead>
+      <SectionHead m={m} title={u('Rond') + ' ' + house.name}>{window.vhS('omgevingIntro', u('Afstanden zijn een eerste schatting vanaf de voordeur. De eigenaar vult ze aan met eigen tips.'))}</SectionHead>
     </Section>
     <Container m={m}>
       <div style={{ display: 'grid', gridTemplateColumns: m || kaal ? 'minmax(0,1fr)' : 'minmax(0,1.3fr) minmax(0,1fr)', gap: m ? 24 : 40, alignItems: 'start' }}>
