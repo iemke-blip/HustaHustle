@@ -43,6 +43,7 @@ function linkify(regel: string) {
 function opmaak(tekst: string, id: string, taal = "nl") {
   const afmeld = `${SITE}/afmelden/#${id}`;
   const en = taal === "en";
+  const payoff = en ? "A second home. Not a second job." : "Een tweede huis. Geen tweede baan.";
   const bv = en
     ? "Huusta is a trade name of Bath Valley B.V., Chamber of Commerce 32064498, Badlaan 42, 1399 GN Muiderberg, the Netherlands."
     : "Huusta is een handelsnaam van Bath Valley B.V., KvK 32064498, Badlaan 42, 1399 GN Muiderberg.";
@@ -56,12 +57,12 @@ function opmaak(tekst: string, id: string, taal = "nl") {
 ${alineas}
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top:22px;border-top:1px solid #dfcdbd;padding-top:14px"><tr><td style="padding-top:14px">
 <a href="${SITE}/"><img src="${SITE}/assets/huusta/mail-logo.png" width="140" height="24" alt="Huusta" style="display:block;border:0"></a>
-<div style="font-size:13px;color:#5b6660;margin-top:8px">Een tweede huis. Geen tweede baan. <a href="${SITE}/" style="color:#5b6660">huusta.com</a></div>
+<div style="font-size:13px;color:#5b6660;margin-top:8px">${payoff} <a href="${SITE}/" style="color:#5b6660">huusta.com</a></div>
 </td></tr></table>
 <div style="font-size:11px;color:#8a938e;margin-top:18px;line-height:1.5">${bv}<br>
 ${af[0]} <a href="${afmeld}" style="color:#8a938e">${af[1]}</a>, ${af[2]}</div>
 </div></body></html>`;
-  const platte = `${tekst.trim()}\n\n--\nHuusta\nEen tweede huis. Geen tweede baan.\nhttps://huusta.com\n${bv}\n${af[0]} ${af[1]}: ${afmeld}`;
+  const platte = `${tekst.trim()}\n\n--\nHuusta\n${payoff}\nhttps://huusta.com\n${bv}\n${af[0]} ${af[1]}: ${afmeld}`;
   return { html, tekst: platte, afmeld };
 }
 
