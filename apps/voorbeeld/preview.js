@@ -378,18 +378,21 @@
     var token = location.hash.replace(/^#/, '').trim(), sleutel = 'vh-keuze-' + h.id, O = (h.content || {}).opzet || {}, eerst = { sfeer: h.template, kleur: 'eigen', foto: O.gevel || 'hero' };
     var goed = function (k) { return k && /^(boutique|zomerdal|raster)$/.test(k.sfeer) && window.VH_PALET[k.kleur] !== undefined && (h.photos || []).some(function (p) { return p.key === k.foto; }) ? k : null; };
     var bewaard = null; try { bewaard = JSON.parse(localStorage.getItem(sleutel) || 'null'); } catch (e) { /* geen opslag */ }
+    var antw = {}; try { antw = JSON.parse(localStorage.getItem(sleutel + '-a') || '{}') || {}; } catch (e) { /* geen opslag */ }
     var M = window.VH_MAAK = { eerst: eerst, keuze: goed(bewaard) || goed(h.ontwerp) || eerst, intern: INTERN,
       kies: function (deel) {
         M.keuze = Object.assign({}, M.keuze, deel);
         try { localStorage.setItem(sleutel, JSON.stringify(M.keuze)); } catch (e) { /* geen opslag */ }
         bouw(M.keuze); Object.assign(window.VH_SITE, cfgs.nl.site); window.dispatchEvent(new Event('vh-keuze'));
       },
-      stuur: function (akkoord, reactie) {
-        if (INTERN) return Promise.resolve(true);
-        return fetch(SUPA + '/rest/v1/rpc/preview_ontwerp', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_token: token, p_keuze: Object.assign({}, M.keuze, { akkoord: akkoord, reactie: reactie }) }) })
-          .then(function (r) { return r.ok ? r.json() : false; }).catch(function () { return false; });
-      } };
+      antwoorden: antw, onthoud: function (a) { M.antwoorden = a; try { localStorage.setItem(sleutel + '-a', JSON.stringify(a)); } catch (e) { /* geen opslag */ } },
+      pakketten: function () { return fetch(SUPA + '/rest/v1/packages?select=code,setup,monthly,setup_terms&active=eq.true', { headers: { apikey: KEY } }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); },
+      gestart: function () { if (!INTERN && !M.begonnen) { M.begonnen = true; post({ stap: 'start' }); } },
+      stuur: function (x) { return INTERN ? Promise.resolve(true) : post(Object.assign({}, M.keuze, x)); } };
+    function post(x) {
+      return fetch(SUPA + '/rest/v1/rpc/preview_ontwerp', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: token, p_keuze: x }) })
+        .then(function (r) { return r.ok ? r.json() : false; }).catch(function () { return false; });
+    }
     bouw(M.keuze);
   }
 
