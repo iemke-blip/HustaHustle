@@ -239,5 +239,7 @@ function HuisEerst(p) {
     {alle && PO && <PO m={m} house={house} onClose={() => setAlle(false)} />}
   </div>;
 }
-window.VHHuisEerst = HuisEerst;
+// Boutique krijgt de complete opzet (kit/HuisCompleet.jsx); Zomerdal houdt voorlopig de dag bij het huis.
+window.VHHuisEerst = p => vhS('he', null).dag ? <HuisEerst {...p} /> : <window.VHHuisCompleet {...p} />;
+window.VHHE = { W, CSS, useScenes, helften, Plan, Prijs, Kalender, Eenheden, Balk, Beeld, Tekst };
 })();

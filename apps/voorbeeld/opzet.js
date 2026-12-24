@@ -4,12 +4,14 @@
 //
 //   content.opzet = { src: { intro, houseP, ownerIntro },          // originelen waar de tekst uit komt
 //     deur: { foto, binnen, punt: [x%, y%] },                     // Boutique: door deze foto loop je naar foto 'binnen'
+//     gevel: fotosleutel van het hele huis; achter de deur in de kop (kit/HuisCompleet.jsx),
 //     kleur: { vlak, inkt, nacht, zacht },                         // uit de eigen foto's
 //     nl|en|de: { kop, punten: [tekst], eigenaar, bij: { fotosleutel: bijschrift },
 //       hoofdstukken: [{ t, p, fotos: [sleutel], avond }], wat: [[kop, zin]],
 //       hoofdstuk.vorm: 'laan' (door de foto lopen, tel = [van, voor, na, klaar], punt = verdwijnpunt), 'zon' (ondergaande zon),
 //         'plan' (het huis in 3D, content.opzet.plan, zie kit/Huis3D.jsx) of leeg (tekst met foto's)
 //         'dag' (Zomerdal: één dag bij het huis, stappen = [{ t, p, foto, licht 0-4 }], zie kit/ZomerDag.jsx)
+//       cijfers: [[getal, tekst]], afspraken: [[kop, zin]], eropuit: [fotosleutel bij de omgeving],
 //       ligging: { t, punten: [[afstand, tekst]] }, prijs: { t, p, kolommen: [[periode, prijs]] } } }
 // Past de eigenaar zijn tekst later aan, dan klopt src niet meer en verdelen we de nieuwe tekst zelf (zie automatisch).
 (function () {
@@ -49,7 +51,7 @@
     var have = {}; (h.photos || []).forEach(function (p) { have[p.key] = p; });
     var geldt = O.nl && gelijk(S.intro, c0.intro) && gelijk(S.houseP, c0.houseP) && gelijk(S.ownerIntro, (c0.owner || {}).intro);
     var T = geldt ? O[L] || O.nl : automatisch(h, c, have, t), bij = T.bij || {};
-    var foto = function (k) { return { key: k, src: 'img/' + k + '.jpg', bij: bij[k] || (L === 'nl' || !geldt ? have[k].caption : '') || '' }; };
+    var foto = function (k) { return { key: k, src: 'img/' + k + '.jpg', bij: bij[k] || (L === 'nl' ? have[k].caption : '') || '' }; };
     // Elke foto één keer: wat in geen hoofdstuk staat, komt in een laatste rij.
     var D = geldt && O.deur && have[O.deur.foto] && have[O.deur.binnen] ? O.deur : null, top = D ? D.foto : have.hero ? 'hero' : Object.keys(have)[0] || 'hero';
     var op = { owner: 1 }; op[top] = 1; if (D) op[D.binnen] = 1;
@@ -93,7 +95,8 @@
     var pr = c.price || {}, vandaag = new Date().toISOString().slice(0, 10);
     var seizoenen = ((c0.pricing || {}).seasons || []).filter(function (x) { return x && x.from && x.to >= vandaag && Number(x.price) > 0; }).sort(function (a, b) { return a.from < b.from ? -1 : 1; });
     if (geldt && (T.prijs || {}).p) cfg.note = ''; // de prijstekst staat al leesbaar in het prijsblok
-    site.he = { tekst: T, dag: dag, hoofdstukken: H, ligging: lig, seizoenen: seizoenen, top: have[top] ? foto(top) : { key: top, src: 'img/' + top + '.jpg', bij: '' }, deur: D ? { binnen: foto(D.binnen), punt: D.punt || [50, 50] } : null, plan: plan,
+    var orde = ['hero', 'kitchen', 'living', 'bedroom', 'extra', 'terrace', 'detail', 'sfeer1', 'sfeer2', 'sfeer3'], alleF = orde.filter(function (k) { return have[k]; }).concat(Object.keys(have).filter(function (k) { return k !== 'owner' && orde.indexOf(k) < 0; }));
+    site.he = { geschreven: !!geldt, gevel: geldt && have[O.gevel] ? foto(O.gevel) : null, fotos: alleF.map(foto), tekst: T, dag: dag, hoofdstukken: H, ligging: lig, seizoenen: seizoenen, top: have[top] ? foto(top) : { key: top, src: 'img/' + top + '.jpg', bij: '' }, deur: D ? { binnen: foto(D.binnen), punt: D.punt || [50, 50] } : null, plan: plan,
       eigenPrijs: Number(pr.from) > 0, naam: o.name || '', eigenaarFoto: have.owner ? foto('owner') : null, contact: c.contact || '',
       agenda: !!(c.agenda || []).length, blog: !!(c.blog || []).length, reviews: data.reviews.length + (site.reviewScores || []).length > 0,
       balk: live ? null : balk(c0, c, have, site, t, geldt) };
