@@ -81,7 +81,7 @@ function SiteFooter({ m, house, lang, onNav }) {
         <div key={h} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}><strong style={{ fontSize: 16, marginBottom: 4 }}>{h}</strong>{L[i].map(([l, doel]) => <button key={l} onClick={() => onNav && onNav(doel)} style={{ ...kaal, opacity: .88, fontSize: 16, minHeight: m ? 44 : 34 }}>{l}</button>)}</div>)}
     </Container>
     <Container m={m} style={{ marginTop: 48, paddingTop: 20, borderTop: '1px solid color-mix(in srgb, currentColor 22%, transparent)', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 16, opacity: .88 }}>
-      <span>© {new Date().getFullYear()} {house.name} · {X.reg}</span><span><a href="https://huusta.com" target="_blank" rel="noopener" style={{ color: "inherit" }}>{X.by}</a> · <a href={window.vhS('adminHref', 'eigenaar.html')} style={{ color: "inherit" }}>{X.admin}</a></span>
+      <span>© {new Date().getFullYear()} {house.name} · {X.reg}</span><span><a href="https://huusta.com" target="_blank" rel="noopener" style={{ color: "inherit" }}>{X.by}</a> · <a href={window.vhS('adminHref', 'eigenaar.html')} style={{ color: "inherit" }}>{X.admin}</a>{window.vhS('huustaPrivacy', '') && <> · <a href={window.vhS('huustaPrivacy', '')} target="_blank" rel="noopener" style={{ color: "inherit" }}>Privacy Huusta</a></>}</span>
     </Container>
   </footer></>;
 }

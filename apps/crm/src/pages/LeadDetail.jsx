@@ -69,7 +69,7 @@ export default function LeadDetail({ profile }) {
   const changeStatus = (status) =>
     run(async () => {
       if (status === 'afgemeld') {
-        if (!window.confirm('Op de blokkadelijst zetten? Deze eigenaar wordt dan nooit meer benaderd.')) return
+        if (!window.confirm('Op de blokkadelijst zetten? Deze eigenaar wordt dan nooit meer benaderd. De voorbeeldsite gaat meteen dicht en vannacht worden alle gegevens gewist. Tot die tijd kun je de status terugzetten.')) return
         const site = owner.houses?.[0]?.existing_site_url?.toLowerCase() || null
         must(await supabase.from('suppression_list').insert({
           email: owner.email?.toLowerCase() || null, phone: owner.phone || null, site_url: site,

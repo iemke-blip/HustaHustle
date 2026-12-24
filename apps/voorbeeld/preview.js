@@ -79,6 +79,7 @@
     site.season = pick(c.season, 'zomer');
     site.storageKey = (LIVE ? 'vh-site-' : 'vh-preview-') + h.id;
     site.adminHref = 'https://mijn.huusta.com'; // beheeromgeving voor eigenaren
+    if (!LIVE) site.huustaPrivacy = 'https://huusta.com/privacy/'; // wat Huusta met de gegevens van de eigenaar doet; niet op live sites
     site.hero = 'img/hero.jpg';
     var rv = reviews(c, L);
     site.reviewCount = rv.badge ? rv.badge.count : 0; site.score = rv.badge && rv.badge.score; site.scoreSource = rv.badge && rv.badge.source;

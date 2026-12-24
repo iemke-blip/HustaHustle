@@ -100,7 +100,7 @@ function MaakEigen({ naam, fotos }) {
         {stap === 1 && <div className="me-rij me-kleur">{Object.keys(window.VH_PALET).map(id => React.cloneElement(Tegel({ aan: k.kleur === id, doe: () => kies({ kleur: id }), naam: X.kleur[id], ons: id === 'eigen', children: <span className="v">{[pal(id).vlak, pal(id).nacht, pal(id).zacht].map(c => <i key={c} style={{ background: c }} />)}</span> }), { key: id }))}</div>}
         {stap === 2 && <div className="me-rij me-foto">{fotos.map((f, i) => React.cloneElement(Tegel({ aan: k.foto === f.key, doe: () => kies({ foto: f.key }), naam: '', ons: M.eerst.foto === f.key, children: <span className="v"><img src={f.src} alt={f.bij || X.foto + ' ' + (i + 1)} loading="lazy" /></span> }), { key: f.key }))}</div>}
         <button className="me-knop" onClick={() => naar(stap + 1)}>{X.verder}</button>
-        {stap === 0 && <p className="me-meet">We zien welke stappen je doorloopt, om dit te verbeteren. Je keuzes en antwoorden krijgen we pas als je ze verstuurt.</p>}
+        {stap === 0 && <p className="me-meet">We zien welke stappen je doorloopt, om dit te verbeteren. Je keuzes en antwoorden krijgen we pas als je ze verstuurt. <a href="https://huusta.com/privacy/" target="_blank" rel="noopener">Lees meer</a></p>}
       </div>}
     </section>}</>;
 }

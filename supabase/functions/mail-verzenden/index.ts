@@ -40,7 +40,16 @@ function linkify(regel: string) {
   return uit + esc(regel.slice(vanaf));
 }
 
-function opmaak(tekst: string, id: string, taal = "nl") {
+// Wie ons niet zelf benaderde, leest onderaan waar we de gegevens vonden (AVG art. 14, huusta.com/privacy).
+type Herkomst = "huis" | "online" | "zelf";
+async function herkomst(ownerId: string | null): Promise<Herkomst> {
+  if (!ownerId) return "online";
+  const { data: o } = await admin.from("owners").select("source, categorie").eq("id", ownerId).maybeSingle();
+  if (!o || !["google", "marktplaats", "partner"].includes(o.source)) return "zelf";
+  return (o.categorie ?? "eigenaar") === "eigenaar" ? "huis" : "online";
+}
+
+function opmaak(tekst: string, id: string, taal = "nl", van: Herkomst = "zelf") {
   const afmeld = `${SITE}/afmelden/#${id}`;
   const en = taal === "en";
   const payoff = en ? "A second home. Not a second job." : "Een tweede huis. Geen tweede baan.";
@@ -49,6 +58,10 @@ function opmaak(tekst: string, id: string, taal = "nl") {
     : "Huusta is een handelsnaam van Bath Valley B.V., KvK 32064498, Badlaan 42, 1399 GN Muiderberg.";
   const af = en ? ["Prefer not to hear from Huusta?", "Unsubscribe", 'or reply with "unsubscribe".']
                 : ["Liever geen mail meer van Huusta?", "Afmelden", 'of antwoord met "afmelden".'];
+  const bron = en
+    ? { huis: "We found your details online with your holiday home. ", online: "We found your details online. ", zelf: "" }[van] + "Read what we do with your details:"
+    : { huis: "We vonden je gegevens bij je vakantiehuis online. ", online: "We vonden je gegevens online. ", zelf: "" }[van] + "Lees wat we met je gegevens doen:";
+  const privacy = `${SITE}/privacy/${en ? "#english" : ""}`;
   const alineas = tekst.trim().split(/\n\s*\n/).map((a) =>
     `<p style="margin:0 0 14px">${a.split("\n").map(linkify).join("<br>")}</p>`).join("");
   const html = `<!doctype html><html lang="${en ? "en" : "nl"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -60,9 +73,10 @@ ${alineas}
 <div style="font-size:13px;color:#5b6660;margin-top:8px">${payoff} <a href="${SITE}/" style="color:#5b6660">huusta.com</a></div>
 </td></tr></table>
 <div style="font-size:11px;color:#8a938e;margin-top:18px;line-height:1.5">${bv}<br>
+${bron} <a href="${privacy}" style="color:#8a938e">huusta.com/privacy</a>.<br>
 ${af[0]} <a href="${afmeld}" style="color:#8a938e">${af[1]}</a>, ${af[2]}</div>
 </div></body></html>`;
-  const platte = `${tekst.trim()}\n\n--\nHuusta\n${payoff}\nhttps://huusta.com\n${bv}\n${af[0]} ${af[1]}: ${afmeld}`;
+  const platte = `${tekst.trim()}\n\n--\nHuusta\n${payoff}\nhttps://huusta.com\n${bv}\n${bron} ${privacy}\n${af[0]} ${af[1]}: ${afmeld}`;
   return { html, tekst: platte, afmeld };
 }
 
@@ -83,7 +97,7 @@ Deno.serve(async (req) => {
   const onderwerp = (body.onderwerp ?? m.onderwerp).trim();
   const tekst = body.tekst ?? m.tekst;
 
-  if (body.actie === "voorbeeld") return json(opmaak(tekst, m.id, m.taal));
+  if (body.actie === "voorbeeld") return json(opmaak(tekst, m.id, m.taal, await herkomst(m.owner_id)));
   if (body.actie !== "verzenden") return json({ error: "Onbekende actie" }, 400);
 
   if (m.status === "verzonden") return json({ error: "Deze mail is al verzonden" }, 409);
@@ -98,7 +112,7 @@ Deno.serve(async (req) => {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) return json({ error: "De mailservice is nog niet gekoppeld (RESEND_API_KEY ontbreekt)." }, 503);
 
-  const o = opmaak(tekst, m.id, m.taal);
+  const o = opmaak(tekst, m.id, m.taal, await herkomst(m.owner_id));
   const aan = m.aan_naam ? `${m.aan_naam.replace(/[<>",]/g, "")} <${m.aan}>` : m.aan;
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",

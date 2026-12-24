@@ -53,9 +53,9 @@ ${alineas}
 <div style="font-size:13px;color:#5b6660;margin-top:8px">Een tweede huis. Geen tweede baan. <a href="${SITE}/" style="color:#5b6660">huusta.com</a></div>
 </td></tr></table>
 <div style="font-size:11px;color:#8a938e;margin-top:18px;line-height:1.5">${bv}<br>
-Je krijgt deze mail omdat je dit rapport aanvroeg op huusta.com/opbrengst. Liever geen mail meer van Huusta? <a href="${afmeld}" style="color:#8a938e">Afmelden</a>, of antwoord met "afmelden".</div>
+Je krijgt deze mail omdat je dit rapport aanvroeg op huusta.com/opbrengst. Liever geen mail meer van Huusta? <a href="${afmeld}" style="color:#8a938e">Afmelden</a>, of antwoord met "afmelden". <a href="${SITE}/privacy/" style="color:#8a938e">Privacy</a></div>
 </div></body></html>`;
-  const platte = `${tekst.trim()}\n\n--\nHuusta\nEen tweede huis. Geen tweede baan.\nhttps://huusta.com\n${bv}\nJe krijgt deze mail omdat je dit rapport aanvroeg op huusta.com/opbrengst. Afmelden: ${afmeld}`;
+  const platte = `${tekst.trim()}\n\n--\nHuusta\nEen tweede huis. Geen tweede baan.\nhttps://huusta.com\n${bv}\nJe krijgt deze mail omdat je dit rapport aanvroeg op huusta.com/opbrengst. Afmelden: ${afmeld}\nPrivacy: ${SITE}/privacy/`;
   return { html, tekst: platte, afmeld };
 }
 
