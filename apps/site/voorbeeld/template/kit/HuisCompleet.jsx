@@ -60,9 +60,17 @@ const STIJL = `
 .hc-nacht{color:#fff;background:radial-gradient(circle at 12% 18%,#fff 0 1.4px,transparent 2px),radial-gradient(circle at 31% 9%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 44% 14%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 63% 7%,#fff 0 1.4px,transparent 2px),radial-gradient(circle at 78% 15%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 91% 31%,#fff 0 1.3px,transparent 1.9px),var(--he-nacht);padding-block:clamp(64px,8vw,120px) 0}.hc-nacht .he-duo{padding-block:0}
 .zomerdal .hc-fotos{max-width:1232px;margin-inline:auto;padding-inline:clamp(20px,4vw,40px)!important;gap:16px;padding-top:clamp(40px,5vw,72px)}.zomerdal .hc-fotos button{border:8px solid #fff;box-shadow:0 6px 20px rgba(20,20,40,.22);transition:transform .3s}.zomerdal .hc-fotos button:nth-child(odd){transform:rotate(-.7deg)}.zomerdal .hc-fotos button:nth-child(even){transform:rotate(.8deg)}.zomerdal .hc-fotos button:hover{transform:none}
 @media(min-width:821px){.hc.zomerdal .hc-cijfers{display:flex;flex-wrap:wrap;justify-content:space-between;padding-bottom:0}.zomerdal .hc-cijfers li{max-width:200px}.zomerdal .hc-cijfers b{font-size:clamp(34px,3.7vw,52px)}}
+/* Raster ("Strak"): naam over de hele breedte, foto en feiten in een vast raster eronder. */
+.hc.raster h1,.hc.raster h2,.hc.raster h3{font-weight:800;letter-spacing:-.035em}.hc.raster .hc-cijfers b,.hc.raster .he-pr li b,.hc.raster .he-voet .naam{font-weight:800;letter-spacing:-.04em}
+.hc-strak{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;padding:12px clamp(20px,3vw,48px) 0;min-height:min(calc(100svh - 150px),780px);grid-template-rows:auto auto minmax(300px,1fr);box-sizing:border-box}
+.hc-strak .rij{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.hc-strak .hc-nav{position:static;padding:0;margin-right:-12px}
+.hc .hc-strak h1{grid-column:1/-1;margin:6px 0 24px;font-size:min(var(--t),25svh);line-height:.86;letter-spacing:-.05em;white-space:nowrap}
+.hc-strak .beeld{grid-column:1/9;position:relative;margin-left:calc(-1*clamp(20px,3vw,48px))}.hc-strak .beeld img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hc-strak .zij{grid-column:9/-1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:28px}.hc-strak .hc-kop{margin:0;font-weight:600}.hc-strak .hc-feiten{grid-template-columns:1fr}.hc-strak .hc-feiten li{border-color:var(--text-1)}
 @media(max-width:1180px){.hc-mee .knopjes{display:none}}
 @media(max-width:820px){
 .hc-op{grid-template-columns:minmax(0,1fr)}.hc-beeld{order:-1;min-height:0;aspect-ratio:1/.84}.hc-links{min-height:0;padding:20px 20px 24px}.hc-plek{min-height:0;font-size:16px}.hc h1{margin-top:8px}.hc-kop{margin:12px 0 0;font-size:19px}.hc-feiten{margin-top:18px!important;font-size:16px;gap:0 18px}.hc-feiten li{padding:8px 0;gap:9px}
+.hc-strak{display:block;min-height:0;padding:6px 20px 24px}.hc .hc-strak h1{white-space:normal;font-size:min(var(--k),62px);line-height:.92;margin:4px 0 18px}.hc-strak .beeld{margin-inline:-20px;aspect-ratio:1/.8}.hc-strak .hc-kop{margin-top:18px}.hc-strak .hc-feiten{grid-template-columns:1fr 1fr}
 .hc-boek{grid-template-columns:1fr 1fr}.hc-boek button{min-height:64px;padding:11px 20px;border-bottom:1px solid color-mix(in srgb,var(--text-1) 35%,transparent)}.hc-boek>button:first-child{padding-left:20px}.hc-boek .ga{grid-column:1/-1;border:0}.hc-boek b{font-size:18px}
 .hc-boek.van>:nth-child(n+3){display:none}.hc-mee{display:none}.hc .hc-cijfers{grid-template-columns:1fr 1fr}.hc-groepen,.hc-lijsten{columns:2;column-gap:20px;font-size:16px}.hc-groepen li{grid-template-columns:20px 1fr;gap:10px}.hc h3{font-size:22px;hyphens:auto}.hc-fotos{grid-auto-rows:27vw}.hc-fotos>:nth-child(n){grid-column:span 6!important;grid-row:span 2!important}.hc-fotos>:nth-child(1){grid-column:1/-1!important;grid-row:span 3!important}.hc-fotos.n4>:nth-child(4),.hc-fotos.n2>:nth-child(2){grid-column:1/-1!important;grid-row:span 2!important}
 .hc-kamers .met{grid-template-columns:1fr 1fr!important;gap:24px 14px!important;font-size:16px}.hc-weer .r{grid-template-columns:minmax(0,1fr)}.hc-mnd{gap:0}.hc-mnd button{height:340px;font-size:13px}.hc-mnd .st{grid-template-columns:repeat(2,6px)}.hc-mnd .st i{width:6px;height:6px}.hc-maand strong{width:100%}.hc .hc-maand{gap:10px 28px}}
@@ -79,7 +87,9 @@ function Kop({ HE, T, X, Y, house, lang, setLang, naar }) {
   const zomer = window.VH_TPL === 'zomerdal', plaats = <span className="hc-plek">{uniek([house.place, house.region, house.alt]).join(', ')}</span>, zin = <p className="hc-kop">{T.kop}</p>;
   const feiten = <ul className="hc-feiten">{(vhS('facts', []) || []).slice(0, 6).map(([ic, t]) => <li key={t}><Icon name={ic} size={21} />{t}</li>)}</ul>;
   const taal = <div className="hc-nav he-taal" role="group" aria-label="Taal / Language">{['nl', 'de', 'en'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l}</button>)}</div>;
-  return <header>{zomer ? <window.VHZomerKop foto={G} naam={naam} taal={taal} tekst={<>{plaats}<h1 style={{ fontSize: 'clamp(min(50px, ' + (150 / lang1).toFixed(1) + 'vw), min(' + (47 / lang1).toFixed(2) + 'vw, 13svh), 124px)' }}>{naam}</h1>{zin}{feiten}</>} /> : <div className="hc-op">
+  const MK = window.VH_MAAK;
+  return <header>{window.VH_TPL === 'raster' ? <div className="hc-strak"><div className="rij">{plaats}{taal}</div><h1 style={{ '--t': (172 / Math.max(naam.length, 11)).toFixed(2) + 'vw', '--k': (136 / lang1).toFixed(1) + 'vw' }}>{naam}</h1>
+    <div className="beeld"><img src={G.src} alt={G.bij || naam} fetchpriority="high" /></div><div className="zij">{zin}{feiten}</div></div> : zomer ? <window.VHZomerKop kleur={MK && MK.keuze.kleur !== 'eigen' ? [92, 80, 66].map(n => 'color-mix(in srgb, var(--he-vlak) ' + n + '%, var(--he-nacht))') : null} foto={G} naam={naam} taal={taal} tekst={<>{plaats}<h1 style={{ fontSize: 'clamp(min(50px, ' + (150 / lang1).toFixed(1) + 'vw), min(' + (47 / lang1).toFixed(2) + 'vw, 13svh), 124px)' }}>{naam}</h1>{zin}{feiten}</>} /> : <div className="hc-op">
     <div className="hc-links">{plaats}
       <h1 style={{ fontSize: 'clamp(46px, min(' + (63 / lang1).toFixed(2) + 'vw, 11.5svh), 116px)' }}>{naam}</h1>{zin}
       {feiten}</div>
@@ -157,7 +167,7 @@ function Verhaal({ h, i }) {
 function HuisCompleet(p) {
   const { m, house, lang, onNav } = p, HE = vhS('he', null), T = HE.tekst, X = W[lang] || W.nl, Y = X2[lang] || X2.nl, ref = React.useRef(null), PO = window.VHPhotoOverlay, D = vhS('direct', null);
   const [alle, setAlle] = React.useState(false), [weer, setWeer] = React.useState(null), [klimaat, setKlimaat] = React.useState(null);
-  useScenes(ref, lang);
+  useScenes(ref, lang + window.VH_TPL);
   React.useEffect(() => { let on = true; window.vhWeer().then(f => on && setWeer(() => f)).catch(() => {}); window.vhKlimaat().then(k => on && setKlimaat(k)).catch(() => {}); return () => { on = false; }; }, []);
   // Eerst de foto's van het huis bij elkaar; een foto die bij een verhaal hoort of al bovenaan staat, komt daar.
   const H = HE.hoofdstukken.filter(h => h.vorm !== 'plan'), vast = HE.geschreven ? H.filter(h => h.t || h.p).flatMap(h => h.fotos.slice(0, 1).map(f => f.key)).concat(T.eropuit || []) : [], kop = (HE.gevel || HE.top).key;
@@ -166,7 +176,8 @@ function HuisCompleet(p) {
   const plan = HE.plan && (HE.hoofdstukken.find(h => h.vorm === 'plan') || { t: X.huis, p: '' }), multi = (house.units || []).length > 1, plek = house.place || house.region || schoon(house.name), van = HE.eigenPrijs && house.from > 0;
   const cijfers = T.cijfers || [], af = (HE.fotos || []).find(f => (T.eropuit || []).includes(f.key));
   return <div ref={ref} className={'he hc ' + window.VH_TPL}><style>{CSS + STIJL}</style>
-    {HE.balk && <Balk B={HE.balk} X={X} />}
+    {window.VH_MAAK && window.VHMaakEigen && <window.VHMaakEigen naam={schoon(house.name)} fotos={HE.fotos} lang={lang} />}
+    {HE.balk && !window.VH_MAAK && <Balk B={HE.balk} X={X} />}
     <Kop HE={HE} T={T} X={X} Y={Y} house={house} lang={lang} setLang={p.setLang} naar={onNav} />
     <Mee X={X} Y={Y} house={house} naar={onNav} van={van} weer={!!(weer || klimaat)} />
     <main>

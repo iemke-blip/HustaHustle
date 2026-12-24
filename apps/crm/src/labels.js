@@ -49,6 +49,7 @@ export const EVENT_LABELS = {
   gewijzigd: 'Gegevens gewijzigd',
   preview_bekeken: 'Voorbeeldsite bekeken',
   aanvraag_website: 'Aanvraag via huusta.com',
+  ontwerp_gekozen: 'Ontwerp gekozen op de voorbeeldsite',
   proefsite_gemaakt: 'Proefsite gemaakt op huusta.com',
   beheer_uitnodiging: 'Inloglink beheeromgeving gemaakt',
   beheer_account_actief: 'Eigenaar heeft een login voor de beheeromgeving',

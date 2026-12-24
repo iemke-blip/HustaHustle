@@ -4,7 +4,7 @@ const TEMPLATES = [['alpenlicht', 'Alpenlicht'], ['hutte', 'Hütte'], ['raster',
 const SCREENS = [['home', 'Home'], ['appartement', 'Appartement'], ['boeken', 'Boeken'], ['omgeving', 'Omgeving'], ['gastenmap', 'Gastenmap'], ['gastomgeving', 'Gastomgeving']];
 const LIGHT_SCREENS = ['boeken', 'gastenmap', 'gastomgeving', 'boekstatus'];
 const KEY = window.vhS('storageKey', 'vh-trattenbach-demo');
-const BAR = window.vhS('bar', true), FIXED_TPL = window.vhS('tpl', null);
+const BAR = window.vhS('bar', true);
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
 // Rechtstreekse link naar de privacypagina: <site>/privacy of #privacy.
 const NAAR_PRIVACY = location.hash === '#privacy' || /\/privacy\/?$/.test(location.pathname);
@@ -18,7 +18,8 @@ function App() {
   const [s, setS] = React.useState({ tpl: 'alpenlicht', screen: 'home', device: window.innerWidth < 700 ? 'mobile' : 'desktop', season: 'winter', ...load(), ...(NAAR_PRIVACY ? { screen: 'privacy' } : boekToken() ? { screen: 'boekstatus' } : {}) });
   if (s.screen === 'boekstatus' && !boekToken()) s.screen = 'home'; // onthouden scherm zonder code
   React.useEffect(() => { const f = () => { if (boekToken()) { set('screen')('boekstatus'); window.scrollTo(0, 0); } }; window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
-  if (FIXED_TPL) s.tpl = FIXED_TPL;
+  const vastTpl = window.vhS('tpl', null); // kan wisselen als de eigenaar een andere sfeer kiest (kit/MaakEigen.jsx)
+  if (vastTpl) s.tpl = vastTpl;
   if (window.vhS('season', null)) s.season = window.vhS('season', null);
   if (!BAR) s.device = window.innerWidth < 700 ? 'mobile' : 'desktop';
   if (!s.lang) s.lang = window.VH_I18N.pickLang();
@@ -26,6 +27,8 @@ function App() {
   window.VH_TPL = s.tpl; // blokken zonder props kijken hier welke template het is
   const set = k => v => setS(o => ({ ...o, [k]: v }));
   React.useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }, [s]);
+  const [, opnieuw] = React.useState(0);
+  React.useEffect(() => { const f = () => opnieuw(n => n + 1); window.addEventListener('vh-keuze', f); return () => window.removeEventListener('vh-keuze', f); }, []);
   const house = window.vhHouse();
   const [unit, setUnit] = React.useState(window.vhS('unit', 'Boven groot'));
   window.VH_UNIT = unit; // de kalender toont de bezette dagen van deze eenheid
