@@ -245,7 +245,7 @@ function Ligging({ m, house, lang }) {
     </div>
   </window.VHSection>;
 }
-Object.assign(window, { VHLigging: Ligging, VHLiveWeather: LiveWeather, VHLiveMap: LiveMap, VHClimate: Climate });
+Object.assign(window, { vhWeer: loadWeather, vhKlimaat: loadClimate, vhKlimaatTekst: KL, VHLigging: Ligging, VHLiveWeather: LiveWeather, VHLiveMap: LiveMap, VHClimate: Climate });
 // Webcam: { src, href, title, bron }. Met src het beeld zelf (alleen als de beheerder van de camera dat toestaat), altijd
 // klikbaar naar de bron; zonder src een link naar de camera. title mag per taal: { nl, de, en }.
 window.vhWebcam = lang => {
