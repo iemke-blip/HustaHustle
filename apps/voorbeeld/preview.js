@@ -51,7 +51,7 @@
     return c;
   }
 
-  // Nieuwe opzet "huis eerst" (opzet.js, kit/HuisEerst.jsx): alleen met ?opzet=nieuw in de link of content.opzet.aan.
+  // Nieuwe opzet "huis eerst" (opzet.js, kit/HuisCompleet.jsx): alleen met ?opzet=nieuw in de link of content.opzet.aan.
   function nieuweOpzet(h) {
     return !!window.VH_OPZET && /^(boutique|zomerdal)$/.test(h.template) && (/[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
   }
@@ -448,7 +448,7 @@
       });
       window.Babel.transformScriptTags();
     }
-    if (!LIVE && (h.content || {}).vergelijker) vergelijkKnop();
+    if (!LIVE && (h.content || {}).vergelijker && !nieuweOpzet(h)) vergelijkKnop(); // nieuwe opzet: staat in de balk bovenaan
     if (!LIVE && (h.content || {}).proef) proefBalk();
   }
 
