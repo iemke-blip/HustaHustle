@@ -215,6 +215,19 @@ const FOTO_NEE = new RegExp('\\b(' + [
   'desde el cielo', 'vu du ciel', 'from above', 'von oben', 'dall.alto', 'unit[ée] urbaine', 'aire urbaine', 'commune boundary', 'locator',
   'usine', 'fabrik', 'nra', 'telecom\\w*', 'cabinet', 'antenna', 'festivals?', 'music', 'musique', 'stage', 'sc[eè]ne', 'toud.?sames',
 ].map((x) => x.replace('butterfl', 'butterfl\\w*')).join('|') + ')\\b', 'i');
+// Dieren en planten (24 dec, een hagedis bij Casa Gialla): Commons noemt die vaak bij de Latijnse soortnaam of in de landstaal.
+const FOTO_NATUUR = new RegExp('(?<![\\p{L}])(' + [
+  'lizards?', 'lucertol[ae]', 'lagart(o|os|ija|ijas)', 'eidechsen?', 'l[ée]zards?', 'geckos?', 'snakes?', 'serpientes?', 'serpents?', 'frogs?', 'toads?', 'ranas?', 'grenouilles?', 'fr[öo]sche?',
+  'ducks?', 'swallows?', 'herons?', 'storks?', 'gulls?', 'seagulls?', 'flamingos?', 'eagles?', 'owls?', 'sparrows?', 'stilts?', 'cig[uü]e[ñn]uelas?', 'garzas?', 'gaviotas?', 'patos?', 'p[áa]jaros?', 'aves', 'uccell[oi]',
+  'oiseaux?', 'v[öo]gel', 'fish(es)?', 'pez', 'peces', 'poissons?', 'fische?', 'pesc[ei]', 'moray', 'corals?', 'underwater', 'spiders?', 'bees?', 'wasps?', 'beetles?', 'moths?', 'dragonfl(y|ies)', 'mariposas?',
+  'caterpillars?', 'grasshoppers?', 'cicadas?', 'sheep', 'goats?', 'donkeys?', 'deer', 'squirrels?', 'marmots?', 'parasito[iï]d', 'galls?', 'fauna', 'flora', 'wildlife',
+  'flor(es)?', 'fleurs?', 'blumen?', 'bl[üu]ten?', 'fior[ei]', 'orchids?', 'orqu[ií]deas?', 'date palm', 'palmeras?', 'palma datilera', 'cact(us|i)', 'blossoms?', 'nature of', 'unidentified',
+  '\\p{L}+(idae|aceae|optera)',
+].join('|') + ')(?![\\p{L}])', 'iu');
+// Soortnaam: "Podarcis siculus", "Phoenix dactylifera". Alleen met typisch Latijnse uitgangen, zodat plaatsnamen blijven.
+const FOTO_SOORT = /(?<!\p{L})\p{Lu}\p{Ll}+(us|is|um|ax|ix|ops|ys|etta|era|ea|ia) \p{Ll}{3,}(us|is|um|ii|ae|ifera|oides|ensis|color)(?!\p{L})/u;
+export const isNatuur = (titel: string, cats: string, omschrijving = '') =>
+  FOTO_NATUUR.test([titel, cats, omschrijving].join(' ; ')) || FOTO_SOORT.test(titel + ' ; ' + cats);
 const FOTO_JA = /(church|[ée]glise|kirche|iglesia|chiesa|kerk|chapel|chapelle|kapelle|ermita|cappella|abbey|abbaye|kloster|monast|castle|ch[âa]teau|schloss|burg|castillo|castello|tower|tour|turm|torre|beach|plage|playa|spiaggia|strand|lake|lac\b|see\b|lago|meer|river|rivi[eè]re|fluss|r[ií]o|fiume|waterfall|cascade|wasserfall|cascata|mountain|montagne|berg|monta[ñn]a|montagna|peak|gipfel|pic\b|alm\b|h[üu]tte|valley|vall[ée]e|tal\b|valle|view|vue|blick|vista|panorama|landscape|paysage|landschaft|paisaje|paesaggio|village|dorf|pueblo|borgo|old town|altstadt|vieille ville|casco|centro storico|harbou?r|port\b|hafen|puerto|porto|marina|bridge|pont\b|br[üu]cke|puente|ponte|square|platz|plaza|piazza|market|march[ée]|mercado|mercato|coast|c[ôo]te|costa|k[üu]ste|cliff|falaise|acantilado|bay|baie|bah[ií]a|forest|for[êe]t|wald|bosque|bosco|ski|town hall|mairie|rathaus|ayuntamiento|municipio|street|rue\b|stra[sß]e|calle|via\b|sunset|sunrise|winter|snow|neige|schnee|garden|jardin|garten|park)/i;
 
 export async function zoekFotos(lat: number, lon: number, n = 4, fetcher: typeof fetch = fetch, plaatsen: string[] = []) {
@@ -240,6 +253,7 @@ export async function zoekFotos(lat: number, lon: number, n = 4, fetcher: typeof
     const cats = tekst(m.Categories?.value).replace(/\|/g, ' ');
     const alles = [titel, cats, tekst(m.ImageDescription?.value), tekst(m.ObjectName?.value), tekst(m.Artist?.value), tekst(m.Credit?.value)].join(' ');
     if (FOTO_NEE.test(alles)) return;
+    if (isNatuur(titel, tekst(m.Categories?.value).replace(/\|/g, ' ; '), tekst(m.ImageDescription?.value))) return;
     const plek = namen.some((x) => alles.toLowerCase().includes(x));
     if (!plek && !FOTO_JA.test(titel + ' ' + cats)) return; // geen herkenbare plek of bezienswaardigheid: overslaan
     const maker = tekst(m.Artist?.value).slice(0, 60) || 'onbekend';
