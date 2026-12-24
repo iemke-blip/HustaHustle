@@ -6,6 +6,7 @@
 //     deur: { foto, binnen, punt: [x%, y%] },                     // Boutique: door deze foto loop je naar foto 'binnen'
 //     fotos: [sleutel] = volgorde van het fotoblok,
 //     gevel: fotosleutel van het hele huis; achter de deur in de kop (kit/HuisCompleet.jsx),
+//     verberg: [sleutel] = foto's die niet op de site horen (bijv. met het logo van een ander; zie build in preview.js),
 //     kleur: { vlak, inkt, nacht, zacht },                         // uit de eigen foto's
 //     nl|en|de: { kop, punten: [tekst], eigenaar, bij: { fotosleutel: bijschrift },
 //       hoofdstukken: [{ t, p, fotos: [sleutel], avond }], wat: [[kop, zin]],
@@ -13,6 +14,7 @@
 //         'plan' (het huis in 3D, content.opzet.plan, zie kit/Huis3D.jsx) of leeg (tekst met foto's)
 //         'nacht' (sterrenhemel achter de foto)
 //       cijfers: [[getal, tekst]], afspraken: [[kop, zin]], eropuit: [fotosleutel bij de omgeving],
+//       kamers: [[ruimte, [sleutel], tekst]] in plaats van de automatische koppeling van foto's aan kamers,
 //       ligging: { t, punten: [[afstand, tekst]] }, prijs: { t, p, kolommen: [[periode, prijs]] } } }
 // Past de eigenaar zijn tekst later aan, dan klopt src niet meer en verdelen we de nieuwe tekst zelf (zie automatisch).
 (function () {

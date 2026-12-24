@@ -61,6 +61,10 @@
   // L = taal (nl, en, de). Vaste teksten en uitleg bestaan in alle drie; eigen teksten van de eigenaar staan in
   // content (meestal NL) en per taal optioneel in content.i18n.<taal> (zelfde sleutels), dat gaat dan voor.
   function build(h, L) {
+    if (nieuweOpzet(h) && (h.content || {}).opzet) {
+      var OZ = h.content.opzet, KM = (OZ[L] || {}).kamers;
+      h = Object.assign({}, h, { photos: (h.photos || []).filter(function (p) { return (OZ.verberg || []).indexOf(p.key) < 0; }), content: KM ? Object.assign({}, h.content, { roomPhotos: { main: KM } }) : h.content });
+    }
     L = L || 'nl';
     var t = function (nl, en, de) { return L === 'en' ? en : L === 'de' ? de : nl; };
     var reg = (h.content || {}).reg;
