@@ -49,6 +49,7 @@ export const EVENT_LABELS = {
   gewijzigd: 'Gegevens gewijzigd',
   preview_bekeken: 'Voorbeeldsite bekeken',
   aanvraag_website: 'Aanvraag via huusta.com',
+  ontwerp_gestart: 'Ontwerpkeuze geopend op de voorbeeldsite',
   ontwerp_gekozen: 'Ontwerp gekozen op de voorbeeldsite',
   proefsite_gemaakt: 'Proefsite gemaakt op huusta.com',
   beheer_uitnodiging: 'Inloglink beheeromgeving gemaakt',
@@ -62,3 +63,20 @@ export const EVENT_LABELS = {
 
 export const fmtDate = (d) =>
   d ? new Date(d).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' }) : ''
+
+// "Maak hem van jou" op de voorbeeldsite: leesbare antwoorden in de tijdlijn (vragen in template/kit/MaakEigen.jsx).
+const ONTWERP = {
+  boutique: 'Landgoed', zomerdal: 'Zonnig', raster: 'Strak', eigen: 'kleuren van ons',
+  kanaal: { eigen: 'alleen eigen site', ook: 'ook via platforms' }, accounts: { meer: 'staat op meer platforms', een: 'staat op één platform', geen: 'nog geen platformaccount' },
+  url: { ja: 'heeft webadres', nee: 'geen webadres', weetniet: 'weet webadres niet' }, inrichten: { zelf: 'richt zelf in', samen: 'wil samen inrichten' },
+  wensen: { omgeving: 'weer en omgeving', reviews: 'reviews', map: 'welkomstmap', prijzen: 'prijzen naar platforms', inbox: 'gasteninbox', dynamisch: 'dynamische prijzen', promotie: 'promotie' },
+}
+export function ontwerpTekst(d) {
+  const a = d.antwoorden || {}
+  return [
+    d.akkoord ? `Vraagt offerte${d.pakket ? ` ${d.pakket}` : ''}` : 'Heeft een vraag', d.reactie && `"${d.reactie}"`, d.email,
+    [ONTWERP[d.sfeer] || d.sfeer, ONTWERP[d.kleur] || d.kleur, `foto ${d.foto}`].join(', '),
+    ['kanaal', 'accounts', 'url', 'inrichten'].map((k) => a[k] && (ONTWERP[k][a[k]] || a[k])).filter(Boolean).join(', '),
+    (a.wensen || []).length && `Wensen: ${a.wensen.map((w) => ONTWERP.wensen[w] || w).join(', ')}`,
+  ].filter(Boolean).join('. ')
+}

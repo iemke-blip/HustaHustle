@@ -7,10 +7,11 @@ import BeheerToegang from './BeheerToegang.jsx'
 import Onboarding from './Onboarding.jsx'
 import LeadMails from '../components/LeadMails.jsx'
 import Sitecheck from '../components/Sitecheck.jsx'
-import { EVENT_LABELS, INTEREST, platformLabel, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
+import { EVENT_LABELS, INTEREST, ontwerpTekst, platformLabel, STATUSES, fmtDate, sourceLabel, statusLabel } from '../labels.js'
 
 function eventText(ev) {
   const d = ev.data || {}
+  if (ev.kind === 'ontwerp_gekozen') return ontwerpTekst(d)
   if (ev.kind === 'status') return `${statusLabel(d.van)} → ${statusLabel(d.naar)}`
   if (ev.kind === 'notitie') return d.tekst
   if (ev.kind === 'taak' || ev.kind === 'taak_af') return d.titel

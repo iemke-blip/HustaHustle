@@ -176,7 +176,7 @@ function HuisCompleet(p) {
   const plan = HE.plan && (HE.hoofdstukken.find(h => h.vorm === 'plan') || { t: X.huis, p: '' }), multi = (house.units || []).length > 1, plek = house.place || house.region || schoon(house.name), van = HE.eigenPrijs && house.from > 0;
   const cijfers = T.cijfers || [], af = (HE.fotos || []).find(f => (T.eropuit || []).includes(f.key));
   return <div ref={ref} className={'he hc ' + window.VH_TPL}><style>{CSS + STIJL}</style>
-    {window.VH_MAAK && window.VHMaakEigen && <window.VHMaakEigen naam={schoon(house.name)} fotos={HE.fotos} lang={lang} />}
+    {window.VH_MAAK && window.VHMaakEigen && <window.VHMaakEigen naam={schoon(house.name)} fotos={HE.fotos} />}
     {HE.balk && !window.VH_MAAK && <Balk B={HE.balk} X={X} />}
     <Kop HE={HE} T={T} X={X} Y={Y} house={house} lang={lang} setLang={p.setLang} naar={onNav} />
     <Mee X={X} Y={Y} house={house} naar={onNav} van={van} weer={!!(weer || klimaat)} />

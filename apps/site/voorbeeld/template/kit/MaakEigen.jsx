@@ -1,22 +1,39 @@
 // "Maak hem van jou" (Iemke, 24 dec 2026): eerst zien wat wij in gedachten hadden, dan kiest de eigenaar zelf sfeer, kleur en
-// hoofdfoto. De site erboven verandert meteen mee. Daarna een reactie en de keuze "Zo wil ik hem hebben".
+// hoofdfoto. De site erboven verandert meteen mee. Daarna vijf vragen over verhuren, een advies met prijs en de vraag om een offerte.
+// Alleen in het Nederlands: dit paneel is voor de eigenaar, niet voor gasten.
 // Gegevens en opslaan: window.VH_MAAK (apps/voorbeeld/preview.js, maakEigen). Kleuren: window.VH_PALET (opzet.js).
 (() => {
 const SFEER = ['boutique', 'zomerdal', 'raster'];
+const PLATFORMS = 'Airbnb, Booking.com en Expedia';
 const T = {
-  nl: { balk: n => 'Dit hadden wij in gedachten voor ' + n + '.', open: 'Maak hem van jou', dicht: 'Sluiten', stap: ['Sfeer', 'Kleur', 'Foto', 'Jouw mening'], vraag: ['Welke sfeer past bij jullie huis?', 'Welke kleuren vind je mooi?', 'Welke foto komt bovenaan?', 'Wat klopt nog niet, of wat mis je?'],
-    sfeer: { boutique: ['Landgoed', 'Klassiek en rustig'], zomerdal: ['Zonnig', 'Warm en speels'], raster: ['Strak', 'Modern en helder'] }, kleur: { eigen: 'Bij jullie foto’s', olijf: 'Olijf', terracotta: 'Terracotta', zee: 'Zee', lavendel: 'Lavendel', zon: 'Zon' },
-    ons: 'Ons idee', verder: 'Verder', tip: 'Schrijf het gewoon op zoals je het zou zeggen.', ja: 'Zo wil ik hem hebben', nee: 'Verstuur mijn opmerking', leeg: 'Schrijf eerst op wat je anders wilt.', fout: 'Versturen lukte niet. Probeer het nog eens.',
-    klaarJa: 'Mooi. Je ontwerp is bewaard.', klaarNee: 'Dank je wel. We gaan ermee aan de slag.', na: 'We nemen contact met je op. De volgende keer dat je deze link opent, staat je eigen keuze er.', kost: 'Bekijk wat het kost', intern: 'Eigen controle: er is niets verstuurd.', foto: 'Foto' },
-  en: { balk: n => 'This is what we had in mind for ' + n + '.', open: 'Make it yours', dicht: 'Close', stap: ['Style', 'Colour', 'Photo', 'Your view'], vraag: ['Which style suits your house?', 'Which colours do you like?', 'Which photo goes at the top?', 'What isn’t right yet, or what’s missing?'],
-    sfeer: { boutique: ['Estate', 'Classic and calm'], zomerdal: ['Sunny', 'Warm and playful'], raster: ['Clean', 'Modern and clear'] }, kleur: { eigen: 'From your photos', olijf: 'Olive', terracotta: 'Terracotta', zee: 'Sea', lavendel: 'Lavender', zon: 'Sun' },
-    ons: 'Our idea', verder: 'Next', tip: 'Just write it the way you’d say it.', ja: 'This is how I want it', nee: 'Send my comment', leeg: 'First tell us what you’d like changed.', fout: 'Sending failed. Please try again.',
-    klaarJa: 'Lovely. Your design is saved.', klaarNee: 'Thank you. We’ll get to work on it.', na: 'We’ll be in touch. Next time you open this link, you’ll see your own choice.', kost: 'See what it costs', intern: 'Internal check: nothing was sent.', foto: 'Photo' },
-  de: { balk: n => 'So haben wir uns ' + n + ' vorgestellt.', open: 'Selbst gestalten', dicht: 'Schließen', stap: ['Stil', 'Farbe', 'Foto', 'Ihre Meinung'], vraag: ['Welcher Stil passt zu Ihrem Haus?', 'Welche Farben gefallen Ihnen?', 'Welches Foto steht ganz oben?', 'Was stimmt noch nicht, oder was fehlt?'],
-    sfeer: { boutique: ['Landgut', 'Klassisch und ruhig'], zomerdal: ['Sonnig', 'Warm und verspielt'], raster: ['Klar', 'Modern und hell'] }, kleur: { eigen: 'Passend zu Ihren Fotos', olijf: 'Olive', terracotta: 'Terrakotta', zee: 'Meer', lavendel: 'Lavendel', zon: 'Sonne' },
-    ons: 'Unsere Idee', verder: 'Weiter', tip: 'Schreiben Sie es einfach so, wie Sie es sagen würden.', ja: 'So möchte ich sie haben', nee: 'Kommentar senden', leeg: 'Schreiben Sie zuerst, was anders sein soll.', fout: 'Senden fehlgeschlagen. Bitte versuchen Sie es noch einmal.',
-    klaarJa: 'Schön. Ihr Entwurf ist gespeichert.', klaarNee: 'Vielen Dank. Wir machen uns an die Arbeit.', na: 'Wir melden uns bei Ihnen. Beim nächsten Öffnen dieses Links sehen Sie Ihre eigene Wahl.', kost: 'Preise ansehen', intern: 'Eigene Prüfung: Es wurde nichts gesendet.', foto: 'Foto' },
+  balk: n => 'Dit hadden wij in gedachten voor ' + n + '.', open: 'Maak hem van jou', dicht: 'Sluiten', stap: ['Sfeer', 'Kleur', 'Foto', 'Verhuren', 'Advies'], vraag: ['Welke sfeer past bij jullie huis?', 'Welke kleuren vinden jullie mooi?', 'Welke foto komt bovenaan?'],
+  sfeer: { boutique: ['Landgoed', 'Klassiek en rustig'], zomerdal: ['Zonnig', 'Warm en speels'], raster: ['Strak', 'Modern en helder'] }, kleur: { eigen: 'Bij jullie foto’s', olijf: 'Olijf', terracotta: 'Terracotta', zee: 'Zee', lavendel: 'Lavendel', zon: 'Zon' },
+  ons: 'Ons idee', verder: 'Verder', terug: 'Vorige vraag', advies: 'Bekijk ons advies', foto: 'Foto',
 };
+// Vijf vragen over verhuren; samen bepalen ze het advies. 'als' = alleen vragen als dat past bij een eerder antwoord.
+const VRAGEN = [
+  { id: 'kanaal', v: 'Waar willen jullie gasten vandaan halen?', o: [['eigen', 'Alleen via onze eigen site'], ['ook', 'Ook via ' + PLATFORMS.replace(' en ', ' of ')]] },
+  { id: 'accounts', als: a => a.kanaal === 'ook', v: 'Staan jullie daar nu al op?', o: [['meer', 'Ja, op meer dan één'], ['een', 'Ja, op één'], ['geen', 'Nog niet']] },
+  { id: 'url', v: 'Hebben jullie al een eigen webadres?', o: [['ja', 'Ja, en dat willen we houden'], ['nee', 'Nee, nog niet'], ['weetniet', 'Dat weet ik niet']] },
+  { id: 'inrichten', v: 'Hoe willen jullie de site inrichten?', o: [['zelf', 'Zelf', 'Met een stappenplan en hulp van AI'], ['samen', 'Samen met Huusta', 'In een gesprek zetten we alles goed']] },
+  { id: 'wensen', meer: true, v: 'Wat vinden jullie belangrijk? Kies er zoveel je wilt.', o: [['omgeving', 'Weer en tips over de omgeving'], ['reviews', 'Reviews van gasten op de site'], ['map', 'Een digitale welkomstmap'], ['prijzen', 'Prijzen automatisch naar de platforms'], ['inbox', 'Berichten van alle platforms op één plek'], ['dynamisch', 'Prijzen die meebewegen met vakanties'], ['promotie', 'Blogs en social posts over ons huis']] },
+];
+// Advies: Basis tenzij een antwoord iets vraagt dat alleen in Plus zit. Premium is nog niet te koop en wordt dus alleen genoemd.
+// Inhoud van de pakketten: de vergelijkingstabel op huusta.com/#vergelijk.
+const advies = a => a.inrichten === 'samen' || a.accounts === 'meer' || (a.wensen || []).some(w => ['omgeving', 'reviews', 'map', 'prijzen', 'inbox'].includes(w)) ? 'plus' : 'basis';
+function redenen(a, pakket) {
+  const w = a.wensen || [], heeft = x => w.includes(x), P = pakket === 'plus', L = [];
+  L.push(a.inrichten === 'samen' && P ? 'We richten de site samen in, tijdens een intakegesprek.' : P ? 'Een intakegesprek zit erbij. Daarna kunnen jullie alles zelf aanpassen.' : 'Jullie richten de site zelf in, met een stappenplan en hulp van AI.');
+  if (a.kanaal === 'ook') L.push(P ? 'Prijzen en beschikbaarheid gaan live naar ' + PLATFORMS + '. Het aansluiten kan een paar weken duren.' : 'De agenda wisselt bezette dagen uit met ' + PLATFORMS + '. Dat kan enkele uren duren.');
+  else L.push('Gasten boeken rechtstreeks op jullie eigen site, zonder commissie.');
+  if (a.accounts === 'geen') L.push('Een account bij een platform maken jullie zelf aan. Daarna koppelen wij het.');
+  L.push(a.url === 'ja' ? 'Jullie houden jullie eigen webadres. Wij koppelen het aan de nieuwe site.' : 'Jullie krijgen een eigen webadres. Wij regelen het en het zit bij de prijs in.');
+  if (P) { const x = [heeft('omgeving') && 'het weer en tips over de omgeving', heeft('reviews') && 'reviews van gasten', heeft('map') && 'een digitale welkomstmap'].filter(Boolean); if (x.length) L.push('Dit komt erbij: ' + x.join(', ').replace(/, ([^,]*)$/, ' en $1') + '.'); }
+  if (P && heeft('inbox')) L.push('Berichten van alle platforms op één plek komen binnenkort. Dat hoort dan bij Plus.');
+  if (heeft('dynamisch') || heeft('promotie')) L.push([heeft('dynamisch') && 'Prijzen die meebewegen', heeft('promotie') && (heeft('dynamisch') ? 'blogs en social posts' : 'Blogs en social posts')].filter(Boolean).join(' en ') + ' horen bij Premium. Dat pakket is er nog niet. Overstappen kan later.');
+  return L;
+}
+const eur = n => '€ ' + Number(n).toLocaleString('nl-NL', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const CSS = `
 .me-balk{position:relative;z-index:30;background:#fff;color:#01292f;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;min-height:64px;padding:8px clamp(18px,3vw,40px);box-sizing:border-box;font:600 16px/1.4 system-ui,sans-serif}
 .me button,.me-balk button{font:inherit;cursor:pointer}.me-knop{background:#01292f;color:#fff;border:0;border-radius:6px;padding:0 22px;min-height:46px;font-weight:600!important;text-decoration:none;display:inline-flex;align-items:center}.me-knop:hover{background:#0b4650}.me-knop.wit{background:#fff;color:#01292f;box-shadow:inset 0 0 0 1.5px #01292f}
@@ -30,31 +47,59 @@ const CSS = `
 .me-foto .v{width:138px;height:92px}.me-foto img{width:100%;height:100%;object-fit:cover;display:block}
 .me textarea{width:100%;box-sizing:border-box;min-height:84px;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #01292f;border-radius:6px;resize:vertical;color:inherit;background:#fff}.me-acties{display:flex;gap:10px;flex-wrap:wrap}.me p{margin:0}
 .me :focus-visible,.me-balk :focus-visible{outline:3px solid #f9b233;outline-offset:2px}
-@media(max-width:820px){.me-in{grid-template-columns:minmax(0,1fr)}.me-in>.me-knop{justify-content:center}.me-top button{padding:0 9px;font-size:15px}.me-sfeer .v{width:150px;height:78px;font-size:20px}.me-foto .v{width:112px;height:78px}.me-kleur .v{width:92px;height:62px}.me-acties .me-knop{flex:1 1 100%;justify-content:center}.me-balk .me-knop{width:100%;justify-content:center}}
+.me-keus{display:flex;flex-wrap:wrap;gap:10px}.me-keus button{background:#fff;color:inherit;border:1.5px solid #01292f;border-radius:6px;min-height:50px;padding:9px 18px;text-align:left}.me-keus button:hover{background:#eef3f3}.me-keus button[aria-pressed=true]{background:#01292f;color:#fff}.me-keus small{display:block;font-size:14px;opacity:.85}
+.me-terug{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 14px 0 0}
+.me.breed{max-height:84svh}.me-advies{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1fr);gap:22px clamp(24px,4vw,56px);padding:20px clamp(18px,3vw,40px) 24px}.me-advies h2{font:700 27px/1.2 system-ui,sans-serif;margin:0 0 12px}.me-advies h3{font:700 16px/1.4 system-ui,sans-serif;margin:0 0 6px}.me-advies .prijs{font-size:19px;font-weight:600}.me-advies .prijs b{font-size:40px;line-height:1.1}.me-advies p+p{margin-top:8px}.me-advies .klein{font-size:15px;color:#33545a}
+.me-advies ul{list-style:none;margin:0 0 16px;padding:0}.me-advies li{padding:8px 0;border-top:1px solid #01292f2e}.me-advies label{display:block;font-weight:600;margin-bottom:10px}.me-advies input{display:block;width:100%;box-sizing:border-box;min-height:46px;font:inherit;padding:0 12px;border:1.5px solid #01292f;border-radius:6px;margin-top:4px;color:inherit;background:#fff}.me-advies label textarea{display:block;margin-top:4px;min-height:70px}.me-top button:disabled{opacity:.6;cursor:default}
+@media(max-width:820px){.me-advies{grid-template-columns:minmax(0,1fr)}.me-keus button{flex:1 1 100%}.me-in{grid-template-columns:minmax(0,1fr)}.me-in>.me-knop{justify-content:center}.me-top{gap:0;padding:0 8px}.me-top button{padding:0 7px;font-size:15px}.me-top .x{padding-right:4px}.me-sfeer .v{width:150px;height:78px;font-size:20px}.me-foto .v{width:112px;height:78px}.me-kleur .v{width:92px;height:62px}.me-acties .me-knop{flex:1 1 100%;justify-content:center}.me-balk .me-knop{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.me{animation:none}}
 `;
-function MaakEigen({ naam, fotos, lang }) {
-  const M = window.VH_MAAK, X = T[lang] || T.nl, k = M.keuze, eigen = window.vhS('hePalet', {});
-  const [open, setOpen] = React.useState(false), [stap, setStap] = React.useState(0), [tekst, setTekst] = React.useState(''), [fout, setFout] = React.useState(''), [klaar, setKlaar] = React.useState(''), [bezig, setBezig] = React.useState(false);
-  const kies = d => { setKlaar(''); M.kies(d); if (scrollY > innerHeight * .6) scrollTo({ top: 0, behavior: 'auto' }); };
-  const start = () => { setOpen(true); scrollTo({ top: 0, behavior: 'auto' }); };
+function Vragen({ a, zet, n, setN, klaar }) {
+  const L = VRAGEN.filter(q => !q.als || q.als(a)), i = Math.min(n, L.length - 1), q = L[i], w = a[q.id];
+  const verder = () => i + 1 < L.length ? setN(i + 1) : klaar();
+  const kies = o => { if (q.meer) { const nu = w || []; zet({ ...a, [q.id]: nu.includes(o) ? nu.filter(x => x !== o) : nu.concat(o) }); } else { const b = { ...a, [q.id]: o }; if (q.id === 'kanaal' && o === 'eigen') delete b.accounts; zet(b); setN(i + 1); } };
+  return <div className="me-in"><h2>{q.v}</h2><div className="me-keus" role="group" aria-label={q.v}>{q.o.map(([o, l, sub]) => <button key={o} aria-pressed={q.meer ? (w || []).includes(o) : w === o} onClick={() => kies(o)}>{l}{sub && <small>{sub}</small>}</button>)}</div>
+    <div className="me-acties">{i > 0 && <button className="me-terug" onClick={() => setN(i - 1)}>{T.terug}</button>}{q.meer && <button className="me-knop" onClick={verder}>{T.advies}</button>}</div></div>;
+}
+function Advies({ M, a }) {
+  const raad = advies(a), [pakket, setPakket] = React.useState(raad), [P, setP] = React.useState(null), [mail, setMail] = React.useState(''), [tekst, setTekst] = React.useState(''), [fout, setFout] = React.useState(''), [klaar, setKlaar] = React.useState(''), [bezig, setBezig] = React.useState(false);
+  React.useEffect(() => { let on = true; M.pakketten().then(p => on && setP(p)); return () => { on = false; }; }, []);
+  const p = P && P.find(x => x.code === pakket), naam = c => c === 'plus' ? 'Plus' : 'Basis', ander = pakket === 'plus' ? 'basis' : 'plus';
   const stuur = async ja => {
-    if (!ja && !tekst.trim()) { setFout(X.leeg); return; }
-    setFout(''); setBezig(true); const ok = await M.stuur(ja, tekst.trim()); setBezig(false);
-    if (ok) setKlaar(ja ? 'ja' : 'nee'); else setFout(X.fout);
+    if (!ja && !tekst.trim()) { setFout('Schrijf eerst je vraag of opmerking op.'); return; }
+    if (mail.trim() && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(mail.trim())) { setFout('Dit e-mailadres klopt niet helemaal.'); return; }
+    setFout(''); setBezig(true); const ok = await M.stuur({ akkoord: ja, reactie: tekst.trim(), email: mail.trim(), pakket, antwoorden: a }); setBezig(false);
+    if (ok) setKlaar(ja ? 'ja' : 'nee'); else setFout('Versturen lukte niet. Probeer het nog eens.');
   };
+  if (klaar) return <div className="me-in" role="status"><h2>{klaar === 'ja' ? 'Mooi. We maken de offerte voor jullie.' : 'Dank je wel. We gaan ermee aan de slag.'}</h2><p>{M.intern ? 'Eigen controle: er is niets verstuurd.' : 'We nemen contact met jullie op. Jullie ontwerp is bewaard en staat er weer als je deze link opent.'}</p></div>;
+  return <div className="me-advies">
+    <div><h2>{pakket === raad ? 'Ons advies: ' + naam(pakket) : 'Jullie keuze: ' + naam(pakket)}</h2>
+      {p ? <><p className="prijs"><b>{eur(p.monthly)}</b> per maand</p><p>{p.setup_terms > 1 ? 'Opzet ' + eur(p.setup) + ', verdeeld over ' + p.setup_terms + ' maanden.' : 'Opzet ' + eur(p.setup) + ', eenmalig.'}</p><p className="klein">Exclusief btw. Met 21% btw is het {eur(Math.round(p.monthly * 121) / 100)} per maand en {eur(Math.round(p.setup * 121) / 100)} voor de opzet.</p></>
+        : <p><a href="https://huusta.com/#pakketten" target="_blank" rel="noopener">Bekijk de prijzen</a></p>}
+      <p><button className="me-terug" onClick={() => setPakket(ander)}>{'Bekijk ' + naam(ander)}</button></p></div>
+    <div><h3>{pakket === raad ? 'Dit past bij jullie antwoorden' : 'Zo ziet ' + naam(pakket) + ' er voor jullie uit'}</h3><ul>{redenen(a, pakket).map(r => <li key={r}>{r}</li>)}</ul>{pakket === 'basis' && <p className="klein">Weer, omgevingstips, reviews en de welkomstmap zitten niet in Basis. Die zie je nu wel in het voorbeeld.</p>}</div>
+    <div><label>E-mailadres voor de offerte<input type="email" autoComplete="email" value={mail} onChange={e => setMail(e.target.value)} placeholder="Leeg laten mag als we het al hebben" /></label>
+      <label>Wat klopt nog niet, of wat mis je?<textarea maxLength={2000} value={tekst} onChange={e => setTekst(e.target.value)} /></label>{fout && <p role="alert" style={{ color: '#a3231b', fontWeight: 600, marginBottom: 10 }}>{fout}</p>}
+      <div className="me-acties"><button className="me-knop" disabled={bezig} onClick={() => stuur(true)}>Stuur mij de offerte</button><button className="me-knop wit" disabled={bezig} onClick={() => stuur(false)}>Ik heb eerst een vraag</button></div><p className="klein" style={{ marginTop: 10 }}>Je zit nog nergens aan vast.</p></div>
+  </div>;
+}
+function MaakEigen({ naam, fotos }) {
+  const M = window.VH_MAAK, X = T, k = M.keuze, eigen = window.vhS('hePalet', {});
+  const [open, setOpen] = React.useState(false), [stap, setStap] = React.useState(0), [a, setA] = React.useState(M.antwoorden || {}), [n, setN] = React.useState(0), paneel = React.useRef(null);
+  const zet = b => { setA(b); M.onthoud(b); }, compleet = VRAGEN.every(q => q.meer || (q.als && !q.als(a)) || a[q.id]);
+  const kies = d => { M.kies(d); if (scrollY > innerHeight * .6) scrollTo({ top: 0, behavior: 'auto' }); };
+  const start = () => { setOpen(true); M.gestart(); scrollTo({ top: 0, behavior: 'auto' }); };
+  const naar = i => { if (i === 3) setN(0); setStap(i); if (paneel.current) paneel.current.scrollTop = 0; };
   const Tegel = ({ aan, doe, naam, sub, ons, children }) => <button aria-pressed={aan} onClick={doe}>{children}<b>{naam}</b>{(ons || sub) && <small>{ons ? X.ons : sub}</small>}</button>;
   const pal = id => window.VH_PALET[id] || eigen, nu = pal(k.kleur);
   return <><style>{CSS}</style><div className="me-balk"><span>{X.balk(naam)}</span>{!open && <button className="me-knop" onClick={start}>{X.open}</button>}</div>
-    {open && <section className="me" aria-label={X.open}>
-      <div className="me-top">{X.stap.map((s, i) => <button key={s} aria-current={stap === i ? 'step' : undefined} onClick={() => setStap(i)}>{s}</button>)}<button className="x" onClick={() => setOpen(false)}>{X.dicht}</button></div>
-      {klaar ? <div className="me-in" role="status"><h2>{klaar === 'ja' ? X.klaarJa : X.klaarNee}</h2><p>{M.intern ? X.intern : X.na}</p><a className="me-knop" href="https://huusta.com/#pakketten" target="_blank" rel="noopener">{X.kost}</a></div>
-      : <div className="me-in"><h2>{X.vraag[stap]}</h2>
+    {open && <section ref={paneel} lang="nl" className={'me' + (stap === 4 ? ' breed' : '')} aria-label={X.open}>
+      <div className="me-top">{X.stap.map((s, i) => <button key={s} aria-current={stap === i ? 'step' : undefined} disabled={i === 4 && !compleet} onClick={() => naar(i)}>{s}</button>)}<button className="x" onClick={() => setOpen(false)}>{X.dicht}</button></div>
+      {stap === 3 ? <Vragen a={a} zet={zet} n={n} setN={setN} klaar={() => naar(4)} /> : stap === 4 ? <Advies M={M} a={a} /> : <div className="me-in"><h2>{X.vraag[stap]}</h2>
         {stap === 0 && <div className="me-rij me-sfeer">{SFEER.map(s => Tegel({ aan: k.sfeer === s, doe: () => kies({ sfeer: s }), naam: X.sfeer[s][0], sub: X.sfeer[s][1], ons: M.eerst.sfeer === s, children: <span className="v" data-template={s} style={{ background: s === 'boutique' ? nu.nacht : s === 'zomerdal' ? nu.vlak : '#fff', color: s === 'boutique' ? '#fff' : nu.inkt }}>{naam}</span> })).map((e, i) => React.cloneElement(e, { key: SFEER[i] }))}</div>}
         {stap === 1 && <div className="me-rij me-kleur">{Object.keys(window.VH_PALET).map(id => React.cloneElement(Tegel({ aan: k.kleur === id, doe: () => kies({ kleur: id }), naam: X.kleur[id], ons: id === 'eigen', children: <span className="v">{[pal(id).vlak, pal(id).nacht, pal(id).zacht].map(c => <i key={c} style={{ background: c }} />)}</span> }), { key: id }))}</div>}
         {stap === 2 && <div className="me-rij me-foto">{fotos.map((f, i) => React.cloneElement(Tegel({ aan: k.foto === f.key, doe: () => kies({ foto: f.key }), naam: '', ons: M.eerst.foto === f.key, children: <span className="v"><img src={f.src} alt={f.bij || X.foto + ' ' + (i + 1)} loading="lazy" /></span> }), { key: f.key }))}</div>}
-        {stap === 3 && <div><textarea aria-label={X.vraag[3]} placeholder={X.tip} maxLength={2000} value={tekst} onChange={e => setTekst(e.target.value)} />{fout && <p role="alert" style={{ color: '#a3231b', fontWeight: 600 }}>{fout}</p>}</div>}
-        {stap < 3 ? <button className="me-knop" onClick={() => setStap(stap + 1)}>{X.verder}</button> : <div className="me-acties"><button className="me-knop" disabled={bezig} onClick={() => stuur(true)}>{X.ja}</button><button className="me-knop wit" disabled={bezig} onClick={() => stuur(false)}>{X.nee}</button></div>}
+        <button className="me-knop" onClick={() => naar(stap + 1)}>{X.verder}</button>
       </div>}
     </section>}</>;
 }
