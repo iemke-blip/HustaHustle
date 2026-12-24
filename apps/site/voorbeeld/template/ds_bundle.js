@@ -217,7 +217,7 @@ function NearbyPlace({
       fontSize: 16,
       color: 'var(--text-2)'
     }
-  }, category, tip ? ' · ' + tip : '')), /*#__PURE__*/React.createElement("span", {
+  }, category, tip ? ' · ' + tip : '')), (distance || time) && /*#__PURE__*/React.createElement("span", {
     style: {
       display: 'flex',
       flexDirection: 'column',
@@ -232,7 +232,7 @@ function NearbyPlace({
       fontSize: 16,
       fontVariantNumeric: 'tabular-nums'
     }
-  }, distance), /*#__PURE__*/React.createElement("span", {
+  }, distance), time && /*#__PURE__*/React.createElement("span", {
     style: {
       display: 'inline-flex',
       alignItems: 'center',
