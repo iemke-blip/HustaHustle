@@ -103,7 +103,11 @@
     var isSuper = supermarkt && /^supermarkt/i.test(supermarkt.category || '');
     var ligt = function (d) { return precies ? t(' ligt op ', ' is ', ' liegt ') + w(d) + t('', ' away', ' entfernt') : t(' is in de buurt', ' is nearby', ' ist in der Nähe'); };
     var vanaf = precies ? t(', afstand vanaf het huis', ', distance from the house', ', Entfernung ab dem Haus') : '';
-    var area = Array.isArray(c.areaPics) ? c.areaPics : [];
+    // Foto's van Wikimedia Commons via ons eigen adres (worker/foto.js bewaart een kopie), zodat ze altijd laden.
+    var area = (Array.isArray(c.areaPics) ? c.areaPics : []).map(function (p) {
+      var g = /^https:\/\/(?:thumb|upload)\.wikimedia\.org(\/wikipedia\/commons\/[^?#]+\.jpe?g)(?:[?#]|$)/i.exec(p[0] || '');
+      return g ? [location.origin + '/api/omgevingsfoto?pad=' + encodeURIComponent(g[1])].concat(p.slice(1)) : p;
+    });
     if (food.length && !c.foodSource) site.foodSource = t('Adressen uit OpenStreetMap' + vanaf + '. De eigenaar zet er eigen favorieten bij.',
       'Addresses from OpenStreetMap' + vanaf + '. The owner adds their own favourites.',
       'Adressen aus OpenStreetMap' + vanaf + '. Der Eigentümer ergänzt eigene Lieblingsadressen.');

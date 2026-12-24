@@ -259,8 +259,20 @@ const AREA_PICS = [
   ['omg-gerlospass', 'Zomer langs de Gerlospas', 'Zairon', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Gerlospass_23.JPG']
 ];
 function AreaPhotos({ m }) {
+  // Laadt onze kopie niet, dan het origineel op Commons; lukt dat ook niet, dan verdwijnt de foto in plaats van een leeg vak.
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const fout = e => {
+      const i = e.target, g = /\/api\/omgevingsfoto\?pad=(.+)$/.exec(i.src || '');
+      if (g) { const pad = decodeURIComponent(g[1]); i.src = 'https://' + (/\/thumb\//.test(pad) ? 'thumb' : 'upload') + '.wikimedia.org' + pad; }
+      else if (i.tagName === 'IMG') i.closest('figure').style.display = 'none';
+    };
+    el.addEventListener('error', fout, true);
+    return () => el.removeEventListener('error', fout, true);
+  }, []);
   if (!(vhS('areaPics', AREA_PICS) || []).length) return null;
-  return <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(4,1fr)', gap: 10 }}>
+  return <div ref={ref} style={{ display: 'grid', gridTemplateColumns: m ? '1fr 1fr' : 'repeat(4,1fr)', gap: 10 }}>
     {vhS('areaPics', AREA_PICS).map(([f, cap, by, lic, url]) => <figure key={f} style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <Photo src={/^(https?:)?\/\//.test(f) ? f : 'img/omg/' + f + '.jpg'} alt={cap} ratio="4/3" />
       <figcaption style={{ fontSize: 14, lineHeight: 1.35 }}><span style={{ display: 'block', fontWeight: 600 }}>{cap}</span>{url ? <a href={url} target="_blank" rel="noopener" style={{ color: 'var(--text-2)', fontSize: 12 }}>{u('Foto')}: {by} · {lic}</a> : <span style={{ color: 'var(--text-2)', fontSize: 12 }}>{by}</span>}</figcaption>

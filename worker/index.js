@@ -6,7 +6,9 @@
 //                              op via site_get(<naam>); bestanden (template, scripts) uit dist/site
 //   huusta.com en de rest   -> dist/site (landingspagina, /voorbeeld/, /p/)
 //   /api/klimaat (elke host) -> klimaatoverzicht per maand voor de gastenwebsites (worker/klimaat.js)
+//   /api/omgevingsfoto (elke host) -> eigen kopie van omgevingsfoto's van Wikimedia Commons (worker/foto.js)
 import { klimaat } from './klimaat.js'
+import { omgevingsfoto } from './foto.js'
 
 export default {
   async fetch(request, env, ctx) {
@@ -14,6 +16,7 @@ export default {
     const host = url.hostname
 
     if (url.pathname === '/api/klimaat') return klimaat(request, env, ctx)
+    if (url.pathname === '/api/omgevingsfoto') return omgevingsfoto(request, env, ctx)
 
     if (host.startsWith('www.')) {
       url.hostname = host.slice(4)
