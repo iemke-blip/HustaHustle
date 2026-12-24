@@ -17,6 +17,10 @@
 // Past de eigenaar zijn tekst later aan, dan klopt src niet meer en verdelen we de nieuwe tekst zelf (zie automatisch).
 (function () {
   var KLEUR = { zomerdal: { vlak: '#f0c65a', inkt: '#23264a', nacht: '#171a3b', zacht: '#f6f0dc' }, boutique: { vlak: '#b8c9c8', inkt: '#22302f', nacht: '#22302f', zacht: '#e9e4da' } };
+  KLEUR.raster = { vlak: '#cfd4d6', inkt: '#16191b', nacht: '#16191b', zacht: '#eceeef' };
+  // Kleuren waar de eigenaar uit kan kiezen (kit/MaakEigen.jsx). 'eigen' = de kleuren bij het huis. Alle paren halen 4,5:1.
+  window.VH_PALET = { eigen: null, olijf: { vlak: '#c9cf9a', inkt: '#2a3120', nacht: '#232b1b', zacht: '#eef0dd' }, terracotta: { vlak: '#eeb092', inkt: '#43211a', nacht: '#3a1a14', zacht: '#f8e8df' },
+    zee: { vlak: '#9fd0cf', inkt: '#10343c', nacht: '#0b2a33', zacht: '#e0f0ee' }, lavendel: { vlak: '#c9bbe6', inkt: '#2e2650', nacht: '#241d42', zacht: '#eee9f7' }, zon: { vlak: '#f3c94f', inkt: '#33270c', nacht: '#2b210b', zacht: '#fbf2d6' } };
   var gelijk = function (a, b) { return String(a == null ? '' : a) === String(b == null ? '' : b); };
   var volgt = function (s) { return /volgt|\bfollows?\b|\bfolgt\b|onbekend/i.test(s || ''); };
   var zin = function (s) { s = String(s || '').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/[.\s]+$/, '') + '.' : ''; };
@@ -54,7 +58,8 @@
     var T = geldt ? O[L] || O.nl : automatisch(h, c, have, t), bij = T.bij || {};
     var foto = function (k) { return { key: k, src: 'img/' + k + '.jpg', bij: bij[k] || (L === 'nl' ? have[k].caption : '') || '' }; };
     // Elke foto één keer: wat in geen hoofdstuk staat, komt in een laatste rij.
-    var D = geldt && O.deur && have[O.deur.foto] && have[O.deur.binnen] ? O.deur : null, top = D ? D.foto : have.hero ? 'hero' : Object.keys(have)[0] || 'hero';
+    var kz = h.keuze || {}, zelf = kz.foto && kz.foto !== (O.gevel || 'hero') && have[kz.foto] ? kz.foto : ''; // hoofdfoto gekozen door de eigenaar
+    var D = !zelf && geldt && O.deur && have[O.deur.foto] && have[O.deur.binnen] ? O.deur : null, top = zelf || (D ? D.foto : have.hero ? 'hero' : Object.keys(have)[0] || 'hero');
     var op = { owner: 1 }; op[top] = 1; if (D) op[D.binnen] = 1;
     var H = (T.hoofdstukken || []).map(function (x) {
       return { t: x.t || '', p: x.p || '', vorm: x.vorm || '', fotos: (x.fotos || []).filter(function (k) { var ok = have[k] && !op[k]; op[k] = 1; return ok; }).map(foto) };
@@ -79,18 +84,19 @@
     var seizoenen = ((c0.pricing || {}).seasons || []).filter(function (x) { return x && x.from && x.to >= vandaag && Number(x.price) > 0; }).sort(function (a, b) { return a.from < b.from ? -1 : 1; });
     if (geldt && (T.prijs || {}).p) cfg.note = ''; // de prijstekst staat al leesbaar in het prijsblok
     var orde = (geldt && O.fotos || []).concat(['hero', 'kitchen', 'living', 'bedroom', 'extra', 'terrace', 'detail', 'sfeer1', 'sfeer2', 'sfeer3']), alleF = orde.filter(function (k, i) { return have[k] && orde.indexOf(k) === i; }).concat(Object.keys(have).filter(function (k) { return k !== 'owner' && orde.indexOf(k) < 0; }));
-    site.he = { geschreven: !!geldt, gevel: geldt && have[O.gevel] ? foto(O.gevel) : null, fotos: alleF.map(foto), tekst: T, hoofdstukken: H, ligging: lig, seizoenen: seizoenen, top: have[top] ? foto(top) : { key: top, src: 'img/' + top + '.jpg', bij: '' }, deur: D ? { binnen: foto(D.binnen), punt: D.punt || [50, 50] } : null, plan: plan,
+    site.he = { geschreven: !!geldt, gevel: !zelf && geldt && have[O.gevel] ? foto(O.gevel) : null, fotos: alleF.map(foto), tekst: T, hoofdstukken: H, ligging: lig, seizoenen: seizoenen, top: have[top] ? foto(top) : { key: top, src: 'img/' + top + '.jpg', bij: '' }, deur: D ? { binnen: foto(D.binnen), punt: D.punt || [50, 50] } : null, plan: plan,
       eigenPrijs: Number(pr.from) > 0, naam: o.name || '', eigenaarFoto: have.owner ? foto('owner') : null, contact: c.contact || '',
       agenda: !!(c.agenda || []).length, blog: !!(c.blog || []).length, reviews: data.reviews.length + (site.reviewScores || []).length > 0,
       balk: live ? null : Object.assign(balk(c0, c, have, site, t, geldt), { vergelijk: c0.vergelijker ?
         location.origin + '/p/vergelijk.html' + (/[?&]intern\b/.test(location.search) ? '?intern' : '') + location.hash : '' }) };
-    var K = Object.assign({}, KLEUR[site.tpl] || KLEUR.zomerdal, O.kleur), mix = function (n) { return 'color-mix(in srgb, ' + K.inkt + ' ' + n + '%, #fff)'; };
+    var K = Object.assign({}, KLEUR[site.tpl] || KLEUR.zomerdal, O.kleur, (window.VH_PALET || {})[kz.kleur]), mix = function (n) { return 'color-mix(in srgb, ' + K.inkt + ' ' + n + '%, #fff)'; };
+    site.hePalet = Object.assign({}, KLEUR[h.keuze ? (window.VH_MAAK || { eerst: { sfeer: site.tpl } }).eerst.sfeer : site.tpl] || KLEUR.zomerdal, O.kleur); // 'eigen' in de kleurkeuze
     site.heStijl = { '--he-vlak': K.vlak, '--he-nacht': K.nacht, '--he-zacht': K.zacht,
       '--surface-page': '#fff', '--surface-alt': '#fff', '--surface-card': '#fff', '--surface-sunken': mix(7), '--surface-inverse': K.nacht, '--on-inverse': '#fff',
       '--text-1': K.inkt, '--text-2': mix(82), '--text-3': mix(70), '--border': mix(24), '--border-strong': K.inkt,
       '--accent': K.inkt, '--on-accent': '#fff', '--accent-text': K.inkt, '--accent-soft': K.zacht, '--accent-2': K.vlak, '--on-accent-2': K.inkt,
       '--cal-free': '#fff', '--cal-selected': K.inkt, '--cal-range': K.zacht, '--cal-booked': mix(7), '--cal-booked-text': mix(60),
-      '--photo-filter': 'none', '--radius-photo': '0px', '--radius-btn': site.tpl === 'boutique' ? '0px' : '6px', '--focus-ring': '0 0 0 3px #fff, 0 0 0 5px ' + K.inkt, '--radius-sm': '0px', '--radius-md': '4px', '--radius-lg': '4px' };
+      '--photo-filter': 'none', '--radius-photo': '0px', '--radius-btn': site.tpl !== 'zomerdal' ? '0px' : '6px', '--focus-ring': '0 0 0 3px #fff, 0 0 0 5px ' + K.inkt, '--radius-sm': '0px', '--radius-md': '4px', '--radius-lg': '4px' };
   }
 
   // Alleen op voorbeeldsites: wat ontbreekt er nog, en wat kan er bij? In de balk bovenaan, niet tussen de blokken van het huis.

@@ -15,7 +15,7 @@
   var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
   var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
   var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
-  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Huis3D', 'ZomerDag', 'HuisEerst', 'HuisCompleet', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
+  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Huis3D', 'ZomerDag', 'HuisEerst', 'MaakEigen', 'HuisCompleet', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
 
   function message(title, text) {
     document.getElementById('root').innerHTML =
@@ -53,7 +53,7 @@
 
   // Nieuwe opzet "huis eerst" (opzet.js, kit/HuisCompleet.jsx): alleen met ?opzet=nieuw in de link of content.opzet.aan.
   function nieuweOpzet(h) {
-    return !!window.VH_OPZET && /^(boutique|zomerdal)$/.test(h.template) && (/[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
+    return !!window.VH_OPZET && /^(boutique|zomerdal|raster)$/.test(h.template) && (/[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
   }
 
   // Zet de gegevens uit de database om naar de instellingen die de template leest.
@@ -372,6 +372,27 @@
     I.setLang = function (l) { var cfg = cur(l); setL(cfg.lang); Object.assign(window.VH_SITE, cfg.site); Object.assign(window.VH_DATA, cfg.data); };
   }
 
+  // "Maak hem van jou" (kit/MaakEigen.jsx): de eigenaar wisselt sfeer, kleur en hoofdfoto en de site bouwt zich meteen opnieuw op.
+  // Voorlopig alleen met ?maak in de link. Met ?intern wordt er niets verstuurd.
+  function maakEigen(h, bouw, cfgs) {
+    var token = location.hash.replace(/^#/, '').trim(), sleutel = 'vh-keuze-' + h.id, O = (h.content || {}).opzet || {}, eerst = { sfeer: h.template, kleur: 'eigen', foto: O.gevel || 'hero' };
+    var goed = function (k) { return k && /^(boutique|zomerdal|raster)$/.test(k.sfeer) && window.VH_PALET[k.kleur] !== undefined && (h.photos || []).some(function (p) { return p.key === k.foto; }) ? k : null; };
+    var bewaard = null; try { bewaard = JSON.parse(localStorage.getItem(sleutel) || 'null'); } catch (e) { /* geen opslag */ }
+    var M = window.VH_MAAK = { eerst: eerst, keuze: goed(bewaard) || goed(h.ontwerp) || eerst, intern: INTERN,
+      kies: function (deel) {
+        M.keuze = Object.assign({}, M.keuze, deel);
+        try { localStorage.setItem(sleutel, JSON.stringify(M.keuze)); } catch (e) { /* geen opslag */ }
+        bouw(M.keuze); Object.assign(window.VH_SITE, cfgs.nl.site); window.dispatchEvent(new Event('vh-keuze'));
+      },
+      stuur: function (akkoord, reactie) {
+        if (INTERN) return Promise.resolve(true);
+        return fetch(SUPA + '/rest/v1/rpc/preview_ontwerp', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_token: token, p_keuze: Object.assign({}, M.keuze, { akkoord: akkoord, reactie: reactie }) }) })
+          .then(function (r) { return r.ok ? r.json() : false; }).catch(function () { return false; });
+      } };
+    bouw(M.keuze);
+  }
+
   // Subdomein van huusta.com, of ?site=<naam> om lokaal te testen.
   function slugFromHost() {
     var q = new URLSearchParams(location.search).get('site');
@@ -434,7 +455,13 @@
 
     await loadScript(KIT + 'kit/data.js');
     await loadScript(KIT + 'kit/i18n.js');
-    apply({ nl: build(h, 'nl'), en: build(h, 'en'), de: build(h, 'de') });
+    var eigen = !LIVE && nieuweOpzet(h) && /[?&]maak\b/.test(location.search), cfgs = {};
+    var bouw = function (k) {
+      var x = k ? Object.assign({}, h, { template: k.sfeer, keuze: k }) : h;
+      ['nl', 'en', 'de'].forEach(function (l) { cfgs[l] = build(x, l); });
+    };
+    if (eigen) maakEigen(h, bouw, cfgs); else bouw();
+    apply(cfgs);
     // Snel: de JSX is bij het bouwen al vertaald (kit.bundle.js, scripts/kit/compile.js).
     // Ontbreekt die (lokaal testen), dan als vroeger vertalen in de browser met Babel.
     try {

@@ -24,7 +24,7 @@ const CSS = `
 const ACHTER = 'M0 190C120 120 210 96 330 128S560 210 700 150 930 40 1090 84s240 92 350 60V400H0Z', VOOR = 'M0 268c150-50 270-44 420 4s300 52 470 2 330-70 550-10V400H0Z', DICHT = 'M0 330c200-40 420-8 640 10s520-26 800-30V400H0Z';
 const Heuvels = ({ k, kleur }) => <svg className={k} viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">{[ACHTER, VOOR, DICHT].map((d, i) => <path key={i} d={d} fill={kleur[i]} />)}</svg>;
 // tekst = naam, kop en feiten; taal = taalkeuze.
-const Kop = ({ foto, naam, tekst, taal }) => <div className="zk"><style>{CSS}</style><span className="zk-bol" aria-hidden="true" /><div className="heuvel"><Heuvels kleur={['#a9b98a', '#8aa069', '#74895a']} /></div>
+const Kop = ({ foto, naam, tekst, taal, kleur }) => <div className="zk"><style>{CSS}</style><span className="zk-bol" aria-hidden="true" /><div className="heuvel"><Heuvels kleur={kleur || ['#a9b98a', '#8aa069', '#74895a']} /></div>
   <div className="he-w zk-in"><div>{tekst}</div><figure><img src={foto.src} alt={foto.bij || naam} fetchpriority="high" />{foto.bij && <figcaption>{foto.bij}</figcaption>}</figure>{taal}</div></div>;
 const WH = { nl: { schuif: 'Schuif door het seizoen', nacht: 'per nacht', tot: 'tot' }, en: { schuif: 'Slide through the season', nacht: 'per night', tot: 'to' }, de: { schuif: 'Durch die Saison schieben', nacht: 'pro Nacht', tot: 'bis' } };
 function Heuvel({ seizoenen, lang }) {
