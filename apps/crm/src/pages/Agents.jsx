@@ -119,11 +119,23 @@ export default function Agents({ profile }) {
   const isMp = (t) => !!t.link && t.link.includes('marktplaats.nl') && !!t.toelichting
   // Contactformulier-/Facebook-taken: zelfde werkwijze, bericht kopiëren en de pagina openen.
   const isForm = (t) => !!t.link && !!t.toelichting && /^(Contactformulier|Facebook-bericht)/i.test(t.title || '')
-  const isKopieer = (t) => isMp(t) || isForm(t)
+  // Reageerde de lead per mail, dan staat er een link naar die mail in Gmail (antwoorden gaat via Marktplaats).
+  const isGmail = (t) => !!t.link && !!t.toelichting && t.link.startsWith('https://mail.google.com/') && /^Marktplaats-antwoord/i.test(t.title || '')
+  const isKopieer = (t) => isMp(t) || isForm(t) || isGmail(t)
+  const isMpGesprek = (t) => /marktplaats\.nl\/(link\/)?messages\/[^/?#]+/.test(t.link || '')
+  const isMpBerichten = (t) => /marktplaats\.nl\/messages\/?$/.test(t.link || '')
+  function kopieerLabel(t) {
+    if (isMpGesprek(t)) return 'Kopieer antwoord en open gesprek'
+    if (isMpBerichten(t)) return 'Kopieer antwoord en open Marktplaats-berichten'
+    if (isGmail(t)) return 'Kopieer antwoord en open de mail'
+    if (isMp(t)) return 'Kopieer bericht en open advertentie'
+    if ((t.title || '').startsWith('Facebook')) return 'Kopieer bericht en open Facebook'
+    return 'Kopieer bericht en open contactformulier'
+  }
   // Marktplaats-links zonder titelstuk geven "niet gevonden"; de korte link werkt altijd.
   const mpLink = (url) => { const m = (url || '').match(/marktplaats\.nl\/.*?\/(m\d+)(?:[-/?#]|$)/); return m ? `https://link.marktplaats.nl/${m[1]}` : url }
   function kopieer(t) {
-    // Kopiëren starten terwijl het CRM nog focus heeft, en in dezelfde klik de advertentie openen.
+    // Kopiëren starten terwijl het CRM nog focus heeft, en in dezelfde klik de advertentie of het gesprek openen.
     let gelukt = false
     try { const ta = document.createElement('textarea'); ta.value = t.toelichting; document.body.appendChild(ta); ta.select(); gelukt = document.execCommand('copy'); ta.remove() } catch { /* valt terug op clipboard-API */ }
     if (!gelukt) navigator.clipboard?.writeText(t.toelichting).catch(() => {})
@@ -206,9 +218,9 @@ export default function Agents({ profile }) {
                         )
                       ) : isKopieer(t) ? (
                         <div className="row">
-                          <button onClick={() => kopieer(t)} title="Kopieert het bericht en opent de pagina in een nieuw tabblad">{gekopieerd === t.id ? 'Gekopieerd, plak het bericht' : isMp(t) ? 'Kopieer bericht en open advertentie' : (t.title || '').startsWith('Facebook') ? 'Kopieer bericht en open Facebook' : 'Kopieer bericht en open contactformulier'}</button>
+                          <button onClick={() => kopieer(t)} title="Kopieert het bericht en opent de pagina in een nieuw tabblad">{gekopieerd === t.id ? 'Gekopieerd, plak het bericht' : kopieerLabel(t)}</button>
                           <button className="secondary" onClick={() => verstuurd(t)}>Verstuurd</button>
-                          {isMp(t) && <button className="link" onClick={() => nietBeschikbaar(t)}>Niet meer beschikbaar</button>}
+                          {isMp(t) && !isMpGesprek(t) && !isMpBerichten(t) && <button className="link" onClick={() => nietBeschikbaar(t)}>Niet meer beschikbaar</button>}
                         </div>
                       ) : t.soort === 'versturen' && concepten[t.id] ? (
                         <div className="row">
