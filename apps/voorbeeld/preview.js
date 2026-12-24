@@ -102,6 +102,7 @@
     site.peakLabel = pick((c.price || {}).peak, '');
     site.changeNote = ''; // geen standaardtekst van de template ("wisseldag zaterdag"); regels komen uit de prijsregels
     site.bookingNo = LIVE ? '' : 'VOORBEELD';
+    site.adres = pick(c.address, ''); // openbaar adres: alleen als de eigenaar het zelf invult (mijn.huusta.com, Omgeving)
     delete site.floorplan; delete site.roomPhotos; delete site.unitCards;
     site.unitCards = [];
     if (c.coords) {
@@ -134,7 +135,7 @@
     data.houses.main = {
       name: h.name || t('Jouw vakantiehuis', 'Your holiday home', 'Ihr Ferienhaus'), place: pick(c.place, h.region || ''), region: pick(h.region, ''), alt: pick(c.alt, land),
       guests: guests, from: pick(price.from, 0), photos: (h.photos || []).length, owner: pick((c.owner || {}).name, ''),
-      address: pick(c.place, h.region || '') + (land ? ', ' + land : ''), coords: c.coords || [0, 0], units: null,
+      address: c.address ? c.address : pick(c.place, h.region || '') + (land ? ', ' + land : ''), coords: c.coords || [0, 0], units: null,
     };
     data.units.main = { max: guests, beds: '', bath: '', extra: '', from: pick(price.from, 0), top: pick(price.top, pick(price.from, 0)), clean: pick(price.clean, 0) };
     // Meerdere verhuurbare eenheden (appartementen/kamers) in één huis, zoals Trattenbach 21:

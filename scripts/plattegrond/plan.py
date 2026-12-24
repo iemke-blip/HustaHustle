@@ -20,7 +20,7 @@ TRJ=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ruim
 RP=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rooms-plan.json'),encoding='utf8'))
 def roomkey(hid,lab):
     # plattegrondlabel -> ruimtenaam in roomPhotos (NL), of None
-    if hid not in RP: return None  # algemene voorbeeldplattegrond zonder eigen foto's
+    if hid not in RP: return None if lab in ('Entree','Overloop','Hal','Bijkeuken') else lab  # algemeen voorbeeld: kit/Extra.jsx zoekt de ruimte op soort
     names=[r[0] for r in RP[hid]['rooms']]
     if lab in names: return lab
     if lab.startswith('Badkamer'): return 'Badkamers' if 'Badkamers' in names else ('Badkamer' if 'Badkamer' in names else None)
@@ -29,7 +29,7 @@ def roomkey(hid,lab):
 def grp(hid,lab,l):
     k=roomkey(hid,lab)
     if not k: return '<g>'
-    v=k if l=='nl' else TRJ[l].get(k,k)
+    v=k if l=='nl' else tr(k,l) if hid not in RP else TRJ[l].get(k,k)
     return f'<g data-room="{html.escape(v)}" data-room-nl="{html.escape(k)}" style="cursor:pointer">'
 def tr(s,l):
     # Ruimtenamen blijven gelijk aan die op de site.
@@ -51,13 +51,23 @@ H = {
                ('Verdieping',20,[(5.5,[('Suite Lavande',8),('Overloop',4),('Suite Olivier',8)])],None)],
  'raster': [('Begane grond',11,[(4.6,[('Woonkamer',5.2),('Eetkamer',3),('Keuken',2.8)]),(3,[('Werkkamer',4),('Badkamer 2',2.4),('Entree',2.2),('Bijkeuken',2.4)])],('Terras',2.2)),
             ('Verdieping',11,[(4.3,[('Slaapkamer 1',4.2),('Slaapkamer 2',3.6),('Slaapkamer 3',3.2)]),(3.3,[('Overloop',6),('Badkamer 1',5)])],None)],
+ # Algemene voorbeelden met gewone kamernamen, naar aantal slaapkamers (apps/voorbeeld/aanvul.js kiest). Niet van een echt huis.
+ 'huis2': [('Begane grond',11,[(4.6,[('Woonkamer',4.6),('Eetkamer',3.2),('Keuken',3.2)]),(3.6,[('Slaapkamer 1',4.2),('Badkamer',2.6),('Slaapkamer 2',4.2)])],('Terras',2.2))],
+ 'huis3': [('Begane grond',11,[(4.8,[('Woonkamer',7),('Entree',4)]),(4,[('Eetkamer',5.6),('Keuken',5.4)])],('Terras',2.2)),
+           ('Verdieping',11,[(4.4,[('Slaapkamer 1',6.4),('Slaapkamer 2',4.6)]),(3.4,[('Badkamer 1',3.3),('Overloop',2.4),('Badkamer 2',2.3),('Slaapkamer 3',3)])],None)],
+ 'huis4': [('Begane grond',12,[(4.8,[('Woonkamer',5.6),('Eetkamer',3.4),('Keuken',3)]),(3.6,[('Slaapkamer 1',4.6),('Badkamer 1',3),('Entree',4.4)])],('Terras',2.2)),
+           ('Verdieping',12,[(4.2,[('Slaapkamer 2',4.4),('Slaapkamer 3',3.8),('Slaapkamer 4',3.8)]),(2.8,[('Overloop',8.6),('Badkamer 2',3.4)])],None)],
+ 'huis5': [('Begane grond',14,[(5,[('Woonkamer',6.4),('Eetkamer',4),('Keuken',3.6)]),(3.8,[('Slaapkamer 1',5),('Badkamer 1',3),('Entree',2.6),('Bijkeuken',3.4)])],('Terras',2.4)),
+           ('Verdieping',14,[(4.2,[('Slaapkamer 2',3.5),('Slaapkamer 3',3.5),('Slaapkamer 4',3.5),('Slaapkamer 5',3.5)]),(2.8,[('Badkamer 2',3.4),('Overloop',7.2),('Badkamer 3',3.4)])],None)],
  # Algemeen voorbeeld voor kleine huizen: 2 slaapkamers en een los gastenverblijf in de tuin (geen voorbeeldhuis van ons).
  'klein': [('Begane grond',11,[(4.6,[('Woonkamer + keuken',6.6),('Slaapkamer 1',4.4)]),(3.2,[('Slaapkamer 2',4.6),('Badkamer',3.2),('Entree',2.4)])],('Zwembad',3)),
            ('In de tuin',6,[(3.4,[('Gastenverblijf',3.7),('Badkamer',2.3)])],('Terras',1.8))],
 }
 # Bedden per slaapkamer: d = tweepersoons, e = twee losse bedden, s = stapelbed (gelijk aan de indeling op de site).
 BED={'almenruh':{'Slaapkamer 3':'e','Slaapkamer 4':'s'},'bura':{'Slaapkamer 3':'e'},'duna':{'Slaapkamer 3':'s'},
- 'ginestre':{'Slaapkamer 4':'e','Slaapkamer 5':'e'},'fjellro':{'Slaapkamer 3':'s'},'amandiers':{'Suite Olivier':'e'},'raster':{'Slaapkamer 3':'e'},'klein':{'Slaapkamer 2':'e'}}
+ 'ginestre':{'Slaapkamer 4':'e','Slaapkamer 5':'e'},'fjellro':{'Slaapkamer 3':'s'},'amandiers':{'Suite Olivier':'e'},'raster':{'Slaapkamer 3':'e'},'klein':{'Slaapkamer 2':'e'},
+ 'huis2':{'Slaapkamer 2':'e'},'huis3':{'Slaapkamer 2':'e','Slaapkamer 3':'s'},'huis4':{'Slaapkamer 3':'e','Slaapkamer 4':'s'},'huis5':{'Slaapkamer 4':'e','Slaapkamer 5':'e'}}
+ALG=('klein','huis2','huis3','huis4','huis5')
 INK='#2b2a27'; MUR='#3a3833'; LIJN='#8d857a'; MUTE='#6f695f'
 VLOER={'hout':'#ead9be','tegel':'#e6ebe8','steen':'#e3dccf','dek':'#dcc7a3','gras':'#dfe8d3','water':'#bfe0ec'}
 def n(v): return f'{v:.1f}'.rstrip('0').rstrip('.')
@@ -206,7 +216,7 @@ def svg(hid,l):
     o.append(f'<text x="{pad}" y="{n(Ht-pad+2)}" font-size="15" fill="{MUTE}">{html.escape(tr("Schematisch, ter indicatie. Niet op schaal.",l))}</text></svg>')
     return '\n'.join(o)
 for hid in H:
-    # 'klein' hoort bij geen voorbeeldhuis: apart mapje, gebruikt via content.floorplanExample='klein' (apps/voorbeeld/aanvul.js).
-    d=os.path.join(OUT,'plattegronden') if hid=='klein' else os.path.join(OUT,hid,'img'); os.makedirs(d,exist_ok=True)
-    for l in ('nl','de','en'): open(os.path.join(d,(f'klein-{l}.svg' if hid=='klein' else f'plattegrond-{l}.svg')),'w',encoding='utf8').write(svg(hid,l))
+    # De algemene voorbeelden horen bij geen voorbeeldhuis: apart mapje, gekozen in apps/voorbeeld/aanvul.js.
+    d=os.path.join(OUT,'plattegronden') if hid in ALG else os.path.join(OUT,hid,'img'); os.makedirs(d,exist_ok=True)
+    for l in ('nl','de','en'): open(os.path.join(d,(f'{hid}-{l}.svg' if hid in ALG else f'plattegrond-{l}.svg')),'w',encoding='utf8').write(svg(hid,l))
 print('ok')

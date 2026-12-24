@@ -183,3 +183,12 @@ window.VH_UNITINFO = {
     }
   };
 })();
+// Soort ruimte uit een naam of fotobijschrift (NL/EN/DE). Het woord dat het eerst voorkomt telt: "Badkamer bij slaapkamer 1" = bad.
+window.vhSoort = function (n) {
+  var K = { slaap: /slaap|stapelbed|master|kinderkamer|bedroom|bunk|schlaf|kinderzimmer|chambre|suite/, bad: /badkamer|\bbad\b|douche|toilet|\bwc\b|bathroom|shower|badezimmer|\bbäder\b|dusche/,
+    keuken: /keuken|kitchen|küche/, eet: /eetkamer|eettafel|eethoek|dining|esszimmer|esstisch|essbereich/, woon: /woonkamer|woonruimte|leefruimte|leefkamer|zitkamer|zithoek|living|salon|wohn|lounge/,
+    sauna: /sauna|wellness/, buiten: /buiten|terras|tuin|pergola|veranda|balkon|patio|zwembad|pool|outside|outdoor|garden|terrace|balcony|garten|draußen/ };
+  var s = String(n || '').toLowerCase(), best = '', plek = 1e9;
+  for (var k in K) { var i = s.search(K[k]); if (i >= 0 && i < plek) { plek = i; best = k; } }
+  return best;
+};
