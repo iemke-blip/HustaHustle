@@ -26,17 +26,32 @@ const VRAGEN = [
 // Advies: Basis tenzij een antwoord iets vraagt dat alleen in Plus zit. Premium is nog niet te koop en wordt dus alleen genoemd.
 // Inhoud van de pakketten: de vergelijkingstabel op huusta.com/#vergelijk.
 const advies = a => a.inrichten === 'samen' || a.accounts === 'meer' || (a.wensen || []).some(w => ['omgeving', 'reviews', 'map', 'prijzen', 'inbox'].includes(w)) ? 'plus' : 'basis';
-function redenen(a, pakket) {
-  const w = a.wensen || [], heeft = x => w.includes(x), P = pakket === 'plus', L = [];
-  L.push(a.inrichten === 'samen' && P ? 'We richten de site samen in, tijdens een intakegesprek.' : P ? 'Een intakegesprek zit erbij. Daarna kunnen jullie alles zelf aanpassen.' : 'Jullie richten de site zelf in, met een stappenplan en hulp van AI.');
-  if (a.kanaal === 'ook') L.push(P ? 'Prijzen en beschikbaarheid gaan live naar ' + PLATFORMS + '. Het aansluiten kan een paar weken duren.' : 'De agenda wisselt bezette dagen uit met ' + PLATFORMS + '. Dat kan enkele uren duren.');
-  else L.push('Gasten boeken rechtstreeks op jullie eigen site, zonder commissie.');
-  if (a.accounts === 'geen') L.push('Een account bij een platform maken jullie zelf aan. Daarna koppelen wij het.');
-  L.push(a.url === 'ja' ? 'Jullie houden jullie eigen webadres. Wij koppelen het aan de nieuwe site.' : 'Jullie krijgen een eigen webadres. Wij regelen het en het zit bij de prijs in.');
-  if (P) { const x = [heeft('omgeving') && 'het weer en tips over de omgeving', heeft('reviews') && 'reviews van gasten', heeft('map') && 'een digitale welkomstmap'].filter(Boolean); if (x.length) L.push('Dit komt erbij: ' + x.join(', ').replace(/, ([^,]*)$/, ' en $1') + '.'); }
-  if (P && heeft('inbox')) L.push('Berichten van alle platforms op één plek komen binnenkort. Dat hoort dan bij Plus.');
-  if (heeft('dynamisch') || heeft('promotie')) L.push([heeft('dynamisch') && 'Prijzen die meebewegen', heeft('promotie') && (heeft('dynamisch') ? 'blogs en social posts' : 'Blogs en social posts')].filter(Boolean).join(' en ') + ' horen bij Premium. Dat pakket is er nog niet. Overstappen kan later.');
-  return L;
+// "Wat krijg ik daar dan voor?" (Iemke, 27 dec 2026): zes punten van het pakket, in de woorden van hun antwoorden. Alleen wat nu werkt
+// als ze starten; de rest staat eronder als binnenkort of later. Nieuw onderdeel klaar? Dan hier en op huusta.com/alles bijwerken.
+function krijgt(a, pakket) {
+  const w = a.wensen || [], P = pakket === 'plus', ook = a.kanaal === 'ook';
+  return [
+    ['Een eigen site zoals deze', 'In de stijl die jullie net kozen, in het Nederlands, Duits en Engels.'],
+    a.url === 'ja' ? ['Jullie eigen webadres blijft', 'Wij koppelen het aan de nieuwe site.'] : ['Een eigen webadres', 'Wij regelen het. Het zit bij de prijs in.'],
+    ['Gasten boeken direct bij jullie', 'Zonder commissie. Ze maken de aanbetaling en de rest rechtstreeks naar jullie over.'],
+    !ook ? ['Prijzen en agenda in eigen hand', 'Seizoensprijzen, een minimum aantal nachten en jullie eigen weken, ook vanaf je telefoon.']
+      : P ? ['Eén agenda voor alle platforms', 'Prijzen en beschikbaarheid gaan live naar ' + PLATFORMS + '. Het aansluiten kan een paar weken duren.']
+        : ['Agenda gekoppeld aan de platforms', 'Bezette dagen gaan heen en weer met ' + PLATFORMS + '. Dat kan enkele uren duren.'],
+    P ? [w.includes('reviews') ? 'Reviews van jullie gasten' : w.includes('map') ? 'Een digitale welkomstmap' : 'Weer en tips over de omgeving',
+        'Ook ' + [!w.includes('reviews') && 'reviews van gasten', !(w.includes('map') && !w.includes('reviews')) && 'een digitale welkomstmap', (w.includes('reviews') || w.includes('map')) && 'weer en tips over de omgeving'].filter(Boolean).join(' en ') + '.']
+      : ['Mails aan gasten gaan vanzelf', 'Bevestiging, betaalherinnering en informatie voor de aankomst.'],
+    P ? ['Wij richten hem samen met jullie in', a.inrichten === 'samen' ? 'In een gesprek lopen we huis, prijzen en wensen door. Daarna passen jullie alles zelf aan.' : 'Een intakegesprek zit erbij. Daarna passen jullie alles zelf aan.']
+      : ['Zelf inrichten, met hulp', 'Een stappenplan en AI voor teksten en vertalingen. Wij helpen per telefoon en mail.'],
+  ];
+}
+function later(a, pakket) {
+  const w = a.wensen || [], P = pakket === 'plus', x = [w.includes('dynamisch') && 'prijzen die meebewegen met vakanties', w.includes('promotie') && 'blogs en social posts'].filter(Boolean).join(' en ');
+  return [
+    a.accounts === 'geen' && 'Een account bij een platform maken jullie zelf aan. Daarna koppelen wij het.',
+    P && w.includes('inbox') && 'Binnenkort: berichten van alle platforms op één plek. Dat hoort dan bij Plus.',
+    x && 'Binnenkort: ' + x + '. Dat hoort bij Premium. Overstappen kan later.',
+    !P && 'Weer, omgevingstips, reviews en de welkomstmap zitten niet in Basis. Die zie je nu wel in het voorbeeld.',
+  ].filter(Boolean);
 }
 const eur = n => '€ ' + Number(n).toLocaleString('nl-NL', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const CSS = `
@@ -56,7 +71,7 @@ const CSS = `
 .me-terug{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 14px 0 0}
 .me.breed{max-height:84svh}.me-advies>h2,.me-advies .som{grid-column:1/-1}.me-advies>h2{margin:0!important}.me-advies .som{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px clamp(24px,4vw,56px);background:#fdf0d3;border-radius:8px;padding:20px clamp(18px,2vw,28px)}.me-advies .som .prijs b{font-size:34px}@media(max-width:820px){.me-advies .som .prijs b{font-size:29px;white-space:nowrap}}.me-advies a{color:inherit}
 .me-advies{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px clamp(24px,4vw,56px);padding:20px clamp(18px,3vw,40px) 24px}.me-advies h2{font:700 27px/1.2 system-ui,sans-serif;margin:0 0 12px}.me-advies h3{font:700 16px/1.4 system-ui,sans-serif;margin:0 0 6px}.me-advies .prijs{font-size:19px;font-weight:600}.me-advies .prijs b{font-size:40px;line-height:1.1}.me-advies p+p{margin-top:8px}.me-advies .klein{font-size:15px;color:#33545a}
-.me-advies ul{list-style:none;margin:0 0 16px;padding:0}.me-advies li{padding:8px 0;border-top:1px solid #01292f2e}.me-advies label{display:block;font-weight:600;margin-bottom:10px}.me-advies input{display:block;width:100%;box-sizing:border-box;min-height:46px;font:inherit;padding:0 12px;border:1.5px solid #01292f;border-radius:6px;margin-top:4px;color:inherit;background:#fff}.me-advies label textarea{display:block;margin-top:4px;min-height:70px}.me-top button:disabled{opacity:.6;cursor:default}
+.me-advies .krijg{grid-column:1/-1}.me-advies .krijg h3{font-size:23px;line-height:1.25;margin-bottom:12px}.me-advies .krijg ul{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px clamp(24px,3vw,44px)}.me-advies .krijg li{padding-top:11px;border-top:2px solid #01292f}.me-advies .krijg li b{display:block;font-size:18px;line-height:1.3;margin-bottom:3px}.me-advies .krijg p:last-child{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:16px}.me-advies .vraag h3{font-size:23px;line-height:1.25}.me-advies label{display:block;font-weight:600;margin-bottom:10px}.me-advies input{display:block;width:100%;box-sizing:border-box;min-height:46px;font:inherit;padding:0 12px;border:1.5px solid #01292f;border-radius:6px;margin-top:4px;color:inherit;background:#fff}.me-advies label textarea{display:block;margin-top:4px;min-height:70px}.me-top button:disabled{opacity:.6;cursor:default}
 .me-knop.geel{background:#f9b233;color:#01292f}.me-knop.geel:hover{background:#ffc658}
 .me-vast{position:fixed;z-index:60;right:clamp(16px,2vw,28px);bottom:clamp(16px,2vw,28px);font:600 17px/1.2 system-ui,sans-serif;min-height:54px;box-shadow:0 4px 18px rgba(1,41,47,.35);cursor:pointer;animation:me-op .35s cubic-bezier(.2,.8,.2,1)}
 .me-sluier{position:fixed;z-index:190;inset:0;display:grid;place-items:center;padding:16px;background:rgba(1,41,47,.38);animation:me-in .3s both}@keyframes me-in{from{opacity:0}}
@@ -65,7 +80,7 @@ const CSS = `
 .me-pop .x{position:absolute;top:10px;right:10px;width:48px;height:48px;border:0;background:none;color:inherit;font-size:32px;line-height:1}
 .me-pop .drie{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px;align-items:start}.me-pop .drie button{padding:0;border:0;background:none;color:inherit;text-align:left;font-size:16px}.me-pop .drie .v{display:grid;place-items:center;text-align:center;box-sizing:border-box;height:104px;padding:8px;margin-bottom:7px;border-radius:6px;overflow:hidden;font:var(--display-weight) 24px/1.05 var(--font-display);outline:1px solid #01292f40;outline-offset:-1px;transition:transform .2s}.me-pop .drie button:hover .v{transform:translateY(-3px)}.me-pop .drie b{display:block}.me-pop .drie small{display:block;font-size:14.5px;line-height:1.3}
 .me-pop .doe{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.me-pop .doe .me-terug{font-weight:600}
-@media(max-width:820px){.me-vast.hoog{bottom:92px}.me-pop{font-size:17px}.me-pop .drie{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.me-pop .drie .v{height:84px}.me-pop .drie button{font-size:15px}.me-pop .drie small{font-size:13.5px}.me-pop .doe .me-knop{width:100%;justify-content:center}.me-pop .doe .me-terug{width:100%;padding:0}.me-advies{grid-template-columns:minmax(0,1fr)}.me-keus button{flex:1 1 100%}.me-in{grid-template-columns:minmax(0,1fr)}.me-in>.me-knop{justify-content:center}.me-top{gap:0;padding:0 8px}.me-top button{padding:0 7px;font-size:15px}.me-top .x{padding-right:4px}.me-sfeer .v{width:150px;height:78px}.me-foto .v{width:112px;height:78px}.me-kleur .v{width:92px;height:62px}.me-acties .me-knop{flex:1 1 100%;justify-content:center}.me-balk .me-knop{width:100%;justify-content:center}}
+@media(max-width:820px){.me-vast.hoog{bottom:92px}.me-pop{font-size:17px}.me-pop .drie{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.me-pop .drie .v{height:84px}.me-pop .drie button{font-size:15px}.me-pop .drie small{font-size:13.5px}.me-pop .doe .me-knop{width:100%;justify-content:center}.me-pop .doe .me-terug{width:100%;padding:0}.me-advies{grid-template-columns:minmax(0,1fr)}.me-advies .krijg ul{grid-template-columns:minmax(0,1fr);gap:14px}.me-advies .krijg .me-knop{width:100%;justify-content:center;box-sizing:border-box}.me-keus button{flex:1 1 100%}.me-in{grid-template-columns:minmax(0,1fr)}.me-in>.me-knop{justify-content:center}.me-top{gap:0;padding:0 8px}.me-top button{padding:0 7px;font-size:15px}.me-top .x{padding-right:4px}.me-sfeer .v{width:150px;height:78px}.me-foto .v{width:112px;height:78px}.me-kleur .v{width:92px;height:62px}.me-acties .me-knop{flex:1 1 100%;justify-content:center}.me-balk .me-knop{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.me,.me-vast,.me-sluier,.me-pop{animation:none}}
 `;
 function Vragen({ M, a, zet, n, setN, klaar }) {
@@ -103,10 +118,13 @@ function Advies({ M, a }) {
       {p ? <><p className="prijs"><b>{eur(p.monthly)}</b> per maand</p><p>{p.setup_terms > 1 ? 'Opzet ' + eur(p.setup) + ', verdeeld over ' + p.setup_terms + ' maanden.' : 'Opzet ' + eur(p.setup) + ', eenmalig.'}</p><p className="klein">Exclusief btw. Met 21% btw is het {eur(Math.round(p.monthly * 121) / 100)} per maand en {eur(Math.round(p.setup * 121) / 100)} voor de opzet.</p></>
         : <p><a href="https://huusta.com/#pakketten" target="_blank" rel="noopener">Bekijk de prijzen</a></p>}
       <p><button className="me-terug" onClick={() => { M.stap('pakket'); setPakket(ander); }}>{'Bekijk ' + naam(ander)}</button></p></div>{p && <Rekensom S={window.VHOpbrengst.som(M.huis, a, p)} H={M.huis} />}</div>
-    <div><h3>{pakket === raad ? 'Dit past bij jullie antwoorden' : 'Zo ziet ' + naam(pakket) + ' er voor jullie uit'}</h3><ul>{redenen(a, pakket).map(r => <li key={r}>{r}</li>)}</ul>{pakket === 'basis' && <p className="klein">Weer, omgevingstips, reviews en de welkomstmap zitten niet in Basis. Die zie je nu wel in het voorbeeld.</p>}</div>
+    <div className="krijg"><h3>Dit krijg je ervoor</h3><ul>{krijgt(a, pakket).map(([k, t]) => <li key={k}><b>{k}</b>{t}</li>)}</ul>
+      {later(a, pakket).map(t => <p key={t} className="klein">{t}</p>)}
+      <p><a className="me-knop wit" href="https://huusta.com/alles/" target="_blank" rel="noopener" onClick={() => M.stap('lijst')}>Bekijk de hele lijst</a><span className="klein">Opent in een nieuw tabblad. Jullie keuzes blijven hier staan.</span></p></div>
+    <div className="vraag"><h3>Zo wil ik hem</h3><p>We maken een offerte voor {naam(pakket)} met jullie ontwerp erin. Je zit nog nergens aan vast.</p></div>
     <div><label>E-mailadres voor de offerte<input type="email" autoComplete="email" value={mail} onChange={e => setMail(e.target.value)} placeholder="Leeg laten mag als we het al hebben" /></label>
       <label>Wat klopt nog niet, of wat mis je?<textarea maxLength={2000} value={tekst} onChange={e => setTekst(e.target.value)} /></label>{fout && <p role="alert" style={{ color: '#a3231b', fontWeight: 600, marginBottom: 10 }}>{fout}</p>}
-      <div className="me-acties"><button className="me-knop" disabled={bezig} onClick={() => stuur(true)}>Stuur mij de offerte</button><button className="me-knop wit" disabled={bezig} onClick={() => stuur(false)}>Ik heb eerst een vraag</button></div><p className="klein" style={{ marginTop: 10 }}>Je zit nog nergens aan vast.</p></div>
+      <div className="me-acties"><button className="me-knop" disabled={bezig} onClick={() => stuur(true)}>Stuur mij de offerte</button><button className="me-knop wit" disabled={bezig} onClick={() => stuur(false)}>Ik heb eerst een vraag</button></div></div>
   </div>;
 }
 // Uitnodiging (Iemke, 27 dec 2026): de knop bovenin viel niet op. Wie een flink stuk heeft gescrold en dan stilstaat, krijgt een
