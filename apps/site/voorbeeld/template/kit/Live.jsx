@@ -257,7 +257,7 @@ function Ligging({ m, house, lang }) {
             <div style={{ position: 'absolute', left: 16, bottom: m ? 32 : 16, background: 'var(--surface-card)', borderRadius: 'var(--radius-btn)' }}><Button variant="secondary" icon="map-pin" onClick={() => setGoogle(true)}>{T.g}</Button></div></>}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <h2 style={{ fontSize: m ? 30 : 'var(--fs-h2)' }}>{T.t}</h2>
+        <h2 style={{ fontSize: m ? 30 : 'var(--fs-h2)' }}>{window.vhMeer && window.vhMeer(lang) ? { nl: 'Hier vind je ons', en: 'Where to find us', de: 'Hier finden Sie uns' }[lang] || T.t : T.t}</h2>
         <p style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>{adres || plek}</p>
         {!adres && <p style={{ fontSize: 16, lineHeight: 1.5, color: 'var(--text-2)', margin: 0 }}>{T.ben}{google && route && ' ' + T.midden}</p>}
         <form onSubmit={ga} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>

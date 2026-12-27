@@ -111,18 +111,19 @@ function Practical({ m, n }) {
   const [unit, setUnit] = React.useState(Object.keys(RM)[0]);
   const [tour, setTour] = React.useState(null); // null = dicht, anders de ruimte waar het fotoscherm begint
   const facts = vhS('facts', [['users', 'Max. 10 gasten'], ['bed-double', '22 bedden'], ['bath', '6 badkamers'], ['heater', 'Sauna'], ['mountain-snow', '15 min naar de piste'], ['wifi', 'Wifi: snelheid volgt']]);
-  const FP = vhS('floorplan', null), fp = FP && (typeof FP === 'string' ? FP : FP[unit]), VB = vhS('floorplanExample', null), vb = VB && (VB[unit] || VB.main);
+  const FP = vhS('floorplan', null), fp = FP && (typeof FP === 'string' ? FP : FP[unit]), VB = vhS('floorplanExample', null), vb = VB && (VB[unit] || VB.main), M = window.vhMeer && window.vhMeer(document.documentElement.lang);
   const plan = fp ? <FloorPlan src={fp} unit={unit} m={m} /> : vb ? <FloorPlan src={vb} unit={unit} m={m} voorbeeld note={vhS('floorplanNote', '')} /> : Object.keys(RM).length > 1 ? <Photo ratio="4/3" label={u('Plattegrond volgt')} /> : null;
+  const heel = M ? { nl: 'Algemeen', en: 'General', de: 'Allgemein' }[document.documentElement.lang] || 'Algemeen' : u('Het huis');
   const keus = { minHeight: 44, padding: '0 14px', borderRadius: 'var(--radius-btn)', fontWeight: 600, cursor: 'pointer' };
   // Elke ruimte met een kleine foto; klikken opent het fotoscherm bij die ruimte.
-  const L = roomList(unit), RMU = RM[unit] || [], los = RMU.filter(([k]) => !L.some(r => r.room === k)), maat = vhS('size', '');
+  const L = roomList(unit), RMU = RM[unit] || [], los = RMU.filter(([k]) => !L.some(r => r.room === k)), maat = M ? (window.VH_DATA.units[unit] || {}).size || '' : vhS('size', '');
   const regel = { display: 'grid', gridTemplateColumns: (m ? 88 : 112) + 'px minmax(0,1fr)', gap: 16, alignItems: 'center', width: '100%', padding: '12px 0', border: 0, borderBottom: '1px solid var(--border)', background: 'none', color: 'var(--text-1)', font: 'inherit', textAlign: 'left' };
   const tekst = (k, v) => <span><span style={{ display: 'block', fontSize: 17, fontWeight: 600 }}>{u(k)}</span>{v && <span style={{ display: 'block', fontSize: 15, lineHeight: 1.45, color: 'var(--text-2)', marginTop: 2 }}>{v}</span>}</span>;
   const met = L.filter(r => r.photos.length), zonder = L.filter(r => !r.photos.length).map(r => [r.room, r.note]).concat(los, maat ? [[u('Oppervlakte'), maat]] : []);
   const indeling = <div id="indeling" style={{ display: 'grid', gridTemplateColumns: m || !plan ? '1fr' : 'minmax(0,1fr) minmax(0,1.25fr)', gap: m ? 28 : 56, alignItems: 'start', margin: m ? '8px 0 48px' : '16px 0 80px', scrollMarginTop: 24 }}>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <h3 style={{ fontSize: m ? 24 : 32 }}>{vhS('roomsTitle', 'Indeling per appartement')}</h3>
-      {Object.keys(RM).length > 1 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{Object.keys(RM).map(u => <button key={u} onClick={() => setUnit(u)} aria-pressed={unit === u} style={{ ...keus, border: '1.5px solid ' + (u === unit ? 'var(--accent)' : 'var(--border)'), background: u === unit ? 'var(--accent)' : 'var(--surface-card)', color: u === unit ? 'var(--on-accent)' : 'var(--text-1)' }}>{u === 'main' ? window.VH_I18N.ui('Het huis') : window.vhName(u)}</button>)}</div>}
+      {Object.keys(RM).length > 1 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{Object.keys(RM).map(u => <button key={u} onClick={() => setUnit(u)} aria-pressed={unit === u} style={{ ...keus, border: '1.5px solid ' + (u === unit ? 'var(--accent)' : 'var(--border)'), background: u === unit ? 'var(--accent)' : 'var(--surface-card)', color: u === unit ? 'var(--on-accent)' : 'var(--text-1)' }}>{u === 'main' ? heel : window.vhName(u)}</button>)}</div>}
       <div>
         {met.map((r, i) => <button key={r.room + i} type="button" onClick={() => setTour(r.room)} style={{ ...regel, cursor: 'pointer' }}>
           <Photo src={r.photos[0]} alt="" ratio="4/3" radius="var(--radius-sm)" />{tekst(r.room, r.note)}
@@ -348,7 +349,8 @@ function roomList(unit) {
 function roomUnits() {
   const RP = vhS('roomPhotos', ROOM_PHOTOS) || {}, RM = vhS('rooms', ROOMS) || {};
   const ks = Array.from(new Set([...Object.keys(RP), ...Object.keys(RM)]));
-  return ks.sort((a, b) => (a === 'main' ? -1 : b === 'main' ? 1 : 0));
+  const eind = vhS('unitSoort', '') ? 1 : -1; // bij meer appartementen komt het algemene deel achteraan
+  return ks.sort((a, b) => (a === 'main' ? eind : b === 'main' ? -eind : 0));
 }
 function RoomTour({ m, unit, head = true }) {
   const L = roomList(unit);
@@ -385,13 +387,13 @@ function PhotoOverlay({ m, onClose, house, titel, units: U0, start }) {
     </div>
     <div style={{ maxWidth: 1080, margin: '0 auto', padding: m ? '20px 16px 48px' : '32px 32px 64px', display: 'flex', flexDirection: 'column', gap: 40 }}>
       {units.map(k => <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {(units.length > 1 || k !== 'main') && <h2 style={{ fontSize: m ? 26 : 32 }}>{k === 'main' ? u('Het huis') : window.vhName ? window.vhName(k) : k}</h2>}
+        {(units.length > 1 || k !== 'main') && <h2 style={{ fontSize: m ? 26 : 32 }}>{k === 'main' ? (vhS('unitSoort', '') ? { nl: 'Algemeen', en: 'General', de: 'Allgemein' }[document.documentElement.lang] || 'Algemeen' : u('Het huis')) : window.vhName ? window.vhName(k) : k}</h2>}
         <RoomTour m={m} unit={k} head={false} />
       </div>)}
     </div>
   </div>;
 }
-Object.assign(window, { VHVragen: Vragen, vhVragen: vragen, VHBlog: Blog, VHAreaPhotos: AreaPhotos, VHSfeer: Sfeer, VHPractical: Practical, VHFood: FoodSection, VH_ROOMS: ROOMS, VHRoomTour: RoomTour, VHFloorPlan: FloorPlan, VHPhotoOverlay: PhotoOverlay, vhRoomList: roomList, vhRoomUnits: roomUnits, VH_ROOM_PHOTOS: ROOM_PHOTOS, VH_AMEN: AMEN });
+Object.assign(window, { VHVragen: Vragen, vhVragen: vragen, VHBlog: Blog, VHAreaPhotos: AreaPhotos, VHSfeer: Sfeer, VHPractical: Practical, VHFood: FoodSection, VH_ROOMS: ROOMS, VHRoomTour: RoomTour, VHFloorPlan: FloorPlan, VHPhotoOverlay: PhotoOverlay, vhRoomList: roomList, vhRoomUnits: roomUnits, VH_ROOM_PHOTOS: ROOM_PHOTOS, VH_AMEN: AMEN, VHAmenLijst: AmenLijst });
 })();
 // Voordelen van direct boeken (Iemke 16 dec). De eigenaar zet extra's aan op mijn.huusta.com (Promotie); preview.js
 // zet vhS('direct') = { items: [{ key, tekst }], eigen: [{ titel, tekst }], terugkeer: { pct } | null, voorbeeld? }.

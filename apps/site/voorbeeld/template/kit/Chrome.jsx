@@ -7,7 +7,18 @@ const I18N = {
   de: { house: 'Das Haus', avail: 'Verfügbarkeit', area: 'Umgebung', reviews: 'Bewertungen', book: 'Direkt buchen', price: 'Preis ansehen', allPhotos: 'Alle Fotos', more: 'Mehr über die Umgebung', menu: 'Menü', taal: 'Sprache' },
   en: { house: 'The house', avail: 'Availability', area: 'Area', reviews: 'Reviews', book: 'Book direct', price: 'See price', allPhotos: 'All photos', more: 'More about the area', menu: 'Menu', taal: 'Language' }
 };
-const t = (lang, k) => (I18N[lang] || I18N.nl)[k];
+const t = (lang, k) => k === 'house' && window.vhMeer && window.vhMeer(lang) ? window.vhMeer(lang).nav : (I18N[lang] || I18N.nl)[k];
+// Meer eenheden op één site (vhS('unitSoort'), gezet door apps/voorbeeld/preview.js): woorden voor kop, menu en knoppen. Anders null.
+const MEER = {
+  nl: { appartement: ['appartement', 'appartementen'], kamer: ['kamer', 'kamers'], huis: ['huis', 'huizen'], verblijf: ['verblijf', 'verblijven'], tel: ['', '', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht'], kies: (n, w) => 'Kies uit ' + n + ' ' + w, alle: w => 'Alle ' + w, ander: 'Ook te huur' },
+  en: { appartement: ['apartment', 'apartments'], kamer: ['room', 'rooms'], huis: ['house', 'houses'], verblijf: ['place', 'places to stay'], tel: ['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'], kies: (n, w) => 'Choose from ' + n + ' ' + w, alle: w => 'All ' + w, ander: 'Also available' },
+  de: { appartement: ['Apartment', 'Apartments'], kamer: ['Zimmer', 'Zimmer'], huis: ['Haus', 'Häuser'], verblijf: ['Unterkunft', 'Unterkünfte'], tel: ['', '', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'], kies: (n, w) => 'Wählen Sie: ' + n + ' ' + w, alle: w => 'Alle ' + w, ander: 'Auch zu mieten' }
+};
+window.vhMeer = lang => {
+  const s = window.vhS('unitSoort', ''), N = (window.vhS('unitCards', []) || []).length; if (!s || N < 2) return null;
+  const T = MEER[lang] || MEER.nl, W = T[s] || T.verblijf;
+  return { een: W[0], meer: W[1], nav: W[1].charAt(0).toUpperCase() + W[1].slice(1), kop: T.kies(T.tel[N] || N, W[1]), alle: T.alle(W[1]), ander: T.ander };
+};
 
 function Container({ m, children, style }) {
   return <div style={{ maxWidth: 'var(--container)', margin: '0 auto', padding: m ? '0 var(--gutter-mobile)' : '0 var(--gutter)', boxSizing: 'border-box', ...style }}>{children}</div>;
@@ -36,7 +47,7 @@ function SiteHeader({ m, n, house, lang, setLang, onNav, overlay }) {
     <Container m={m} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, minHeight: m ? 64 : 80 }}>
       <button onClick={() => ga('home')} style={{ background: 'none', border: 0, padding: 0, color: fg, cursor: 'pointer', minWidth: 0, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-display)', fontWeight: 'var(--display-weight)', letterSpacing: 'var(--display-tracking)', fontSize: m ? 20 : 24, minHeight: 44 }}>{house.name}</button>
       {!m && !n && <nav aria-label={t(lang, 'menu')} style={{ display: 'flex', gap: 28, color: fg, fontSize: 16, fontWeight: 600, whiteSpace: 'nowrap' }}>
-        {NAV.map(([k, s]) => <button key={k} onClick={() => ga(s)} style={{ ...kaal, minHeight: 44 }}>{t(lang, k)}</button>)}
+        {NAV.map(([k, s]) => <button key={k} onClick={() => ga(k === 'house' && window.vhMeer(lang) ? 'home#verblijven' : s)} style={{ ...kaal, minHeight: 44 }}>{t(lang, k)}</button>)}
       </nav>}
       <div style={{ display: 'flex', alignItems: 'center', flex: 'none', gap: m ? 4 : 12 }}>
         <div role="group" aria-label={t(lang, 'taal')} style={{ display: 'flex', color: fg }}>
@@ -48,7 +59,7 @@ function SiteHeader({ m, n, house, lang, setLang, onNav, overlay }) {
     </Container>
     {(m || n) && open && <nav aria-label={t(lang, 'menu')} style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--surface-page)', color: 'var(--text-1)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border-strong)', padding: '8px 0 20px' }}>
       <Container m={m}>
-        {NAV.map(([k, s]) => <button key={k} onClick={() => ga(s)} style={{ ...kaal, display: 'block', width: '100%', minHeight: 52, fontSize: 19, fontWeight: 600, borderBottom: '1px solid var(--border)' }}>{t(lang, k)}</button>)}
+        {NAV.map(([k, s]) => <button key={k} onClick={() => ga(k === 'house' && window.vhMeer(lang) ? 'home#verblijven' : s)} style={{ ...kaal, display: 'block', width: '100%', minHeight: 52, fontSize: 19, fontWeight: 600, borderBottom: '1px solid var(--border)' }}>{t(lang, k)}</button>)}
         <div style={{ marginTop: 16 }}><Button full={m} onClick={() => ga('boeken')}>{t(lang, 'book')}</Button></div>
       </Container>
     </nav>}
@@ -78,7 +89,7 @@ function SiteFooter({ m, house, lang, onNav }) {
         {S.length > 0 && <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>{S.map(x => <a key={x.label} href={x.href} target="_blank" rel="noopener" aria-label={x.label} style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', borderRadius: 'var(--radius-btn)', border: '1px solid color-mix(in srgb, currentColor 30%, transparent)', color: 'inherit' }}><Icon name={x.icon} size={20} /></a>)}</div>}
       </div>
       {X.foot.map(([h], i) =>
-        <div key={h} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}><strong style={{ fontSize: 16, marginBottom: 4 }}>{h}</strong>{L[i].map(([l, doel]) => <button key={l} onClick={() => onNav && onNav(doel)} style={{ ...kaal, opacity: .88, fontSize: 16, minHeight: m ? 44 : 34 }}>{l}</button>)}</div>)}
+        <div key={h} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}><strong style={{ fontSize: 16, marginBottom: 4 }}>{(i === 0 && window.vhMeer(lang || 'nl') || { nav: h }).nav}</strong>{L[i].map(([l, doel]) => <button key={l} onClick={() => onNav && onNav(doel)} style={{ ...kaal, opacity: .88, fontSize: 16, minHeight: m ? 44 : 34 }}>{l}</button>)}</div>)}
     </Container>
     <Container m={m} style={{ marginTop: 48, paddingTop: 20, borderTop: '1px solid color-mix(in srgb, currentColor 22%, transparent)', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 16, opacity: .88 }}>
       <span>© {new Date().getFullYear()} {house.name} · {X.reg}</span><span><a href="https://huusta.com" target="_blank" rel="noopener" style={{ color: "inherit" }}>{X.by}</a> · <a href={window.vhS('adminHref', 'eigenaar.html')} style={{ color: "inherit" }}>{X.admin}</a>{window.vhS('huustaPrivacy', '') && <> · <a href={window.vhS('huustaPrivacy', '')} target="_blank" rel="noopener" style={{ color: "inherit" }}>Privacy Huusta</a></>}</span>
