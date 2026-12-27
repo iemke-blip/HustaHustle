@@ -51,9 +51,12 @@
     return c;
   }
 
-  // Nieuwe opzet "huis eerst" (opzet.js, kit/HuisCompleet.jsx): alleen met ?opzet=nieuw in de link of content.opzet.aan.
+  // Nieuwe opzet "huis eerst" (opzet.js, kit/HuisCompleet.jsx): standaard voor voorbeeldsites van na 27 dec 2026
+  // (houses.opzet_nieuw, akkoord Iemke); oudere alleen met ?opzet=nieuw in de link of content.opzet.aan.
+  // Zelfgemaakte proefsites (content.proef) houden voorlopig de stijl die de eigenaar daar zelf koos.
+  function standaardNieuw(h) { return h.opzet_nieuw === true && !(h.content || {}).proef; }
   function nieuweOpzet(h) {
-    return !!window.VH_OPZET && /^(boutique|zomerdal|raster)$/.test(h.template) && (/[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
+    return !!window.VH_OPZET && /^(boutique|zomerdal|raster)$/.test(h.template) && (standaardNieuw(h) || /[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
   }
 
   // Zet de gegevens uit de database om naar de instellingen die de template leest.
@@ -378,7 +381,7 @@
   }
 
   // "Maak hem van jou" (kit/MaakEigen.jsx): de eigenaar wisselt sfeer, kleur en hoofdfoto en de site bouwt zich meteen opnieuw op.
-  // Voorlopig alleen met ?maak in de link. Met ?intern wordt er niets verstuurd.
+  // Standaard bij huizen met houses.opzet_nieuw, anders alleen met ?maak in de link. Met ?intern wordt er niets verstuurd.
   function maakEigen(h, bouw, cfgs) {
     var token = location.hash.replace(/^#/, '').trim(), sleutel = 'vh-keuze-' + h.id, O = (h.content || {}).opzet || {}, eerst = { sfeer: h.template, kleur: 'eigen', foto: O.gevel || 'hero' };
     var goed = function (k) { return k && /^(boutique|zomerdal|raster)$/.test(k.sfeer) && window.VH_PALET[k.kleur] !== undefined && (h.photos || []).some(function (p) { return p.key === k.foto; }) ? k : null; };
@@ -465,7 +468,7 @@
 
     await loadScript(KIT + 'kit/data.js');
     await loadScript(KIT + 'kit/i18n.js');
-    var eigen = !LIVE && nieuweOpzet(h) && /[?&]maak\b/.test(location.search), cfgs = {};
+    var eigen = !LIVE && nieuweOpzet(h) && (standaardNieuw(h) || /[?&]maak\b/.test(location.search)), cfgs = {};
     var bouw = function (k) {
       var x = k ? Object.assign({}, h, { template: k.sfeer, keuze: k }) : h;
       ['nl', 'en', 'de'].forEach(function (l) { cfgs[l] = build(x, l); });

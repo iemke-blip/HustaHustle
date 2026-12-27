@@ -116,9 +116,11 @@ const euro = n => '€ ' + Math.round(n).toLocaleString('nl-NL');
 function Prijs({ HE, T, X, lang, house }) {
   const P = T.prijs || {}, S = HE.seizoenen, kol = P.kolommen || (S.length > 1 && S.length < 7 ? S.map(s => [datum(s.from, lang) + ' – ' + datum(s.to, lang), euro(s.price), X.nacht]) : null);
   const heuvel = !P.kolommen && S.length > 6;
-  if (!HE.eigenPrijs || (!kol && !heuvel && !P.p && !(house.from > 0))) return null;
+  // Ook zonder nachtprijs: heeft de eigenaar een prijstekst (per week, of op aanvraag), dan staat die er.
+  if (!HE.eigenPrijs && !(HE.geschreven && P.p)) return null;
+  if (!kol && !heuvel && !P.p && !(house.from > 0)) return null;
   return <section className="he-pr" id="prijs"><div className="he-w"><h2>{P.t || X.prijsT}</h2>
-    {heuvel ? <window.VHHeuvel seizoenen={S} lang={lang} /> : kol ? <ul>{kol.map(([w, p, e]) => <li key={w} className="he-kom">{w}<b>{p}</b>{e}</li>)}</ul> : <p className="he-groot" style={{ marginTop: 28 }}>{X.vanaf} {euro(house.from)} {X.nacht}</p>}
+    {heuvel ? <window.VHHeuvel seizoenen={S} lang={lang} /> : kol ? <ul>{kol.map(([w, p, e]) => <li key={w} className="he-kom">{w}<b>{p}</b>{e}</li>)}</ul> : HE.eigenPrijs && house.from > 0 && <p className="he-groot" style={{ marginTop: 28 }}>{X.vanaf} {euro(house.from)} {X.nacht}</p>}
     {P.p && <p style={heuvel ? { marginTop: 24 } : null}>{P.p}</p>}</div></section>;
 }
 function Kalender({ m, X, lang, onNav, unit, setUnit, house }) {

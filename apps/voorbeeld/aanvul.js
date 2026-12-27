@@ -67,6 +67,12 @@
     var txt = [o.intro, o.houseT, o.houseP, o.size, o.place, h.region].concat(o.pills || [], [].concat.apply([], o.ben || []), [].concat.apply([], kamers0))
       .filter(Boolean).join(' ').toLowerCase().replace(/\b(geen|zonder)\s+[\wëéèö-]+/g, ' ');
     var heeft = function (re) { return re.test(txt); };
+    // Meer appartementen: staat iets alleen in de tekst van een appartement, dan noemen we erbij in welk appartement.
+    var eenheden = (Array.isArray(o.units) ? o.units : []).filter(function (u) { return u && u.name; }), meer = eenheden.length > 1;
+    var inEenheid = function (re) {
+      return !meer ? '' : eenheden.filter(function (u) { return re.test([u.beds, u.bath, u.extra, u.intro].concat([].concat.apply([], u.rooms || [])).filter(Boolean).join(' ').toLowerCase().replace(/\b(geen|zonder)\s+[\wëéèö-]+/g, ' ')); })
+        .map(function (u) { return u.name; }).join(', ');
+    };
     // Hele woorden, zodat "bergruimte" of "uitzicht op de bergen" een strandhuis niet in een skihuis verandert.
     var soort = /alpenlicht|hutte/.test(h.template || '') || /oostenrijk|zwitserland/.test(land) ? 'berg'
       : /spinnaker|longboard/.test(h.template || '') || /\bzee\b|strand|\bkust|costa|playa|plage|\bmare\b|beach|boulevard/.test(txt) ? 'kust'
@@ -200,7 +206,14 @@
     }
     // Aantal slaap- en badkamers: wat de eigenaar zelf noemt ("3 slaapkamers", "twee badkamers"), anders de losse kamers in de indeling.
     var TEL = { twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, negen: 9, tien: 10 };
+    // Losse appartementen die samen het hele huis zijn: optellen, als elk appartement een los aantal noemt.
+    var telSamen = function (woord) {
+      if (!meer || eenheden.reduce(function (n, u) { return n + (Number(u.max) || 99); }, 0) > guests) return 0;
+      var re = new RegExp('^(\\d+) ' + woord + 's?( (met|en[ -]suite)[^,+]*)?$', 'i');
+      return eenheden.reduce(function (n, u) { var x = re.exec(String((woord === 'slaapkamer' ? u.beds : u.bath) || '').trim()); return n < 0 || !x ? -1 : n + Number(x[1]); }, 0);
+    };
     var tel = function (woord) {
+      var samen = telSamen(woord); if (samen > 0) return samen;
       var re = new RegExp('(\\d+|' + Object.keys(TEL).join('|') + ')\\s+(?:[\\wëéèö]+\\s+){0,2}?' + woord + 's\\b', 'i');
       var bronnen = [o.size].concat(o.pills || [], [o.houseT, o.intro], kamers0.map(function (r) { return r.join(' '); }), [o.houseP]);
       for (var i = 0, n = 0; i < bronnen.length && !n; i++) { var x = re.exec(bronnen[i] || ''); if (x) n = TEL[x[1].toLowerCase()] || Number(x[1]); }
@@ -225,9 +238,10 @@
     var nSlaap = function (n) { return n + t(n > 1 ? ' slaapkamers' : ' slaapkamer', n > 1 ? ' bedrooms' : ' bedroom', ' Schlafzimmer'); };
     var nBad = function (n) { return n + (n > 1 ? t(' badkamers', ' bathrooms', ' Bäder') : t(' badkamer', ' bathroom', ' Bad')); };
     var nGast = function (n) { return n + t(' gasten', ' guests', ' Gäste'); };
-    var voorN = guests ? t('Voor ', 'For ', 'Für ') + guests + t(' personen', ' people', ' Personen') : '';
+    var voorN = guests && !meer ? t('Voor ', 'For ', 'Für ') + guests + t(' personen', ' people', ' Personen') : '';
     if (leeg(site.amen)) {
       var j = function (re) { return heeft(re) ? 'ja' : '?'; };
+      var jE = function (re) { return heeft(re) || inEenheid(re) ? 'ja' : '?'; }, nE = function (re) { return heeft(re) ? '' : inEenheid(re); };
       // Toelichting bij iets wat er is: alleen wat uit de eigen tekst blijkt, nooit een open vraag of een keuzelijst.
       var als = function (re, tekst) { return heeft(re) ? tekst : ''; };
       site.amen = [
@@ -236,9 +250,9 @@
           ['baby', t('Babybedje en kinderstoel', 'Cot and high chair', 'Babybett und Hochstuhl'), j(/babybed|kinderbed|kinderstoel/), '', 'kids']]],
         [t('Badkamers', 'Bathrooms', 'Badezimmer'), [], [['bath', t('Badkamers', 'Bathrooms', 'Badezimmer'), bad ? 'ja' : '?', bad ? nBad(bad) : '', 'ouderen'], ['wind', t('Föhn', 'Hairdryer', 'Föhn'), j(/f[öo]hn|haardroger/), '', '']]],
         [t('Keuken', 'Kitchen', 'Küche'), have.kitchen ? ['kitchen'] : [], [['utensils', t('Borden, bestek en pannen', 'Plates, cutlery and pans', 'Geschirr, Besteck und Töpfe'), 'ja', voorN, ''],
-          ['refrigerator', t('Vaatwasser', 'Dishwasher', 'Geschirrspüler'), j(/vaatwas|afwasmachine/), '', ''], ['coffee', t('Koffiezetapparaat', 'Coffee maker', 'Kaffeemaschine'), j(/koffie|nespresso|senseo/), als(/nespresso/, 'Nespresso') || als(/senseo/, 'Senseo') || als(/dolce gusto/, 'Dolce Gusto'), ''],
+          ['refrigerator', t('Vaatwasser', 'Dishwasher', 'Geschirrspüler'), jE(/vaatwas|afwasmachine/), nE(/vaatwas|afwasmachine/), ''], ['coffee', t('Koffiezetapparaat', 'Coffee maker', 'Kaffeemaschine'), j(/koffie|nespresso|senseo/), als(/nespresso/, 'Nespresso') || als(/senseo/, 'Senseo') || als(/dolce gusto/, 'Dolce Gusto'), ''],
           ['microwave', t('Oven', 'Oven', 'Backofen'), j(/(^|[^a-z])(combi-?)?oven\b/), '', ''], ['microwave', t('Magnetron', 'Microwave', 'Mikrowelle'), j(/magnetron|microgolf/), '', ''], ['users', t('Eettafel', 'Dining table', 'Esstisch'), 'ja', voorN, '']]],
-        [t('Wassen', 'Laundry', 'Wäsche'), [], [['washing-machine', t('Wasmachine', 'Washing machine', 'Waschmaschine'), j(/wasmachine/), '', ''], ['wind', t('Droger', 'Dryer', 'Trockner'), j(/(was)?droger|droogkast/), '', ''], ['shirt', t('Strijkijzer en -plank', 'Iron and ironing board', 'Bügeleisen und -brett'), j(/strijk/), '', '']]],
+        [t('Wassen', 'Laundry', 'Wäsche'), [], [['washing-machine', t('Wasmachine', 'Washing machine', 'Waschmaschine'), jE(/wasmachine/), nE(/wasmachine/), ''], ['wind', t('Droger', 'Dryer', 'Trockner'), j(/(was)?droger|droogkast/), '', ''], ['shirt', t('Strijkijzer en -plank', 'Iron and ironing board', 'Bügeleisen und -brett'), j(/strijk/), '', '']]],
         [t('Warmte en koeling', 'Heating and cooling', 'Heizung und Kühlung'), have.living ? ['living'] : [], soort === 'berg'
           ? [['heater', t('Verwarming', 'Heating', 'Heizung'), 'ja', '', 'ouderen'], ['flame', t('Houtkachel of open haard', 'Wood stove or fireplace', 'Holzofen oder Kamin'), j(/kachel|open haard|haard/), '', ''], ['heater', 'Sauna', j(/sauna/), '', 'sport'], ['thermometer', t('Vloerverwarming', 'Underfloor heating', 'Fußbodenheizung'), j(/vloerverwarming/), '', 'ouderen']]
           : [['snowflake', t('Airco', 'Air conditioning', 'Klimaanlage'), j(/airco|airconditioning/), als(/airco[^.,;]{0,25}(slaapkamers|kamers)|slaapkamers met airco/, t('In de slaapkamers', 'In the bedrooms', 'In den Schlafzimmern')), 'ouderen,kids'], ['wind', t('Ventilatoren', 'Fans', 'Ventilatoren'), j(/ventilator/), '', ''], ['flame', t('Open haard', 'Fireplace', 'Kamin'), j(/open haard|haard|kachel/), '', ''], ['heater', t('Verwarming', 'Heating', 'Heizung'), j(/(centrale|vloer)?verwarming/), '', '']]],
