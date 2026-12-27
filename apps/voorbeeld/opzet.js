@@ -26,9 +26,9 @@
   KLEUR.spinnaker = { vlak: '#c5dbe8', inkt: '#0f2340', nacht: '#0f2340', zacht: '#edf2f5', knop: '#c8372d', b1: '#c8372d', b2: '#f2b705' };
   KLEUR.longboard = { vlak: '#dba6a1', inkt: '#2b2724', nacht: '#251f1d', zacht: '#e0f0e8', pagina: '#f7f0e4', b1: '#dba6a1', b2: '#f1e1c6', b3: '#bfe3d3' };
   window.VH_KLEUREN = KLEUR;
-  // Stijlen die eigenaren te zien krijgen. Iemke (27 dec 2026) vond de andere vier nog niet goed genoeg: het huis en de sfeer waren weg.
-  // Die zijn alleen te bekijken met ?opzet=nieuw tot ze opnieuw ontworpen zijn.
-  window.VH_KLAAR = ['boutique', 'zomerdal', 'raster'];
+  // Stijlen die eigenaren te zien krijgen. Iemke (27 dec 2026) vond Alpen, Hut en Zeilen nog niet goed genoeg: het huis en de sfeer waren weg.
+  // Surf is opnieuw gemaakt met de foto's voorop en goedgekeurd. De andere drie zijn alleen te bekijken met ?opzet=nieuw tot ze opnieuw ontworpen zijn.
+  window.VH_KLAAR = ['boutique', 'zomerdal', 'raster', 'longboard'];
   var HOEK = { zomerdal: '6px', alpenlicht: '6px', hutte: '6px', spinnaker: '4px', longboard: '999px' };
   // Kleuren waar de eigenaar uit kan kiezen (kit/MaakEigen.jsx). 'eigen' = de kleuren bij het huis. Alle paren halen 4,5:1.
   window.VH_PALET = { eigen: null, olijf: { vlak: '#c9cf9a', inkt: '#2a3120', nacht: '#232b1b', zacht: '#eef0dd' }, terracotta: { vlak: '#eeb092', inkt: '#43211a', nacht: '#3a1a14', zacht: '#f8e8df' },
