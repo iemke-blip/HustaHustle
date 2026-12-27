@@ -397,8 +397,11 @@
       pakketten: function () { return fetch(SUPA + '/rest/v1/packages?select=code,setup,monthly,setup_terms&active=eq.true', { headers: { apikey: KEY } }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); },
       // Alleen welke stap, niet wat er gekozen of geantwoord is: dat komt pas binnen als de eigenaar het zelf verstuurt.
       stap: function (s) { if (!INTERN) post({ stap: s }); },
-      gestart: function () { if (!M.begonnen) { M.begonnen = true; M.stap('start'); } },
+      gestart: function () { if (!M.begonnen) { M.begonnen = true; M.stap('start'); try { if (!INTERN) localStorage.setItem(sleutel + '-b', '1'); } catch (e) { /* geen opslag */ } } },
+      // De pop-up komt één keer per bezoek. Bij eigen controle na elke keer laden opnieuw.
+      vraag: function () { M.gevraagd = true; try { if (!INTERN) sessionStorage.setItem(sleutel + '-p', '1'); } catch (e) { /* geen opslag */ } },
       stuur: function (x) { return INTERN ? Promise.resolve(true) : post(Object.assign({}, M.keuze, x)); } };
+    if (!INTERN) try { M.gevraagd = !!(sessionStorage.getItem(sleutel + '-p') || localStorage.getItem(sleutel + '-b') || bewaard || h.ontwerp); } catch (e) { /* geen opslag */ }
     function post(x) {
       return fetch(SUPA + '/rest/v1/rpc/preview_ontwerp', { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: token, p_keuze: x }) })
         .then(function (r) { return r.ok ? r.json() : false; }).catch(function () { return false; });
