@@ -88,6 +88,11 @@ function Kop({ HE, T, X, Y, house, lang, setLang, naar }) {
   const feiten = <ul className="hc-feiten">{(vhS('facts', []) || []).slice(0, 6).map(([ic, t]) => <li key={t}><Icon name={ic} size={21} />{t}</li>)}</ul>;
   const taal = <div className="hc-nav he-taal" role="group" aria-label="Taal / Language">{['nl', 'de', 'en'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l}</button>)}</div>;
   const MK = window.VH_MAAK, KK = (window.VHKoppen || {})[window.VH_TPL];
+  const boek = <div className={'hc-boek' + (house.from > 0 ? ' van' : '')}><button onClick={kies}><span>{Y.aan}</span><b>{K.leeg ? Y.dag : dag(K.start)}</b></button><button onClick={kies}><span>{Y.weg}</span><b>{K.klaar ? dag(K.end) : Y.dag}</b></button>
+    <button onClick={() => naar('boeken')}><span>{Y.gasten}</span><b>{house.guests}</b></button>{van ? <button onClick={() => naar('home#prijs')}><span>{X.vanaf}</span><b>€ {house.from} {X.nacht}</b></button> : <button onClick={kies}><span>{X.prijs}</span><b>{X.kies}</b></button>}
+    <button className="ga" onClick={kies}>{Y.prijs}</button></div>;
+  if (window.VH_TPL === 'longboard') return <header><window.VHSurf.Kop f={window.VH_MAAK || !HE.gevel ? G : HE.top} naam={naam} plaats={plaats} zin={zin} taal={taal} boek={boek} kies={<button className="he-knop" onClick={kies}>{X.kies}</button>}
+    links={[['fotos', Y.fotos], ['voorzieningen', Y.wat], ['prijs', X.prijs], ['omgeving', Y.omg]].map(([k, l]) => <button key={k} className="he-link" onClick={() => naar('home#' + k)}>{l}</button>)} /></header>;
   return <header>{KK ? <KK.Kop f={G} naam={naam} lang={lang} plaats={plaats} taal={taal} zin={zin} feiten={feiten} h1={<h1 style={{ '--d': 'clamp(26px, min(' + (KK.vw / Math.max(lang1, naam.length > 16 ? 10 : 7)).toFixed(2) + 'vw, 14svh), ' + KK.px + 'px)', '--k': 'min(48px, ' + (150 / lang1).toFixed(1) + 'vw)' }}>{naam}</h1>} /> : window.VH_TPL === 'raster' ? <div className="hc-strak"><div className="rij">{plaats}{taal}</div><h1 style={{ '--t': (172 / Math.max(naam.length, 11)).toFixed(2) + 'vw', '--k': (136 / lang1).toFixed(1) + 'vw' }}>{naam}</h1>
     <div className="beeld"><img src={G.src} alt={G.bij || naam} fetchpriority="high" /></div><div className="zij">{zin}{feiten}</div></div> : zomer ? <window.VHZomerKop kleur={MK && MK.keuze.kleur !== 'eigen' ? [92, 80, 66].map(n => 'color-mix(in srgb, var(--he-vlak) ' + n + '%, var(--he-nacht))') : null} foto={G} naam={naam} taal={taal} tekst={<>{plaats}<h1 style={{ fontSize: 'clamp(min(50px, ' + (150 / lang1).toFixed(1) + 'vw), min(' + ((naam.length > 18 ? 36 : 47) / lang1).toFixed(2) + 'vw, 13svh), 124px)' }}>{naam}</h1>{zin}{feiten}</>} /> : <div className="hc-op">
     <div className="hc-links">{plaats}
@@ -97,9 +102,7 @@ function Kop({ HE, T, X, Y, house, lang, setLang, naar }) {
       {HE.gevel && HE.deur && <img className="poort" src={HE.top.src} alt="" style={{ transformOrigin: HE.deur.punt[0] + '% ' + HE.deur.punt[1] + '%' }} />}
       {taal}</div>
   </div>}
-  <div className={'hc-boek' + (house.from > 0 ? ' van' : '')}><button onClick={kies}><span>{Y.aan}</span><b>{K.leeg ? Y.dag : dag(K.start)}</b></button><button onClick={kies}><span>{Y.weg}</span><b>{K.klaar ? dag(K.end) : Y.dag}</b></button>
-    <button onClick={() => naar('boeken')}><span>{Y.gasten}</span><b>{house.guests}</b></button>{van ? <button onClick={() => naar('home#prijs')}><span>{X.vanaf}</span><b>€ {house.from} {X.nacht}</b></button> : <button onClick={kies}><span>{X.prijs}</span><b>{X.kies}</b></button>}
-    <button className="ga" onClick={kies}>{Y.prijs}</button></div></header>;
+  {boek}</header>;
 }
 // Balk die meeloopt zodra het eerste scherm weg is: naar elk onderdeel en naar boeken in één klik.
 function Mee({ X, Y, house, naar, van, weer }) {
@@ -150,8 +153,8 @@ function Doen({ HE, X, Y, lang, plek, foto, m, onNav }) {
     <button className="he-link he-lijn" onClick={() => onNav('omgeving')}>{X.meer}</button></div></section>;
 }
 // Zonder plattegrond: elke ruimte met foto als kaart, de rest als regels eronder.
-function Kamers({ X, Y, open }) {
-  const L = window.vhRoomList(vhS('unit', 'main')), met = L.filter(r => r.photos.length), los = L.filter(r => !r.photos.length);
+function Kamers({ X, Y, open, al = [] }) {
+  const L = window.vhRoomList(vhS('unit', 'main')).map(r => ({ ...r, photos: r.photos.filter(f => !al.includes(f)) })).filter(r => r.photos.length || r.note), met = L.filter(r => r.photos.length), los = L.filter(r => !r.photos.length);
   if (!L.length) return null;
   return <section className="hc-kamers" id="huis"><div className="he-w"><h2>{Y.kamers}</h2>
     {met.length > 0 && <ul className="met">{met.map(r => <li key={r.room}><button onClick={open} aria-label={X.kamers + ': ' + I.ui(r.room)}><img src={r.photos[0]} alt="" loading="lazy" decoding="async" /></button><h3>{I.ui(r.room)}</h3>{r.note && <p>{r.note}</p>}</li>)}</ul>}
@@ -175,30 +178,30 @@ function HuisCompleet(p) {
   const V = H.map(h => ({ ...h, fotos: h.fotos.filter(f => vast.includes(f.key) || !in5.includes(f.key)) })).reduce((l, h) => { const v = l[l.length - 1]; if (v && !h.t && !h.fotos.length && v.vorm !== 'zon') v.p = [v.p, h.p].filter(Boolean).join(' '); else l.push(h); return l; }, []), voor = V.filter(h => !['zon', 'nacht'].includes(h.vorm)), zon = V.filter(h => ['zon', 'nacht'].includes(h.vorm));
   const plan = HE.plan && (HE.hoofdstukken.find(h => h.vorm === 'plan') || { t: X.huis, p: '' }), multi = (house.units || []).length > 1, plek = house.place || house.region || schoon(house.name), van = HE.eigenPrijs && house.from > 0;
   const cijfers = T.cijfers || [], af = (HE.fotos || []).find(f => (T.eropuit || []).includes(f.key));
-  return <div ref={ref} className={'he hc ' + window.VH_TPL}><style>{CSS + STIJL + window.VHKoppen.css}</style>
-    {window.VH_MAAK && window.VHMaakEigen && <window.VHMaakEigen naam={schoon(house.name)} fotos={HE.fotos} vergelijk={(HE.balk || {}).vergelijk} />}
-    {HE.balk && !window.VH_MAAK && <Balk B={HE.balk} X={X} />}
-    <Kop HE={HE} T={T} X={X} Y={Y} house={house} lang={lang} setLang={p.setLang} naar={onNav} />
-    <Mee X={X} Y={Y} house={house} naar={onNav} van={van} weer={!!(weer || klimaat)} />
-    <main>
-      {cijfers.length > 0 && <section className="he-w"><ul className="hc-cijfers">{cijfers.map(([n, t]) => <li key={t}><b>{n}</b><span>{t}</span></li>)}</ul></section>}
-      <Fotos F={F} Y={Y} open={() => setAlle(true)} />
-      <Wat T={T} X={X} Y={Y} />
-      {plan && <Plan plan={HE.plan} h={plan} X={X} lang={lang} />}
-      {!plan && !multi && <Kamers X={X} Y={Y} open={() => setAlle(true)} />}
-      {multi && <Eenheden {...p} X={X} />}
-      <Kalender {...p} X={X} />
-      <Prijs HE={HE} T={T} X={X} lang={lang} house={house} />
-      {HE.reviews && <window.VHReviews {...p} />}
-      {voor.map((h, i) => <Verhaal key={i} h={h} i={i} />)}{zon.map((h, i) => <Verhaal key={'z' + i} h={h} i={i} />)}
+  // Dezelfde onderdelen in elke stijl; Surf zet ze tussen de grote foto's (kit/Surf.jsx).
+  const surf = window.VH_TPL === 'longboard', vragen = <window.VHVragen m={m} lang={lang} />, rond = <>
       <Weer weer={weer} klimaat={klimaat} Y={Y} lang={lang} plek={plek} m={m} />
       <Doen HE={HE} X={X} Y={Y} lang={lang} plek={plek} foto={af} m={m} onNav={onNav} />
       <window.VHLigging m={m} house={house} lang={lang} />
       {HE.agenda && <window.VHAgenda m={m} lang={lang} />}{HE.blog && <window.VHBlog m={m} />}
       {D && !D.voorbeeld && window.VHDirect && <window.VHDirect m={m} lang={lang} onNav={onNav} />}
+  </>, B = { wat: <Wat T={T} X={X} Y={Y} />, vragen, rond: surf ? <>{rond}{vragen}</> : rond, reviews: HE.reviews && <window.VHReviews {...p} />,
+    huis: al => <>{plan && <Plan plan={HE.plan} h={plan} X={X} lang={lang} />}{!plan && !multi && <Kamers X={X} Y={Y} al={al} open={() => setAlle(true)} />}{multi && <Eenheden {...p} X={X} />}</>,
+    boeken: <><Kalender {...p} X={X} /><Prijs HE={HE} T={T} X={X} lang={lang} house={house} /></> };
+  return <div ref={ref} className={'he hc ' + window.VH_TPL}><style>{CSS + STIJL + window.VHKoppen.css + window.VHSurf.css}</style>
+    {window.VH_MAAK && window.VHMaakEigen && <window.VHMaakEigen naam={schoon(house.name)} fotos={HE.fotos} vergelijk={(HE.balk || {}).vergelijk} />}
+    {HE.balk && !window.VH_MAAK && <Balk B={HE.balk} X={X} />}
+    <Kop HE={HE} T={T} X={X} Y={Y} house={house} lang={lang} setLang={p.setLang} naar={onNav} />
+    <Mee X={X} Y={Y} house={house} naar={onNav} van={van} weer={!!(weer || klimaat)} />
+    {surf ? <window.VHSurf.Main HE={HE} T={T} B={B} kop={kop} alle={() => setAlle(true)} wat={Y.alle} /> : <main>
+      {cijfers.length > 0 && <section className="he-w"><ul className="hc-cijfers">{cijfers.map(([n, t]) => <li key={t}><b>{n}</b><span>{t}</span></li>)}</ul></section>}
+      <Fotos F={F} Y={Y} open={() => setAlle(true)} />
+      {B.wat}{B.huis()}{B.boeken}{B.reviews}
+      {voor.map((h, i) => <Verhaal key={i} h={h} i={i} />)}{zon.map((h, i) => <Verhaal key={'z' + i} h={h} i={i} />)}
+      {B.rond}
       {(T.eigenaar || HE.eigenaarFoto) && <Verhaal h={{ t: HE.naam, p: T.eigenaar, fotos: HE.eigenaarFoto ? [HE.eigenaarFoto] : [] }} i={1} />}
-      <window.VHVragen m={m} lang={lang} />
-    </main>
+      {B.vragen}
+    </main>}
     <footer className="he-voet"><div className="he-w"><p className="naam">{helften(house.name).join(' ')}</p><p style={{ marginTop: 20 }}>{house.address}. {HE.naam && !/^de /i.test(HE.naam) ? X.eigN(HE.naam) : X.eig}</p>{HE.contact && <p>{HE.contact}</p>}
       <div className="o"><button className="he-knop wit" onClick={() => onNav('home#beschikbaarheid')}>{X.kies}</button><button className="he-link" onClick={() => onNav('omgeving')}>{X.meer}</button><button className="he-link" onClick={() => onNav('privacy')}>{window.vhPrivacyTitel ? window.vhPrivacyTitel(lang) : 'Privacy'}</button><a href="https://huusta.com" target="_blank" rel="noopener">{X.door}</a><a href={vhS('adminHref', '#')}>{X.beheer}</a>{vhS('huustaPrivacy', '') && <a href={vhS('huustaPrivacy', '')} target="_blank" rel="noopener">Privacy Huusta</a>}</div>
       {!HE.balk && I.T(lang).reg && <p style={{ marginTop: 20, fontSize: 15 }}>{I.T(lang).reg}</p>}</div></footer>

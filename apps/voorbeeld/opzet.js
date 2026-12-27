@@ -24,7 +24,7 @@
   KLEUR.alpenlicht = { vlak: '#b5d0c7', inkt: '#14312a', nacht: '#143f35', zacht: '#eaf0ee' };
   KLEUR.hutte = { vlak: '#e9b26c', inkt: '#2a1d13', nacht: '#1f1610', zacht: '#f3e9da', pagina: '#fdf9f3', knop: '#8a3f1d' };
   KLEUR.spinnaker = { vlak: '#c5dbe8', inkt: '#0f2340', nacht: '#0f2340', zacht: '#edf2f5', knop: '#c8372d', b1: '#c8372d', b2: '#f2b705' };
-  KLEUR.longboard = { vlak: '#f0b9a9', inkt: '#3d2520', nacht: '#4b2b26', zacht: '#fcf0e2', pagina: '#fffaf3', b1: '#e58f7b', b2: '#f4cd83', b3: '#9fd0bf' };
+  KLEUR.longboard = { vlak: '#dba6a1', inkt: '#2b2724', nacht: '#251f1d', zacht: '#e0f0e8', pagina: '#f7f0e4', b1: '#dba6a1', b2: '#f1e1c6', b3: '#bfe3d3' };
   window.VH_KLEUREN = KLEUR;
   // Stijlen die eigenaren te zien krijgen. Iemke (27 dec 2026) vond de andere vier nog niet goed genoeg: het huis en de sfeer waren weg.
   // Die zijn alleen te bekijken met ?opzet=nieuw tot ze opnieuw ontworpen zijn.
