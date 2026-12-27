@@ -10,6 +10,7 @@ const PLATFORMS = 'Airbnb, Booking.com en Expedia';
 const T = {
   balk: n => 'Dit hadden wij in gedachten voor ' + n + '.', open: 'Maak hem van jou', dicht: 'Sluiten', vergelijk: 'Vergelijk met jullie huidige site', stap: ['Sfeer', 'Kleur', 'Foto', 'Verhuren', 'Advies'], vraag: ['Welke sfeer past bij jullie huis?', 'Welke kleuren vinden jullie mooi?', 'Welke foto komt bovenaan?'],
   sfeer: { boutique: ['Landgoed', 'Klassiek en rustig'], zomerdal: ['Zonnig', 'Warm en speels'], raster: ['Strak', 'Modern en helder'], alpenlicht: ['Alpen', 'Fris en ruim'], hutte: ['Hut', 'Knus en warm'], spinnaker: ['Zeilen', 'Maritiem en stoer'], longboard: ['Surf', 'Vrolijk en zacht'] }, kleur: { eigen: 'Bij jullie foto’s', olijf: 'Olijf', terracotta: 'Terracotta', zee: 'Zee', lavendel: 'Lavendel', zon: 'Zon' },
+  nood: { kop: 'Maak hem van jou', p: n => 'Dit is ons idee voor ' + n + '. Welke sfeer past bij jullie? Tik erop en je ziet het meteen op je eigen site.', ja: 'Kies zelf kleuren en foto', nee: 'Nu niet, ik kijk verder', door: 'Verder met jullie ontwerp' },
   ons: 'Ons idee', verder: 'Verder', terug: 'Vorige vraag', advies: 'Bekijk ons advies', foto: 'Foto',
 };
 // Vijf vragen over verhuren; samen bepalen ze het advies. 'als' = alleen vragen als dat past bij een eerder antwoord.
@@ -37,7 +38,7 @@ function redenen(a, pakket) {
 }
 const eur = n => '€ ' + Number(n).toLocaleString('nl-NL', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const CSS = `
-.me-balk{position:relative;z-index:30;background:#fff;color:#01292f;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;min-height:64px;padding:8px clamp(18px,3vw,40px);box-sizing:border-box;font:600 16px/1.4 system-ui,sans-serif}
+.me-balk{position:relative;z-index:30;background:#01292f;color:#fff;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;min-height:64px;padding:8px clamp(18px,3vw,40px);box-sizing:border-box;font:600 16px/1.4 system-ui,sans-serif}
 .me button,.me-balk button{font:inherit;cursor:pointer}.me-knop{background:#01292f;color:#fff;border:0;border-radius:6px;padding:0 22px;min-height:46px;font-weight:600!important;text-decoration:none;display:inline-flex;align-items:center}.me-knop:hover{background:#0b4650}.me-knop.wit{background:#fff;color:#01292f;box-shadow:inset 0 0 0 1.5px #01292f}
 .me{position:fixed;z-index:200;inset:auto 0 0;background:#fff;color:#01292f;font:16px/1.4 system-ui,sans-serif;box-shadow:0 -10px 36px rgba(1,41,47,.24);animation:me-op .35s cubic-bezier(.2,.8,.2,1);max-height:62svh;overflow:auto}@keyframes me-op{from{transform:translateY(100%)}}
 .me-top{display:flex;align-items:center;gap:4px;padding:0 clamp(10px,3vw,40px);border-bottom:1px solid #01292f2e}.me-top button{background:none;border:0;border-bottom:3px solid transparent;color:inherit;min-height:50px;padding:0 14px}.me-top button[aria-current]{border-color:#01292f;font-weight:700}.me-top .x{margin-left:auto;text-decoration:underline;text-underline-offset:3px}
@@ -53,8 +54,16 @@ const CSS = `
 .me-terug{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 14px 0 0}
 .me.breed{max-height:84svh}.me-advies{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1fr);gap:22px clamp(24px,4vw,56px);padding:20px clamp(18px,3vw,40px) 24px}.me-advies h2{font:700 27px/1.2 system-ui,sans-serif;margin:0 0 12px}.me-advies h3{font:700 16px/1.4 system-ui,sans-serif;margin:0 0 6px}.me-advies .prijs{font-size:19px;font-weight:600}.me-advies .prijs b{font-size:40px;line-height:1.1}.me-advies p+p{margin-top:8px}.me-advies .klein{font-size:15px;color:#33545a}
 .me-advies ul{list-style:none;margin:0 0 16px;padding:0}.me-advies li{padding:8px 0;border-top:1px solid #01292f2e}.me-advies label{display:block;font-weight:600;margin-bottom:10px}.me-advies input{display:block;width:100%;box-sizing:border-box;min-height:46px;font:inherit;padding:0 12px;border:1.5px solid #01292f;border-radius:6px;margin-top:4px;color:inherit;background:#fff}.me-advies label textarea{display:block;margin-top:4px;min-height:70px}.me-top button:disabled{opacity:.6;cursor:default}
-@media(max-width:820px){.me-advies{grid-template-columns:minmax(0,1fr)}.me-keus button{flex:1 1 100%}.me-in{grid-template-columns:minmax(0,1fr)}.me-in>.me-knop{justify-content:center}.me-top{gap:0;padding:0 8px}.me-top button{padding:0 7px;font-size:15px}.me-top .x{padding-right:4px}.me-sfeer .v{width:150px;height:78px}.me-foto .v{width:112px;height:78px}.me-kleur .v{width:92px;height:62px}.me-acties .me-knop{flex:1 1 100%;justify-content:center}.me-balk .me-knop{width:100%;justify-content:center}}
-@media(prefers-reduced-motion:reduce){.me{animation:none}}
+.me-knop.geel{background:#f9b233;color:#01292f}.me-knop.geel:hover{background:#ffc658}
+.me-vast{position:fixed;z-index:60;right:clamp(16px,2vw,28px);bottom:clamp(16px,2vw,28px);font:600 17px/1.2 system-ui,sans-serif;min-height:54px;box-shadow:0 4px 18px rgba(1,41,47,.35);cursor:pointer;animation:me-op .35s cubic-bezier(.2,.8,.2,1)}
+.me-sluier{position:fixed;z-index:190;inset:0;display:grid;place-items:center;padding:16px;background:rgba(1,41,47,.38);animation:me-in .3s both}@keyframes me-in{from{opacity:0}}
+.me-pop{position:relative;box-sizing:border-box;width:min(640px,100%);max-height:100%;overflow:auto;padding:clamp(24px,4vw,40px);border-radius:10px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);color:#01292f;font:18px/1.45 system-ui,sans-serif;box-shadow:0 18px 60px rgba(1,41,47,.4);animation:me-pop .4s cubic-bezier(.2,.8,.2,1) both}@keyframes me-pop{from{transform:translateY(28px)}}
+.me-pop h2{font:700 clamp(28px,4.4vw,38px)/1.1 system-ui,sans-serif;letter-spacing:-.02em;margin:0 48px 10px 0}.me-pop p{margin:0 0 20px;max-width:34em}.me-pop button{font:inherit;cursor:pointer}.me-pop:focus{outline:none}.me-pop :focus-visible,.me-vast:focus-visible{outline:3px solid #01292f;outline-offset:2px}
+.me-pop .x{position:absolute;top:10px;right:10px;width:48px;height:48px;border:0;background:none;color:inherit;font-size:32px;line-height:1}
+.me-pop .drie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px;align-items:start}.me-pop .drie button{padding:0;border:0;background:none;color:inherit;text-align:left;font-size:16px}.me-pop .drie .v{display:grid;place-items:center;text-align:center;box-sizing:border-box;height:104px;padding:8px;margin-bottom:7px;border-radius:6px;overflow:hidden;font:var(--display-weight) 24px/1.05 var(--font-display);outline:1px solid #01292f40;outline-offset:-1px;transition:transform .2s}.me-pop .drie button:hover .v{transform:translateY(-3px)}.me-pop .drie b{display:block}.me-pop .drie small{display:block;font-size:14.5px;line-height:1.3}
+.me-pop .doe{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.me-pop .doe .me-terug{font-weight:600}
+@media(max-width:820px){.me-vast.hoog{bottom:92px}.me-pop{font-size:17px}.me-pop .drie{gap:8px}.me-pop .drie .v{height:84px}.me-pop .drie button{font-size:15px}.me-pop .drie small{font-size:13.5px}.me-pop .doe .me-knop{width:100%;justify-content:center}.me-pop .doe .me-terug{width:100%;padding:0}.me-advies{grid-template-columns:minmax(0,1fr)}.me-keus button{flex:1 1 100%}.me-in{grid-template-columns:minmax(0,1fr)}.me-in>.me-knop{justify-content:center}.me-top{gap:0;padding:0 8px}.me-top button{padding:0 7px;font-size:15px}.me-top .x{padding-right:4px}.me-sfeer .v{width:150px;height:78px}.me-foto .v{width:112px;height:78px}.me-kleur .v{width:92px;height:62px}.me-acties .me-knop{flex:1 1 100%;justify-content:center}.me-balk .me-knop{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.me,.me-vast,.me-sluier,.me-pop{animation:none}}
 `;
 function Vragen({ M, a, zet, n, setN, klaar }) {
   const L = VRAGEN.filter(q => !q.als || q.als(a)), i = Math.min(n, L.length - 1), q = L[i], w = a[q.id];
@@ -85,18 +94,45 @@ function Advies({ M, a }) {
       <div className="me-acties"><button className="me-knop" disabled={bezig} onClick={() => stuur(true)}>Stuur mij de offerte</button><button className="me-knop wit" disabled={bezig} onClick={() => stuur(false)}>Ik heb eerst een vraag</button></div><p className="klein" style={{ marginTop: 10 }}>Je zit nog nergens aan vast.</p></div>
   </div>;
 }
+// Uitnodiging (Iemke, 27 dec 2026): de knop bovenin viel niet op. Wie een flink stuk heeft gescrold en dan stilstaat, krijgt een
+// half doorzichtige pop-up. Eén keer per bezoek, en nooit bij wie al begonnen is. Staat er iets open of typt iemand, dan wachten we.
+const STIL = 1300;
+function useStilstaan(aan, toon) {
+  React.useEffect(() => {
+    if (!aan) return;
+    let weg = 0, vorig = scrollY, klok = null;
+    const bezig = () => document.hidden || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName) || document.querySelector('[role=dialog],dialog[open]');
+    const zet = () => { clearTimeout(klok); if (weg > innerHeight * 1.5) klok = setTimeout(() => bezig() ? zet() : toon(), STIL); };
+    const rol = () => { weg += Math.min(Math.abs(scrollY - vorig), innerHeight); vorig = scrollY; zet(); };
+    addEventListener('scroll', rol, { passive: true }); ['pointerdown', 'touchmove', 'keydown'].forEach(e => addEventListener(e, zet, { passive: true }));
+    return () => { clearTimeout(klok); removeEventListener('scroll', rol); ['pointerdown', 'touchmove', 'keydown'].forEach(e => removeEventListener(e, zet)); };
+  }, [aan]);
+}
+function Uitnodiging({ naam, tegels, ja, nee }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => { const terug = document.activeElement; ref.current.focus({ preventScroll: true }); const esc = e => e.key === 'Escape' && nee(); addEventListener('keydown', esc); return () => { removeEventListener('keydown', esc); if (terug && terug.focus) terug.focus({ preventScroll: true }); }; }, []);
+  return <div className="me-sluier" onClick={e => e.target === e.currentTarget && nee()}><div ref={ref} className="me-pop" role="dialog" aria-modal="true" aria-labelledby="me-pop-kop" tabIndex={-1} lang="nl">
+    <button className="x" aria-label={T.dicht} onClick={nee}>×</button><h2 id="me-pop-kop">{T.nood.kop}</h2><p>{T.nood.p(naam)}</p>
+    <div className="drie">{tegels}</div><div className="doe"><button className="me-knop geel" onClick={() => ja()}>{T.nood.ja}</button><button className="me-terug" onClick={nee}>{T.nood.nee}</button></div></div></div>;
+}
 function MaakEigen({ naam, fotos, vergelijk }) {
   const M = window.VH_MAAK, X = T, k = M.keuze, eigen = window.vhS('hePalet', {});
   const [open, setOpen] = React.useState(false), [stap, setStap] = React.useState(0), [a, setA] = React.useState(M.antwoorden || {}), [n, setN] = React.useState(0), paneel = React.useRef(null);
+  const [pop, setPop] = React.useState(false), [vast, setVast] = React.useState(false), balk = React.useRef(null);
   const zet = b => { setA(b); M.onthoud(b); }, compleet = VRAGEN.every(q => q.meer || (q.als && !q.als(a)) || a[q.id]);
   const kies = d => { Object.keys(d).forEach(s => d[s] !== k[s] && M.stap(s)); M.kies(d); if (scrollY > innerHeight * .6) scrollTo({ top: 0, behavior: 'auto' }); };
-  const start = () => { setOpen(true); M.gestart(); scrollTo({ top: 0, behavior: 'auto' }); };
+  const start = bron => { M.stap(bron); setPop(false); setOpen(true); M.gestart(); scrollTo({ top: 0, behavior: 'auto' }); };
   const naar = i => { if (i && i !== stap) M.stap(['', 'zie_kleur', 'zie_foto', 'zie_vragen', 'advies'][i]); if (i === 3) setN(0); setStap(i); if (paneel.current) paneel.current.scrollTop = 0; };
+  useStilstaan(!open && !pop && !M.begonnen && !M.gevraagd, () => { M.vraag(); M.stap('popup'); setPop(true); });
+  // Is de balk uit beeld, dan blijft er een knop staan.
+  React.useEffect(() => { const io = new IntersectionObserver(L => setVast(!L[0].isIntersecting)); io.observe(balk.current); return () => io.disconnect(); }, []);
   const Tegel = ({ aan, doe, naam, sub, ons, children }) => <button aria-pressed={aan} onClick={doe}>{children}<b>{naam}</b>{(ons || sub) && <small>{ons ? X.ons : sub}</small>}</button>;
   const pal = id => window.VH_PALET[id] || eigen, nu = pal(k.kleur);
   // Ons idee vooraan; de naam past in de tegel, ook met een lang woord.
   const rij = [M.eerst.sfeer].concat(SFEER.filter(s => s !== M.eerst.sfeer)), maat = Math.min(24, 190 / Math.max(...naam.split(/\s+/).map(w => w.length))) + 'px';
-  return <><style>{CSS}</style><div className="me-balk"><span>{X.balk(naam)}{vergelijk && <> <a href={vergelijk} style={{ color: 'inherit' }}>{X.vergelijk}</a></>}</span>{!open && <button className="me-knop" onClick={start}>{X.open}</button>}</div>
+  return <><style>{CSS}</style><div ref={balk} className="me-balk"><span>{X.balk(naam)}{vergelijk && <> <a href={vergelijk} style={{ color: 'inherit' }}>{X.vergelijk}</a></>}</span>{!open && <button className="me-knop geel" onClick={() => start('balk')}>{X.open}</button>}</div>
+    {vast && !open && !pop && <button className={'me-knop geel me-vast' + (document.querySelector('.he-voet ~ *') ? ' hoog' : '')} onClick={() => start('knop')}>{M.begonnen ? X.nood.door : X.open}</button>}
+    {pop && <Uitnodiging naam={naam} nee={() => { M.stap('popup_weg'); setPop(false); }} ja={() => { start('popup_open'); naar(1); }} tegels={rij.map(s => <button key={s} onClick={() => { start('popup_open'); kies({ sfeer: s }); }}><span className="v" data-template={s} style={{ background: nu[TEGEL[s]] || '#fff', color: TEGEL[s] === 'nacht' ? '#fff' : nu.inkt, fontSize: 'min(' + maat + ', ' + (36 / Math.max(...naam.split(/\s+/).map(w => w.length))).toFixed(1) + 'vw)' }}>{naam}</span><b>{X.sfeer[s][0]}</b><small>{M.eerst.sfeer === s ? X.ons : X.sfeer[s][1]}</small></button>)} />}
     {open && <section ref={paneel} lang="nl" className={'me' + (stap === 4 ? ' breed' : '')} aria-label={X.open}>
       <div className="me-top">{X.stap.map((s, i) => <button key={s} aria-current={stap === i ? 'step' : undefined} disabled={i === 4 && !compleet} onClick={() => naar(i)}>{s}</button>)}<button className="x" onClick={() => setOpen(false)}>{X.dicht}</button></div>
       {stap === 3 ? <Vragen M={M} a={a} zet={zet} n={n} setN={setN} klaar={() => naar(4)} /> : stap === 4 ? <Advies M={M} a={a} /> : <div className="me-in"><h2>{X.vraag[stap]}</h2>
