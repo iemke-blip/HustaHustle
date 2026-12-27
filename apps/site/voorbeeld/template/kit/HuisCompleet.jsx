@@ -1,4 +1,4 @@
-// Boutique en Zomerdal, sfeer én informatie (Iemke, 24 dec 2026): vier soorten bezoekers moeten met de pagina uit de voeten kunnen.
+// Alle stijlen, sfeer én informatie (Iemke, 24 dec 2026): vier soorten bezoekers moeten met de pagina uit de voeten kunnen.
 // Rood wil snel prijs, datum en boeken: alles staat in het eerste scherm en in de balk die meeloopt. Blauw wil weten hoe het zit:
 // cijfers, voorzieningen, plattegrond, prijzen, klimaat. Geel wil beleven: de deuren, de foto's, de zon, wat er te doen is.
 // Groen wil vertrouwen: het verhaal van het huis, wie verhuurt, afspraken en vragen. Beweging houdt niemand op: de deuren gaan
@@ -30,7 +30,7 @@ const STIJL = `
 .hc-boek{position:relative;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;background:var(--he-vlak);color:var(--text-1)}
 .hc-boek button{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;border-right:1px solid color-mix(in srgb,var(--text-1) 35%,transparent);background:none;padding:18px clamp(16px,2vw,32px);min-height:84px}.hc-boek>button:first-child{padding-left:clamp(20px,3vw,48px)}.hc-boek button:hover{background:#ffffff40}
 .hc-boek span{display:block;font-size:15px}.hc-boek b{font-size:20px;font-weight:600;white-space:nowrap}
-.hc-boek .ga{background:var(--he-nacht);color:#fff;font-weight:600;font-size:18px;padding-inline:clamp(28px,4vw,64px);border:0;text-align:center}.hc-boek .ga:hover{background:color-mix(in srgb,var(--he-nacht) 82%,#fff)}
+.hc-boek .ga{background:var(--he-knop,var(--he-nacht));color:#fff;font-weight:600;font-size:18px;padding-inline:clamp(28px,4vw,64px);border:0;text-align:center}.hc-boek .ga:hover{background:color-mix(in srgb,var(--he-knop,var(--he-nacht)) 82%,#fff)}
 .hc-mee{position:sticky;z-index:40;top:0;height:0}.hc-mee>div{display:flex;align-items:center;gap:4px 26px;height:60px;padding-inline:clamp(20px,3vw,48px);background:#fff;border-bottom:1px solid var(--border-strong);font-size:16px;transform:translateY(-101%);visibility:hidden;transition:transform .3s,visibility .3s}.hc-mee.op>div{transform:none;visibility:visible}
 .hc-mee .n{font:400 24px/1 var(--font-display);margin-right:auto;white-space:nowrap}.hc-mee .he-knop{min-height:44px;padding-inline:20px}.hc-mee b{white-space:nowrap}
 .hc .hc-cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:28px 32px;padding-block:clamp(44px,5vw,76px)}.hc-cijfers b{display:block;font:400 clamp(42px,4.5vw,66px)/1 var(--font-display);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:lining-nums}.hc-cijfers span{display:block;margin-top:10px;line-height:1.35}
@@ -87,8 +87,8 @@ function Kop({ HE, T, X, Y, house, lang, setLang, naar }) {
   const zomer = window.VH_TPL === 'zomerdal', plaats = <span className="hc-plek">{uniek([house.place, house.region, house.alt]).join(', ')}</span>, zin = <p className="hc-kop">{T.kop}</p>;
   const feiten = <ul className="hc-feiten">{(vhS('facts', []) || []).slice(0, 6).map(([ic, t]) => <li key={t}><Icon name={ic} size={21} />{t}</li>)}</ul>;
   const taal = <div className="hc-nav he-taal" role="group" aria-label="Taal / Language">{['nl', 'de', 'en'].map(l => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l}</button>)}</div>;
-  const MK = window.VH_MAAK;
-  return <header>{window.VH_TPL === 'raster' ? <div className="hc-strak"><div className="rij">{plaats}{taal}</div><h1 style={{ '--t': (172 / Math.max(naam.length, 11)).toFixed(2) + 'vw', '--k': (136 / lang1).toFixed(1) + 'vw' }}>{naam}</h1>
+  const MK = window.VH_MAAK, KK = (window.VHKoppen || {})[window.VH_TPL];
+  return <header>{KK ? <KK.Kop f={G} naam={naam} lang={lang} plaats={plaats} taal={taal} zin={zin} feiten={feiten} h1={<h1 style={{ '--d': 'clamp(26px, min(' + (KK.vw / Math.max(lang1, naam.length > 16 ? 10 : 7)).toFixed(2) + 'vw, 14svh), ' + KK.px + 'px)', '--k': 'min(48px, ' + (150 / lang1).toFixed(1) + 'vw)' }}>{naam}</h1>} /> : window.VH_TPL === 'raster' ? <div className="hc-strak"><div className="rij">{plaats}{taal}</div><h1 style={{ '--t': (172 / Math.max(naam.length, 11)).toFixed(2) + 'vw', '--k': (136 / lang1).toFixed(1) + 'vw' }}>{naam}</h1>
     <div className="beeld"><img src={G.src} alt={G.bij || naam} fetchpriority="high" /></div><div className="zij">{zin}{feiten}</div></div> : zomer ? <window.VHZomerKop kleur={MK && MK.keuze.kleur !== 'eigen' ? [92, 80, 66].map(n => 'color-mix(in srgb, var(--he-vlak) ' + n + '%, var(--he-nacht))') : null} foto={G} naam={naam} taal={taal} tekst={<>{plaats}<h1 style={{ fontSize: 'clamp(min(50px, ' + (150 / lang1).toFixed(1) + 'vw), min(' + ((naam.length > 18 ? 36 : 47) / lang1).toFixed(2) + 'vw, 13svh), 124px)' }}>{naam}</h1>{zin}{feiten}</>} /> : <div className="hc-op">
     <div className="hc-links">{plaats}
       <h1 style={{ fontSize: 'clamp(46px, min(' + (63 / lang1).toFixed(2) + 'vw, 11.5svh), 116px)' }}>{naam}</h1>{zin}
@@ -175,7 +175,7 @@ function HuisCompleet(p) {
   const V = H.map(h => ({ ...h, fotos: h.fotos.filter(f => vast.includes(f.key) || !in5.includes(f.key)) })).reduce((l, h) => { const v = l[l.length - 1]; if (v && !h.t && !h.fotos.length && v.vorm !== 'zon') v.p = [v.p, h.p].filter(Boolean).join(' '); else l.push(h); return l; }, []), voor = V.filter(h => !['zon', 'nacht'].includes(h.vorm)), zon = V.filter(h => ['zon', 'nacht'].includes(h.vorm));
   const plan = HE.plan && (HE.hoofdstukken.find(h => h.vorm === 'plan') || { t: X.huis, p: '' }), multi = (house.units || []).length > 1, plek = house.place || house.region || schoon(house.name), van = HE.eigenPrijs && house.from > 0;
   const cijfers = T.cijfers || [], af = (HE.fotos || []).find(f => (T.eropuit || []).includes(f.key));
-  return <div ref={ref} className={'he hc ' + window.VH_TPL}><style>{CSS + STIJL}</style>
+  return <div ref={ref} className={'he hc ' + window.VH_TPL}><style>{CSS + STIJL + window.VHKoppen.css}</style>
     {window.VH_MAAK && window.VHMaakEigen && <window.VHMaakEigen naam={schoon(house.name)} fotos={HE.fotos} vergelijk={(HE.balk || {}).vergelijk} />}
     {HE.balk && !window.VH_MAAK && <Balk B={HE.balk} X={X} />}
     <Kop HE={HE} T={T} X={X} Y={Y} house={house} lang={lang} setLang={p.setLang} naar={onNav} />
