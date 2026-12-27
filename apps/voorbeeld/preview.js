@@ -15,7 +15,7 @@
   var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
   var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
   var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
-  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Huis3D', 'ZomerDag', 'HuisEerst', 'MaakEigen', 'Koppen', 'HuisCompleet', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
+  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Huis3D', 'ZomerDag', 'HuisEerst', 'MaakEigen', 'Koppen', 'Surf', 'HuisCompleet', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
 
   function message(title, text) {
     document.getElementById('root').innerHTML =
@@ -448,6 +448,9 @@
   async function start() {
     var h = await fetchHouse();
     if (!h) return;
+    // Eigen controle: hetzelfde huis in een andere stijl bekijken, bijvoorbeeld ?intern&stijl=longboard.
+    var stijl = INTERN && /[?&]stijl=([a-z]+)/.exec(location.search);
+    if (stijl && window.VH_KLEUREN[stijl[1]]) h.template = stijl[1];
 
     document.title = LIVE ? (h.name || 'Vakantiehuis') : (h.name || 'Voorbeeldsite') + ' (voorbeeld)';
     // Foto's staan in de opslag van het huis; het testhuis leent die van een voorbeeldhuis (content.fotomap).

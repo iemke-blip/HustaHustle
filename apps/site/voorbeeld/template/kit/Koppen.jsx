@@ -1,6 +1,6 @@
 // Koppen voor vier stijlen in de nieuwe opzet (kit/HuisCompleet.jsx), elk met een eigen beeld (Iemke, 27 dec 2026: "gewoon alle 6 hebben").
 // Alpenlicht: bergkammen schuiven voor de foto. Hütte: in de houten wand gaat het licht aan. Spinnaker: de foto staat als een zeil in de
-// wind en seinvlaggen spellen de naam van het huis. Longboard: een boog van gekleurde banen om de foto.
+// wind en seinvlaggen spellen de naam van het huis. Longboard staat in kit/Surf.jsx.
 // De naam staat nooit op de foto, en alle beweging speelt één keer terwijl naam, feiten en prijs al te lezen zijn.
 (() => {
 const CSS = `
@@ -28,17 +28,12 @@ const CSS = `
 .vlag{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px}.vlag span{display:flex;gap:4px}.vlag svg{width:clamp(20px,2.1vw,30px);height:auto;display:block;transform-origin:0 0;animation:vlag 1.1s cubic-bezier(.3,1.5,.5,1) both}@keyframes vlag{from{transform:rotate(16deg) scaleX(.5)}}
 .hc.spinnaker .hc-fotos button,.hc.spinnaker .hc-kamers img,.hc.spinnaker .hc-duo img{border-radius:10px}.hc.spinnaker :is(.he-pr,.he-voet){border-top:9px solid var(--he-b1);box-shadow:inset 0 9px var(--he-b2)}.hc.spinnaker .hc-mee>div{border-bottom:3px solid var(--he-b1)}
 
-.kl{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);background:var(--he-zacht)}
-.kl .tekst{padding:64px clamp(8px,2vw,32px) 40px clamp(20px,3vw,48px)}.kl .boog{align-self:end;height:calc(100% - 28px);min-height:400px;margin-right:clamp(16px,3vw,48px)}
-.kl .boog div{height:100%;box-sizing:border-box;padding:clamp(12px,1.7vw,24px) clamp(12px,1.7vw,24px) 0;border-radius:999px 999px 0 0;overflow:hidden;animation:kl-op 1.2s cubic-bezier(.2,.8,.2,1) both}.kl .boog>div{background:var(--he-b1)}.kl .boog>div>div{background:var(--he-b2);animation-delay:.12s}.kl .boog>div>div>div{background:var(--he-b3);animation-delay:.24s}.kl .boog>div>div>div>div{padding:0;animation:none}@keyframes kl-op{from{transform:translateY(38%)}}
-.kl .hc-nav{top:12px}.hc.longboard .hc-fotos{gap:14px;padding-inline:clamp(14px,2vw,28px)!important}.hc.longboard .hc-fotos button,.hc.longboard .hc-kamers img,.hc.longboard .hc-duo img,.hc.longboard .hc-doen figure img{border-radius:24px}.hc.longboard .hc-fotos span{border-radius:0 16px 0 0}.hc.longboard .hc-fotos .alle{border-radius:0 0 0 16px}
 .hc.longboard .he-voet{padding-top:0}.hc.longboard .he-voet::before{content:"";display:block;height:36px;margin-bottom:clamp(44px,6vw,84px);background:linear-gradient(var(--he-b1) 0 33.3%,var(--he-b2) 33.3% 66.6%,var(--he-b3) 66.6%)}
 @media(max-width:1080px){.ks .hc-feiten{grid-template-columns:minmax(0,1fr)}.vlag{gap:6px 12px}.vlag span{gap:3px}.vlag svg{width:18px}}
 @media(max-width:820px){.kk{min-height:0}.hc .kk h1{font-size:var(--k)}.ks .hc-feiten{grid-template-columns:1fr 1fr}
 .ka .beeld{flex:none;min-height:0;aspect-ratio:1/.82}.ka .onder{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:0 24px}
 .kh{grid-template-columns:minmax(0,1fr);gap:20px;padding:64px 16px 24px}.kh .raam{min-height:0;aspect-ratio:1/.72;border-width:9px;box-shadow:0 0 60px 6px color-mix(in srgb,var(--he-vlak) 46%,transparent)}.kh .tekst{padding:0 4px}
 .ks{grid-template-columns:minmax(0,1fr)}.ks .zeil{min-height:0;aspect-ratio:1/.8;margin-bottom:26px}.ks .zeil>*{border-radius:0 0 50% 50%/0 0 16% 16%}.ks .baan{transform:translateY(26px)}.ks .baan+.baan{transform:translateY(13px)}.ks .tekst{padding:12px 20px 24px}.vlag svg{width:22px}
-.kl{grid-template-columns:minmax(0,1fr)}.kl .boog{order:-1;min-height:0;height:auto;aspect-ratio:1/.8;margin:64px 16px 0}.kl .tekst{padding:20px 20px 24px}.hc.longboard .hc-fotos button{border-radius:16px}
 .kk .hc-kop{margin-top:10px}.ka .hc-kop{margin:0}.kk .hc-feiten{margin-top:16px!important}}
 @media(prefers-reduced-motion:reduce){.kk *{animation:none!important}}
 `;
@@ -63,7 +58,6 @@ const Alpenlicht = ({ f, naam, plaats, h1, zin, feiten, taal }) => <div classNam
   <div className="he-w onder" style={{ width: '100%' }}><div>{plaats}{h1}</div><div>{zin}{feiten}</div></div></div>;
 const Hutte = ({ f, naam, plaats, h1, zin, feiten, taal }) => <div className="kk kh"><div className="raam"><Foto f={f} naam={naam} /></div><div className="tekst">{plaats}{h1}{zin}{feiten}</div>{taal}</div>;
 const Spinnaker = ({ f, naam, lang, plaats, h1, zin, feiten, taal }) => <div className="kk ks"><div className="zeil"><i className="baan"></i><i className="baan"></i><div><Foto f={f} naam={naam} /></div></div><div className="tekst">{plaats}{h1}<Vlaggen naam={naam} lang={lang} />{zin}{feiten}</div>{taal}</div>;
-const Longboard = ({ f, naam, plaats, h1, zin, feiten, taal }) => <div className="kk kl"><div className="tekst">{plaats}{h1}{zin}{feiten}</div><div className="boog"><div><div><div><div><Foto f={f} naam={naam} /></div></div></div></div></div>{taal}</div>;
 // maat: grootste letter in vw en px, gedeeld door de lengte van het langste woord (smalle letters mogen groter).
-window.VHKoppen = { css: CSS, alpenlicht: { Kop: Alpenlicht, vw: 72, px: 104 }, hutte: { Kop: Hutte, vw: 56, px: 96 }, spinnaker: { Kop: Spinnaker, vw: 62, px: 128 }, longboard: { Kop: Longboard, vw: 52, px: 96 } };
+window.VHKoppen = { css: CSS, alpenlicht: { Kop: Alpenlicht, vw: 72, px: 104 }, hutte: { Kop: Hutte, vw: 56, px: 96 }, spinnaker: { Kop: Spinnaker, vw: 62, px: 128 } };
 })();
