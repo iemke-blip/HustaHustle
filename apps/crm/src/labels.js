@@ -80,7 +80,7 @@ export function trechterTekst(s) {
   const tot = s.advies ? 'het advies' : s.zie_vragen || vragen ? 'de vragen' : s.zie_foto || s.foto ? 'de foto' : s.zie_kleur || s.kleur ? 'de kleur' : 'de sfeer'
   const gewijzigd = ['sfeer', 'kleur', 'foto'].filter((k) => s[k]).map((k) => `${k} ${s[k]}x`)
   return [`Kwam tot ${tot}`, gewijzigd.length ? `Wijzigde ${gewijzigd.join(', ')}` : 'Wijzigde niets aan het ontwerp',
-    vragen && `Beantwoordde ${vragen} ${vragen === 1 ? 'vraag' : 'vragen'}`, s.pakket && 'Bekeek ook het andere pakket'].filter(Boolean).join('. ')
+    vragen && `Beantwoordde ${vragen} ${vragen === 1 ? 'vraag' : 'vragen'}`, s.pakket && 'Bekeek ook het andere pakket', s.lijst && 'Opende de volledige lijst'].filter(Boolean).join('. ')
 }
 export function ontwerpTekst(d) {
   const a = d.antwoorden || {}
