@@ -53,10 +53,11 @@
 
   // De oorspronkelijke indeling (kit/Home.jsx, zoals de voorbeeldhuizen op huusta.com) is de standaard voor elk huis en elke stijl
   // (Iemke, 27 dec 2026: in de andere indeling raakten onderdelen kwijt). "Huis eerst" (opzet.js, kit/HuisCompleet.jsx) komt alleen nog
-  // met ?opzet=nieuw in de link of content.opzet.aan; ?opzet=oud zet hem altijd uit.
+  // met ?opzet=huis (alleen om terug te kijken) of met content.opzet.aan; ?opzet=oud zet hem altijd uit. De links met ?opzet=nieuw&maak
+  // die zes eigenaren op 24 dec kregen, tonen dus ook de oorspronkelijke indeling, met "Maak hem van jou" (ja Iemke, 27 dec).
   function nieuweOpzet(h) {
-    var q = (/[?&]opzet=(nieuw|oud)\b/.exec(location.search) || [])[1];
-    return !!window.VH_OPZET && !!window.VH_KLEUREN[h.template] && q !== 'oud' && (q === 'nieuw' || ((h.content || {}).opzet || {}).aan === true);
+    var q = (/[?&]opzet=(huis|oud)\b/.exec(location.search) || [])[1];
+    return !!window.VH_OPZET && !!window.VH_KLEUREN[h.template] && q !== 'oud' && (q === 'huis' || ((h.content || {}).opzet || {}).aan === true);
   }
   // "Maak hem van jou" hoort bij nieuwe voorbeeldsites (houses.opzet_nieuw, gaat vanzelf aan) of komt met ?maak in de link.
   // Niet op klantsites en niet op zelfgemaakte proefsites: daar koos de eigenaar de stijl al.
