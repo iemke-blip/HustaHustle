@@ -26,6 +26,9 @@
   KLEUR.spinnaker = { vlak: '#c5dbe8', inkt: '#0f2340', nacht: '#0f2340', zacht: '#edf2f5', knop: '#c8372d', b1: '#c8372d', b2: '#f2b705' };
   KLEUR.longboard = { vlak: '#f0b9a9', inkt: '#3d2520', nacht: '#4b2b26', zacht: '#fcf0e2', pagina: '#fffaf3', b1: '#e58f7b', b2: '#f4cd83', b3: '#9fd0bf' };
   window.VH_KLEUREN = KLEUR;
+  // Stijlen die eigenaren te zien krijgen. Iemke (27 dec 2026) vond de andere vier nog niet goed genoeg: het huis en de sfeer waren weg.
+  // Die zijn alleen te bekijken met ?opzet=nieuw tot ze opnieuw ontworpen zijn.
+  window.VH_KLAAR = ['boutique', 'zomerdal', 'raster'];
   var HOEK = { zomerdal: '6px', alpenlicht: '6px', hutte: '6px', spinnaker: '4px', longboard: '999px' };
   // Kleuren waar de eigenaar uit kan kiezen (kit/MaakEigen.jsx). 'eigen' = de kleuren bij het huis. Alle paren halen 4,5:1.
   window.VH_PALET = { eigen: null, olijf: { vlak: '#c9cf9a', inkt: '#2a3120', nacht: '#232b1b', zacht: '#eef0dd' }, terracotta: { vlak: '#eeb092', inkt: '#43211a', nacht: '#3a1a14', zacht: '#f8e8df' },

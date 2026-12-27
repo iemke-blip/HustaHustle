@@ -54,7 +54,7 @@
   // Nieuwe opzet "huis eerst" (opzet.js, kit/HuisCompleet.jsx): standaard voor voorbeeldsites van na 27 dec 2026
   // (houses.opzet_nieuw, akkoord Iemke); oudere alleen met ?opzet=nieuw in de link of content.opzet.aan.
   // Zelfgemaakte proefsites (content.proef) houden voorlopig de stijl die de eigenaar daar zelf koos.
-  function standaardNieuw(h) { return h.opzet_nieuw === true && !(h.content || {}).proef; }
+  function standaardNieuw(h) { return h.opzet_nieuw === true && !(h.content || {}).proef && (window.VH_KLAAR || []).indexOf(h.template) >= 0; }
   function nieuweOpzet(h) {
     return !!window.VH_OPZET && !!window.VH_KLEUREN[h.template] && (standaardNieuw(h) || /[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
   }
@@ -384,7 +384,7 @@
   // Standaard bij huizen met houses.opzet_nieuw, anders alleen met ?maak in de link. Met ?intern wordt er niets verstuurd.
   function maakEigen(h, bouw, cfgs) {
     var token = location.hash.replace(/^#/, '').trim(), sleutel = 'vh-keuze-' + h.id, O = (h.content || {}).opzet || {}, eerst = { sfeer: h.template, kleur: 'eigen', foto: O.gevel || 'hero' };
-    var goed = function (k) { return k && window.VH_KLEUREN[k.sfeer] && window.VH_PALET[k.kleur] !== undefined && (h.photos || []).some(function (p) { return p.key === k.foto; }) ? k : null; };
+    var goed = function (k) { return k && (k.sfeer === h.template || window.VH_KLAAR.indexOf(k.sfeer) >= 0) && window.VH_KLEUREN[k.sfeer] && window.VH_PALET[k.kleur] !== undefined && (h.photos || []).some(function (p) { return p.key === k.foto; }) ? k : null; };
     var bewaard = null; try { bewaard = JSON.parse(localStorage.getItem(sleutel) || 'null'); } catch (e) { /* geen opslag */ }
     var antw = {}; try { antw = JSON.parse(localStorage.getItem(sleutel + '-a') || '{}') || {}; } catch (e) { /* geen opslag */ }
     var M = window.VH_MAAK = { eerst: eerst, keuze: goed(bewaard) || goed(h.ontwerp) || eerst, intern: INTERN,

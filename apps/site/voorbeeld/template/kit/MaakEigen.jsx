@@ -3,7 +3,7 @@
 // Alleen in het Nederlands: dit paneel is voor de eigenaar, niet voor gasten.
 // Gegevens en opslaan: window.VH_MAAK (apps/voorbeeld/preview.js, maakEigen). Kleuren: window.VH_PALET (opzet.js).
 (() => {
-const SFEER = ['boutique', 'zomerdal', 'raster', 'alpenlicht', 'hutte', 'spinnaker', 'longboard'];
+const SFEER = window.VH_KLAAR || ['boutique', 'zomerdal', 'raster'];
 // Achtergrond van elke tegel: donker, vol van kleur, licht of wit.
 const TEGEL = { boutique: 'nacht', zomerdal: 'vlak', alpenlicht: 'zacht', hutte: 'nacht', spinnaker: 'nacht', longboard: 'vlak' };
 const PLATFORMS = 'Airbnb, Booking.com en Expedia';
@@ -53,7 +53,6 @@ const CSS = `
 .me-terug{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 14px 0 0}
 .me.breed{max-height:84svh}.me-advies{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1fr);gap:22px clamp(24px,4vw,56px);padding:20px clamp(18px,3vw,40px) 24px}.me-advies h2{font:700 27px/1.2 system-ui,sans-serif;margin:0 0 12px}.me-advies h3{font:700 16px/1.4 system-ui,sans-serif;margin:0 0 6px}.me-advies .prijs{font-size:19px;font-weight:600}.me-advies .prijs b{font-size:40px;line-height:1.1}.me-advies p+p{margin-top:8px}.me-advies .klein{font-size:15px;color:#33545a}
 .me-advies ul{list-style:none;margin:0 0 16px;padding:0}.me-advies li{padding:8px 0;border-top:1px solid #01292f2e}.me-advies label{display:block;font-weight:600;margin-bottom:10px}.me-advies input{display:block;width:100%;box-sizing:border-box;min-height:46px;font:inherit;padding:0 12px;border:1.5px solid #01292f;border-radius:6px;margin-top:4px;color:inherit;background:#fff}.me-advies label textarea{display:block;margin-top:4px;min-height:70px}.me-top button:disabled{opacity:.6;cursor:default}
-@media(min-width:1101px){.me-sfeer{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:start}.me-sfeer .v{width:auto}}
 @media(max-width:820px){.me-advies{grid-template-columns:minmax(0,1fr)}.me-keus button{flex:1 1 100%}.me-in{grid-template-columns:minmax(0,1fr)}.me-in>.me-knop{justify-content:center}.me-top{gap:0;padding:0 8px}.me-top button{padding:0 7px;font-size:15px}.me-top .x{padding-right:4px}.me-sfeer .v{width:150px;height:78px}.me-foto .v{width:112px;height:78px}.me-kleur .v{width:92px;height:62px}.me-acties .me-knop{flex:1 1 100%;justify-content:center}.me-balk .me-knop{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.me{animation:none}}
 `;
