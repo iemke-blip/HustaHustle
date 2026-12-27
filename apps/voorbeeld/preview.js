@@ -387,7 +387,7 @@
     var goed = function (k) { return k && (k.sfeer === h.template || window.VH_KLAAR.indexOf(k.sfeer) >= 0) && window.VH_KLEUREN[k.sfeer] && window.VH_PALET[k.kleur] !== undefined && (h.photos || []).some(function (p) { return p.key === k.foto; }) ? k : null; };
     var bewaard = null; try { bewaard = JSON.parse(localStorage.getItem(sleutel) || 'null'); } catch (e) { /* geen opslag */ }
     var antw = {}; try { antw = JSON.parse(localStorage.getItem(sleutel + '-a') || '{}') || {}; } catch (e) { /* geen opslag */ }
-    var M = window.VH_MAAK = { eerst: eerst, keuze: goed(bewaard) || goed(h.ontwerp) || eerst, intern: INTERN,
+    var M = window.VH_MAAK = { eerst: eerst, huis: window.VHOpbrengst.huis(h), keuze: goed(bewaard) || goed(h.ontwerp) || eerst, intern: INTERN,
       kies: function (deel) {
         M.keuze = Object.assign({}, M.keuze, deel);
         try { localStorage.setItem(sleutel, JSON.stringify(M.keuze)); } catch (e) { /* geen opslag */ }
