@@ -13,10 +13,12 @@ const T = {
   nood: { kop: 'Maak hem van jou', p: n => 'Dit is ons idee voor ' + n + '. Welke sfeer past bij jullie? Tik erop en je ziet het meteen op je eigen site.', ja: 'Kies zelf kleuren en foto', nee: 'Nu niet, ik kijk verder', door: 'Verder met jullie ontwerp' },
   ons: 'Ons idee', verder: 'Verder', terug: 'Vorige vraag', advies: 'Bekijk ons advies', foto: 'Foto',
 };
-// Vijf vragen over verhuren; samen bepalen ze het advies. 'als' = alleen vragen als dat past bij een eerder antwoord.
+// Vragen over verhuren; samen bepalen ze het advies. 'als' = alleen vragen als dat past bij een eerder antwoord.
 const VRAGEN = [
   { id: 'kanaal', v: 'Waar willen jullie gasten vandaan halen?', o: [['eigen', 'Alleen via onze eigen site'], ['ook', 'Ook via ' + PLATFORMS.replace(' en ', ' of ')]] },
   { id: 'accounts', als: a => a.kanaal === 'ook', v: 'Staan jullie daar nu al op?', o: [['meer', 'Ja, op meer dan één'], ['een', 'Ja, op één'], ['geen', 'Nog niet']] },
+  { id: 'weken', v: h => 'Hoeveel weken per jaar ' + (h.stuks > 1 ? 'is een appartement nu ongeveer verhuurd?' : 'is jullie huis nu ongeveer verhuurd?'), o: [['weinig', 'Minder dan 5 weken'], ['tien', '5 tot 10 weken'], ['twintig', '10 tot 20 weken'], ['meer', 'Meer dan 20 weken'], ['weetniet', 'Nog niet, of dat weet ik niet']] },
+  { id: 'prijs', als: (a, h) => !h.nacht, v: h => 'Wat vragen jullie ongeveer per nacht' + (h.stuks > 1 ? ' voor één appartement?' : '?'), o: [['p75', '€ 75'], ['p100', '€ 100'], ['p150', '€ 150'], ['p200', '€ 200'], ['p300', '€ 300 of meer'], ['weetniet', 'Dat weet ik nog niet']] },
   { id: 'url', v: 'Hebben jullie al een eigen webadres?', o: [['ja', 'Ja, en dat willen we houden'], ['nee', 'Nee, nog niet'], ['weetniet', 'Dat weet ik niet']] },
   { id: 'inrichten', v: 'Hoe willen jullie de site inrichten?', o: [['zelf', 'Zelf', 'Met een stappenplan en hulp van AI'], ['samen', 'Samen met Huusta', 'In een gesprek zetten we alles goed']] },
   { id: 'wensen', meer: true, v: 'Wat vinden jullie belangrijk? Kies er zoveel je wilt.', o: [['omgeving', 'Weer en tips over de omgeving'], ['reviews', 'Reviews van gasten op de site'], ['map', 'Een digitale welkomstmap'], ['prijzen', 'Prijzen automatisch naar de platforms'], ['inbox', 'Berichten van alle platforms op één plek'], ['dynamisch', 'Prijzen die meebewegen met vakanties'], ['promotie', 'Blogs en social posts over ons huis']] },
@@ -52,7 +54,8 @@ const CSS = `
 .me :focus-visible,.me-balk :focus-visible{outline:3px solid #f9b233;outline-offset:2px}
 .me-keus{display:flex;flex-wrap:wrap;gap:10px}.me-keus button{background:#fff;color:inherit;border:1.5px solid #01292f;border-radius:6px;min-height:50px;padding:9px 18px;text-align:left}.me-keus button:hover{background:#eef3f3}.me-keus button[aria-pressed=true]{background:#01292f;color:#fff}.me-keus small{display:block;font-size:14px;opacity:.85}
 .me-terug{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 14px 0 0}
-.me.breed{max-height:84svh}.me-advies{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1fr);gap:22px clamp(24px,4vw,56px);padding:20px clamp(18px,3vw,40px) 24px}.me-advies h2{font:700 27px/1.2 system-ui,sans-serif;margin:0 0 12px}.me-advies h3{font:700 16px/1.4 system-ui,sans-serif;margin:0 0 6px}.me-advies .prijs{font-size:19px;font-weight:600}.me-advies .prijs b{font-size:40px;line-height:1.1}.me-advies p+p{margin-top:8px}.me-advies .klein{font-size:15px;color:#33545a}
+.me.breed{max-height:84svh}.me-advies>h2,.me-advies .som{grid-column:1/-1}.me-advies>h2{margin:0!important}.me-advies .som{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px clamp(24px,4vw,56px);background:#fdf0d3;border-radius:8px;padding:20px clamp(18px,2vw,28px)}.me-advies .som .prijs b{font-size:34px}@media(max-width:820px){.me-advies .som .prijs b{font-size:29px;white-space:nowrap}}.me-advies a{color:inherit}
+.me-advies{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px clamp(24px,4vw,56px);padding:20px clamp(18px,3vw,40px) 24px}.me-advies h2{font:700 27px/1.2 system-ui,sans-serif;margin:0 0 12px}.me-advies h3{font:700 16px/1.4 system-ui,sans-serif;margin:0 0 6px}.me-advies .prijs{font-size:19px;font-weight:600}.me-advies .prijs b{font-size:40px;line-height:1.1}.me-advies p+p{margin-top:8px}.me-advies .klein{font-size:15px;color:#33545a}
 .me-advies ul{list-style:none;margin:0 0 16px;padding:0}.me-advies li{padding:8px 0;border-top:1px solid #01292f2e}.me-advies label{display:block;font-weight:600;margin-bottom:10px}.me-advies input{display:block;width:100%;box-sizing:border-box;min-height:46px;font:inherit;padding:0 12px;border:1.5px solid #01292f;border-radius:6px;margin-top:4px;color:inherit;background:#fff}.me-advies label textarea{display:block;margin-top:4px;min-height:70px}.me-top button:disabled{opacity:.6;cursor:default}
 .me-knop.geel{background:#f9b233;color:#01292f}.me-knop.geel:hover{background:#ffc658}
 .me-vast{position:fixed;z-index:60;right:clamp(16px,2vw,28px);bottom:clamp(16px,2vw,28px);font:600 17px/1.2 system-ui,sans-serif;min-height:54px;box-shadow:0 4px 18px rgba(1,41,47,.35);cursor:pointer;animation:me-op .35s cubic-bezier(.2,.8,.2,1)}
@@ -66,11 +69,23 @@ const CSS = `
 @media(prefers-reduced-motion:reduce){.me,.me-vast,.me-sluier,.me-pop{animation:none}}
 `;
 function Vragen({ M, a, zet, n, setN, klaar }) {
-  const L = VRAGEN.filter(q => !q.als || q.als(a)), i = Math.min(n, L.length - 1), q = L[i], w = a[q.id];
+  const L = VRAGEN.filter(q => !q.als || q.als(a, M.huis)), i = Math.min(n, L.length - 1), q = L[i], w = a[q.id], vraag = typeof q.v === 'function' ? q.v(M.huis) : q.v;
   const verder = () => { M.stap(q.id); if (i + 1 < L.length) setN(i + 1); else klaar(); };
   const kies = o => { if (q.meer) { const nu = w || []; zet({ ...a, [q.id]: nu.includes(o) ? nu.filter(x => x !== o) : nu.concat(o) }); } else { const b = { ...a, [q.id]: o }; if (q.id === 'kanaal' && o === 'eigen') delete b.accounts; M.stap(q.id); zet(b); setN(i + 1); } };
-  return <div className="me-in"><h2>{q.v}</h2><div className="me-keus" role="group" aria-label={q.v}>{q.o.map(([o, l, sub]) => <button key={o} aria-pressed={q.meer ? (w || []).includes(o) : w === o} onClick={() => kies(o)}>{l}{sub && <small>{sub}</small>}</button>)}</div>
+  return <div className="me-in"><h2>{vraag}</h2><div className="me-keus" role="group" aria-label={vraag}>{q.o.map(([o, l, sub]) => <button key={o} aria-pressed={q.meer ? (w || []).includes(o) : w === o} onClick={() => kies(o)}>{l}{sub && <small>{sub}</small>}</button>)}</div>
     <div className="me-acties">{i > 0 && <button className="me-terug" onClick={() => setN(i - 1)}>{T.terug}</button>}{q.meer && <button className="me-knop" onClick={verder}>{T.advies}</button>}</div></div>;
+}
+// Kosten in nachten verhuur en een schatting van de opbrengst (Iemke, 27 dec 2026; experiment E18). Rekenregels: apps/voorbeeld/rekensom.js.
+// Dekt de schatting de kosten niet, dan zeggen we dat en noemen we geen bedrag.
+const nachten = n => n + (n === 1 ? ' nacht' : ' nachten');
+function Rekensom({ S, H }) {
+  const een = H.stuks > 1 ? ' van één appartement' : '';
+  if (!S.nachten) return <div><h3>Het eerste jaar</h3><p className="prijs"><b>{eur(S.eerste)}</b></p><p>Opzet en twaalf maanden samen, exclusief btw. Daarna {eur(S.later)} per jaar.</p></div>;
+  const bron = <p className="klein">{S.weken !== undefined && <>Gerekend met ongeveer {S.weken} {S.weken === 1 ? 'week' : 'weken'} verhuur per jaar{een && ' per appartement'}{S.bekend ? '' : ', ons gemiddelde voor zo’n huis'}, gemiddeld {eur(S.gem)} per nacht over het jaar, {S.meer}% meer boekingen en {S.direct}% van de gasten die direct boekt. Dit is een schatting, geen belofte. </>}<a href="https://huusta.com/opbrengst/" target="_blank" rel="noopener">Zo rekenen we</a></p>;
+  return <><div><h3>Zoveel verhuur is dat</h3><p className="prijs"><b>{nachten(S.nachten)}</b></p><p>Dan is het hele eerste jaar betaald, opzet inbegrepen. Met btw zijn het er {S.nachtenBtw}. Daarna {nachten(S.nachtenLater)} per jaar.</p><p className="klein">Bij {eur(S.nacht)} per nacht{een}{H.geschat ? ', een schatting op basis van vergelijkbare huizen' : H.nacht ? ', jullie vanafprijs' : ''}.</p></div>
+    <div><h3>Wat het kan opleveren</h3>{S.weken === undefined ? <p>Alles wat jullie daarna extra verhuren, is winst. Op jullie eigen site betalen gasten geen commissie aan een platform.</p>
+      : S.dekt ? <><p className="prijs"><b>{eur(S.laag)} tot {eur(S.hoog)}</b></p><p>extra per jaar, denken wij. {S.ruim ? 'Dat is meer dan de site per jaar kost.' : 'Dat ligt rond of boven wat de site per jaar kost.'}</p></>
+      : <p>Met zo weinig weken verhuur verdient de site zich niet vanzelf terug. Dat lukt wel als er {nachten(S.nachtenLater)} per jaar extra geboekt {S.nachtenLater === 1 ? 'wordt' : 'worden'}.</p>}{bron}</div></>;
 }
 function Advies({ M, a }) {
   const raad = advies(a), [pakket, setPakket] = React.useState(raad), [P, setP] = React.useState(null), [mail, setMail] = React.useState(''), [tekst, setTekst] = React.useState(''), [fout, setFout] = React.useState(''), [klaar, setKlaar] = React.useState(''), [bezig, setBezig] = React.useState(false);
@@ -83,11 +98,11 @@ function Advies({ M, a }) {
     if (ok) setKlaar(ja ? 'ja' : 'nee'); else setFout('Versturen lukte niet. Probeer het nog eens.');
   };
   if (klaar) return <div className="me-in" role="status"><h2>{klaar === 'ja' ? 'Mooi. We maken de offerte voor jullie.' : 'Dank je wel. We gaan ermee aan de slag.'}</h2><p>{M.intern ? 'Eigen controle: er is niets verstuurd.' : 'We nemen contact met jullie op. Jullie ontwerp is bewaard en staat er weer als je deze link opent.'}</p></div>;
-  return <div className="me-advies">
-    <div><h2>{pakket === raad ? 'Ons advies: ' + naam(pakket) : 'Jullie keuze: ' + naam(pakket)}</h2>
+  return <div className="me-advies"><h2>{pakket === raad ? 'Ons advies: ' + naam(pakket) : 'Jullie keuze: ' + naam(pakket)}</h2>
+    <div className="som"><div><h3>Wat het kost</h3>
       {p ? <><p className="prijs"><b>{eur(p.monthly)}</b> per maand</p><p>{p.setup_terms > 1 ? 'Opzet ' + eur(p.setup) + ', verdeeld over ' + p.setup_terms + ' maanden.' : 'Opzet ' + eur(p.setup) + ', eenmalig.'}</p><p className="klein">Exclusief btw. Met 21% btw is het {eur(Math.round(p.monthly * 121) / 100)} per maand en {eur(Math.round(p.setup * 121) / 100)} voor de opzet.</p></>
         : <p><a href="https://huusta.com/#pakketten" target="_blank" rel="noopener">Bekijk de prijzen</a></p>}
-      <p><button className="me-terug" onClick={() => { M.stap('pakket'); setPakket(ander); }}>{'Bekijk ' + naam(ander)}</button></p></div>
+      <p><button className="me-terug" onClick={() => { M.stap('pakket'); setPakket(ander); }}>{'Bekijk ' + naam(ander)}</button></p></div>{p && <Rekensom S={window.VHOpbrengst.som(M.huis, a, p)} H={M.huis} />}</div>
     <div><h3>{pakket === raad ? 'Dit past bij jullie antwoorden' : 'Zo ziet ' + naam(pakket) + ' er voor jullie uit'}</h3><ul>{redenen(a, pakket).map(r => <li key={r}>{r}</li>)}</ul>{pakket === 'basis' && <p className="klein">Weer, omgevingstips, reviews en de welkomstmap zitten niet in Basis. Die zie je nu wel in het voorbeeld.</p>}</div>
     <div><label>E-mailadres voor de offerte<input type="email" autoComplete="email" value={mail} onChange={e => setMail(e.target.value)} placeholder="Leeg laten mag als we het al hebben" /></label>
       <label>Wat klopt nog niet, of wat mis je?<textarea maxLength={2000} value={tekst} onChange={e => setTekst(e.target.value)} /></label>{fout && <p role="alert" style={{ color: '#a3231b', fontWeight: 600, marginBottom: 10 }}>{fout}</p>}
@@ -119,7 +134,7 @@ function MaakEigen({ naam, fotos, vergelijk }) {
   const M = window.VH_MAAK, X = T, k = M.keuze, eigen = window.vhS('hePalet', {});
   const [open, setOpen] = React.useState(false), [stap, setStap] = React.useState(0), [a, setA] = React.useState(M.antwoorden || {}), [n, setN] = React.useState(0), paneel = React.useRef(null);
   const [pop, setPop] = React.useState(false), [vast, setVast] = React.useState(false), balk = React.useRef(null);
-  const zet = b => { setA(b); M.onthoud(b); }, compleet = VRAGEN.every(q => q.meer || (q.als && !q.als(a)) || a[q.id]);
+  const zet = b => { setA(b); M.onthoud(b); }, compleet = VRAGEN.every(q => q.meer || (q.als && !q.als(a, M.huis)) || a[q.id]);
   const kies = d => { Object.keys(d).forEach(s => d[s] !== k[s] && M.stap(s)); M.kies(d); if (scrollY > innerHeight * .6) scrollTo({ top: 0, behavior: 'auto' }); };
   const start = bron => { M.stap(bron); setPop(false); setOpen(true); M.gestart(); scrollTo({ top: 0, behavior: 'auto' }); };
   const naar = i => { if (i && i !== stap) M.stap(['', 'zie_kleur', 'zie_foto', 'zie_vragen', 'advies'][i]); if (i === 3) setN(0); setStap(i); if (paneel.current) paneel.current.scrollTop = 0; };
