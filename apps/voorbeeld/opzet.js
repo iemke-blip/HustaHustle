@@ -20,7 +20,7 @@
 (function () {
   var KLEUR = { zomerdal: { vlak: '#f0c65a', inkt: '#23264a', nacht: '#171a3b', zacht: '#f6f0dc' }, boutique: { vlak: '#b8c9c8', inkt: '#22302f', nacht: '#22302f', zacht: '#e9e4da' } };
   KLEUR.raster = { vlak: '#cfd4d6', inkt: '#16191b', nacht: '#16191b', zacht: '#eceeef' };
-  // b1, b2, b3 = gekleurde banen in de kop (kit/Koppen.jsx), pagina = achtergrond, knop = de boekknop.
+  // b1, b2, b3 = gekleurde banen in de kop (kit/Surf.jsx), pagina = achtergrond, knop = de boekknop.
   KLEUR.alpenlicht = { vlak: '#b5d0c7', inkt: '#14312a', nacht: '#143f35', zacht: '#eaf0ee' };
   KLEUR.hutte = { vlak: '#e9b26c', inkt: '#2a1d13', nacht: '#1f1610', zacht: '#f3e9da', pagina: '#fdf9f3', knop: '#8a3f1d' };
   KLEUR.spinnaker = { vlak: '#c5dbe8', inkt: '#0f2340', nacht: '#0f2340', zacht: '#edf2f5', knop: '#c8372d', b1: '#c8372d', b2: '#f2b705' };
@@ -36,7 +36,7 @@
   var gelijk = function (a, b) { return String(a == null ? '' : a) === String(b == null ? '' : b); };
   var volgt = function (s) { return /volgt|\bfollows?\b|\bfolgt\b|onbekend/i.test(s || ''); };
   var zin = function (s) { s = String(s || '').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/[.\s]+$/, '') + '.' : ''; };
-  var zinnen = function (s) { return String(s || '').split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý‘'"])/).map(function (x) { return x.trim(); }).filter(Boolean); };
+  var zinnen = function (s) { return String(s || '').split(/(?<=[.!?])(?<!\b(?:St|Sta|Ste|Sto|Dr|Mr|Nr|nr|ca|bijv|bv|incl|excl|max|min|resp|tel|o\.a|m\.u\.v)\.)\s+(?=[A-ZÀ-Ý‘'"])/).map(function (x) { return x.trim(); }).filter(Boolean); };
 
   // Zonder geschreven opzet: hele zinnen van de eigenaar in volgorde over twee of drie hoofdstukken.
   function automatisch(h, c, have, t) {

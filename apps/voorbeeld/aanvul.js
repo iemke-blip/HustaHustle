@@ -183,10 +183,13 @@
       });
       var NAAM = { woon: t('Woonkamer', 'Living room', 'Wohnzimmer'), eet: t('Eethoek', 'Dining area', 'Essbereich'), keuken: t('Keuken', 'Kitchen', 'Küche'),
         slaap: t('Slaapkamer', 'Bedroom', 'Schlafzimmer'), bad: t('Badkamer', 'Bathroom', 'Badezimmer'), sauna: 'Sauna', buiten: t('Buiten', 'Outside', 'Draußen') };
-      var VAST = { living: 'woon', kitchen: 'keuken', bedroom: 'slaap', terrace: 'buiten' };
+      var VAST = { living: 'woon', kitchen: 'keuken', bedroom: 'slaap', terrace: 'buiten' }, EIGEN = { woon: /woon/i, keuken: /keuken/i, slaap: /slaap/i };
       ['living', 'kitchen', 'bedroom', 'terrace', 'hero', 'extra', 'detail', 'sfeer1', 'sfeer2', 'sfeer3'].forEach(function (k) {
         if (!have[k]) return;
-        var bij = String(have[k].caption || ''), sr = VAST[k] || soortVan(bij) || (k === 'hero' ? 'buiten' : '');
+        var bij = String(have[k].caption || ''), sr = soortVan(bij), vast = VAST[k];
+        // Het bijschrift wint van de plek waar de foto staat ("Loungehoek" op de slaapkamerplek is geen slaapkamer), tenzij het die ruimte zelf ook noemt.
+        if (vast && (!sr || (EIGEN[vast] && EIGEN[vast].test(bij)))) sr = vast;
+        if (!sr && k === 'hero') sr = 'buiten';
         if (!sr) return;
         var zelfde = R.filter(function (r) { return r.soort === sr; }), doel = zelfde[0];
         if (sr === 'slaap' && zelfde.length > 1) {
