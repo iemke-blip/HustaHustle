@@ -6,7 +6,7 @@
 const SFEER = ['boutique', 'zomerdal', 'raster'];
 const PLATFORMS = 'Airbnb, Booking.com en Expedia';
 const T = {
-  balk: n => 'Dit hadden wij in gedachten voor ' + n + '.', open: 'Maak hem van jou', dicht: 'Sluiten', stap: ['Sfeer', 'Kleur', 'Foto', 'Verhuren', 'Advies'], vraag: ['Welke sfeer past bij jullie huis?', 'Welke kleuren vinden jullie mooi?', 'Welke foto komt bovenaan?'],
+  balk: n => 'Dit hadden wij in gedachten voor ' + n + '.', open: 'Maak hem van jou', dicht: 'Sluiten', vergelijk: 'Vergelijk met jullie huidige site', stap: ['Sfeer', 'Kleur', 'Foto', 'Verhuren', 'Advies'], vraag: ['Welke sfeer past bij jullie huis?', 'Welke kleuren vinden jullie mooi?', 'Welke foto komt bovenaan?'],
   sfeer: { boutique: ['Landgoed', 'Klassiek en rustig'], zomerdal: ['Zonnig', 'Warm en speels'], raster: ['Strak', 'Modern en helder'] }, kleur: { eigen: 'Bij jullie foto’s', olijf: 'Olijf', terracotta: 'Terracotta', zee: 'Zee', lavendel: 'Lavendel', zon: 'Zon' },
   ons: 'Ons idee', verder: 'Verder', terug: 'Vorige vraag', advies: 'Bekijk ons advies', foto: 'Foto',
 };
@@ -83,7 +83,7 @@ function Advies({ M, a }) {
       <div className="me-acties"><button className="me-knop" disabled={bezig} onClick={() => stuur(true)}>Stuur mij de offerte</button><button className="me-knop wit" disabled={bezig} onClick={() => stuur(false)}>Ik heb eerst een vraag</button></div><p className="klein" style={{ marginTop: 10 }}>Je zit nog nergens aan vast.</p></div>
   </div>;
 }
-function MaakEigen({ naam, fotos }) {
+function MaakEigen({ naam, fotos, vergelijk }) {
   const M = window.VH_MAAK, X = T, k = M.keuze, eigen = window.vhS('hePalet', {});
   const [open, setOpen] = React.useState(false), [stap, setStap] = React.useState(0), [a, setA] = React.useState(M.antwoorden || {}), [n, setN] = React.useState(0), paneel = React.useRef(null);
   const zet = b => { setA(b); M.onthoud(b); }, compleet = VRAGEN.every(q => q.meer || (q.als && !q.als(a)) || a[q.id]);
@@ -92,7 +92,7 @@ function MaakEigen({ naam, fotos }) {
   const naar = i => { if (i && i !== stap) M.stap(['', 'zie_kleur', 'zie_foto', 'zie_vragen', 'advies'][i]); if (i === 3) setN(0); setStap(i); if (paneel.current) paneel.current.scrollTop = 0; };
   const Tegel = ({ aan, doe, naam, sub, ons, children }) => <button aria-pressed={aan} onClick={doe}>{children}<b>{naam}</b>{(ons || sub) && <small>{ons ? X.ons : sub}</small>}</button>;
   const pal = id => window.VH_PALET[id] || eigen, nu = pal(k.kleur);
-  return <><style>{CSS}</style><div className="me-balk"><span>{X.balk(naam)}</span>{!open && <button className="me-knop" onClick={start}>{X.open}</button>}</div>
+  return <><style>{CSS}</style><div className="me-balk"><span>{X.balk(naam)}{vergelijk && <> <a href={vergelijk} style={{ color: 'inherit' }}>{X.vergelijk}</a></>}</span>{!open && <button className="me-knop" onClick={start}>{X.open}</button>}</div>
     {open && <section ref={paneel} lang="nl" className={'me' + (stap === 4 ? ' breed' : '')} aria-label={X.open}>
       <div className="me-top">{X.stap.map((s, i) => <button key={s} aria-current={stap === i ? 'step' : undefined} disabled={i === 4 && !compleet} onClick={() => naar(i)}>{s}</button>)}<button className="x" onClick={() => setOpen(false)}>{X.dicht}</button></div>
       {stap === 3 ? <Vragen M={M} a={a} zet={zet} n={n} setN={setN} klaar={() => naar(4)} /> : stap === 4 ? <Advies M={M} a={a} /> : <div className="me-in"><h2>{X.vraag[stap]}</h2>

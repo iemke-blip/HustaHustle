@@ -185,7 +185,9 @@ function vragen(lang) {
   const vaag = d => !d || /volgt|follow|folgt|\b(of|or|oder) /i.test(d);
   const zin = d => vaag(d) ? '' : ' ' + d.charAt(0).toUpperCase() + d.slice(1).replace(/\.$/, '') + '.';
   const ja = t('Ja.', 'Yes.', 'Ja.');
-  const max = vhS('maxNote', '');
+  // Meer appartementen: het maximum per appartement, niet alleen het totaal.
+  const E = (H.units || []).map(k => [k, ((window.VH_DATA.units || {})[k] || {}).max]);
+  const max = E.length > 1 && E.every(e => e[1] > 0) ? E.map(([k, n]) => window.VH_I18N.unit(lang, k) + ': ' + t('maximaal ', 'up to ', 'maximal ') + n + t(' gasten', ' guests', ' Gäste') + '.').join(' ') : vhS('maxNote', '');
   if (max && H.guests) Q.push([t('Met hoeveel mensen kunnen we komen?', 'How many of us can stay?', 'Mit wie vielen Personen können wir kommen?'), max]);
   const U = (window.VH_DATA.units || {})[vhS('unit', 'main')];
   if (H.from > 0 && !vhS('prijsSchatting', false)) Q.push([t('Wat kost een nacht?', 'What does a night cost?', 'Was kostet eine Nacht?'),
