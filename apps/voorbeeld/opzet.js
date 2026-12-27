@@ -26,13 +26,29 @@
   KLEUR.spinnaker = { vlak: '#c5dbe8', inkt: '#0f2340', nacht: '#0f2340', zacht: '#edf2f5', knop: '#c8372d', b1: '#c8372d', b2: '#f2b705' };
   KLEUR.longboard = { vlak: '#dba6a1', inkt: '#2b2724', nacht: '#251f1d', zacht: '#e0f0e8', pagina: '#f7f0e4', b1: '#dba6a1', b2: '#f1e1c6', b3: '#bfe3d3' };
   window.VH_KLEUREN = KLEUR;
-  // Stijlen die eigenaren te zien krijgen. Iemke (27 dec 2026) vond Alpen, Hut en Zeilen nog niet goed genoeg: het huis en de sfeer waren weg.
-  // Surf is opnieuw gemaakt met de foto's voorop en goedgekeurd. De andere drie zijn alleen te bekijken met ?opzet=nieuw tot ze opnieuw ontworpen zijn.
+  // Alle zeven stijlen in de oorspronkelijke indeling, in de volgorde van "Maak hem van jou".
+  window.VH_SFEREN = { boutique: 1, zomerdal: 1, raster: 1, longboard: 1, spinnaker: 1, alpenlicht: 1, hutte: 1 };
+  // Stijlen die in "huis eerst" te kiezen zijn. In de oorspronkelijke indeling zijn dat ze alle zeven (VH_SFEREN).
   window.VH_KLAAR = ['boutique', 'zomerdal', 'raster', 'longboard'];
   var HOEK = { zomerdal: '6px', alpenlicht: '6px', hutte: '6px', spinnaker: '4px', longboard: '999px' };
   // Kleuren waar de eigenaar uit kan kiezen (kit/MaakEigen.jsx). 'eigen' = de kleuren bij het huis. Alle paren halen 4,5:1.
   window.VH_PALET = { eigen: null, olijf: { vlak: '#c9cf9a', inkt: '#2a3120', nacht: '#232b1b', zacht: '#eef0dd' }, terracotta: { vlak: '#eeb092', inkt: '#43211a', nacht: '#3a1a14', zacht: '#f8e8df' },
     zee: { vlak: '#9fd0cf', inkt: '#10343c', nacht: '#0b2a33', zacht: '#e0f0ee' }, lavendel: { vlak: '#c9bbe6', inkt: '#2e2650', nacht: '#241d42', zacht: '#eee9f7' }, zon: { vlak: '#f3c94f', inkt: '#33270c', nacht: '#2b210b', zacht: '#fbf2d6' } };
+  // Gekozen kleur in de oorspronkelijke indeling: dezelfde tokens als template/tokens/themes.css, alleen andere kleuren. De stijl
+  // houdt zijn eigen letters, vormen en foto's. accent = knoppen, tekst = links en cijfers; elk paar haalt 4,5:1. 'eigen' = niets.
+  var ACCENT = { olijf: ['#5b6b2a', '#fff', '#53622a'], terracotta: ['#a14a2c', '#fff', '#964325'], zee: ['#17636d', '#fff', '#17636d'], lavendel: ['#5d4a95', '#fff', '#5d4a95'], zon: ['#f3c94f', '#33270c', '#765600'] };
+  window.VH_KLEURSTIJL = function (kleur, thema) {
+    var P = window.VH_PALET[kleur], A = ACCENT[kleur], mix = function (a, n, b) { return 'color-mix(in srgb, ' + a + ' ' + n + '%, ' + b + ')'; };
+    if (!P || !A) return null;
+    var uit = thema === 'hutte' ? { '--surface-page': mix(P.nacht, 62, '#000'), '--surface-alt': mix(P.nacht, 84, '#000'), '--surface-card': P.nacht, '--surface-sunken': mix(P.nacht, 50, '#000'), '--border': mix(P.nacht, 80, '#fff'),
+      '--accent': P.vlak, '--on-accent': P.inkt, '--accent-text': P.vlak, '--accent-soft': mix(P.nacht, 80, P.vlak), '--cal-free': P.nacht, '--cal-booked': mix(P.nacht, 50, '#000') }
+      : { '--surface-page': thema === 'raster' ? '#fff' : mix(P.zacht, 45, '#fff'), '--surface-alt': P.zacht, '--surface-card': '#fff', '--surface-sunken': P.zacht, '--surface-inverse': P.nacht, '--on-inverse': '#fff', '--border': mix(P.inkt, 18, '#fff'),
+        '--accent': A[0], '--on-accent': A[1], '--accent-text': A[2], '--accent-soft': mix(P.vlak, 42, '#fff'), '--cal-free': '#fff', '--cal-booked': P.zacht };
+    uit['--accent-2'] = P.vlak; uit['--on-accent-2'] = P.inkt; uit['--cal-range'] = uit['--accent-soft']; uit['--cal-selected'] = uit['--accent'];
+    if (thema === 'spinnaker') uit['--deco-band'] = 'repeating-linear-gradient(90deg,' + P.nacht + ' 0 14px,#fff 14px 28px)';
+    if (thema === 'longboard') uit['--deco-band'] = 'linear-gradient(180deg,' + A[0] + ' 0 33.3%,' + P.zacht + ' 33.3% 66.6%,' + P.vlak + ' 66.6% 100%)';
+    return uit;
+  };
   var gelijk = function (a, b) { return String(a == null ? '' : a) === String(b == null ? '' : b); };
   var volgt = function (s) { return /volgt|\bfollows?\b|\bfolgt\b|onbekend/i.test(s || ''); };
   var zin = function (s) { s = String(s || '').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/[.\s]+$/, '') + '.' : ''; };

@@ -111,8 +111,8 @@ function Practical({ m, n }) {
   const [unit, setUnit] = React.useState(Object.keys(RM)[0]);
   const [tour, setTour] = React.useState(null); // null = dicht, anders de ruimte waar het fotoscherm begint
   const facts = vhS('facts', [['users', 'Max. 10 gasten'], ['bed-double', '22 bedden'], ['bath', '6 badkamers'], ['heater', 'Sauna'], ['mountain-snow', '15 min naar de piste'], ['wifi', 'Wifi: snelheid volgt']]);
-  const FP = vhS('floorplan', null), fp = FP && (typeof FP === 'string' ? FP : FP[unit]), vb = vhS('floorplanExample', null);
-  const plan = fp ? <FloorPlan src={fp} unit={unit} m={m} /> : Object.keys(RM).length > 1 ? <Photo ratio="4/3" label={u('Plattegrond volgt')} /> : vb ? <FloorPlan src={vb} unit={unit} m={m} voorbeeld note={vhS('floorplanNote', '')} /> : null;
+  const FP = vhS('floorplan', null), fp = FP && (typeof FP === 'string' ? FP : FP[unit]), VB = vhS('floorplanExample', null), vb = VB && (VB[unit] || VB.main);
+  const plan = fp ? <FloorPlan src={fp} unit={unit} m={m} /> : vb ? <FloorPlan src={vb} unit={unit} m={m} voorbeeld note={vhS('floorplanNote', '')} /> : Object.keys(RM).length > 1 ? <Photo ratio="4/3" label={u('Plattegrond volgt')} /> : null;
   const keus = { minHeight: 44, padding: '0 14px', borderRadius: 'var(--radius-btn)', fontWeight: 600, cursor: 'pointer' };
   // Elke ruimte met een kleine foto; klikken opent het fotoscherm bij die ruimte.
   const L = roomList(unit), RMU = RM[unit] || [], los = RMU.filter(([k]) => !L.some(r => r.room === k)), maat = vhS('size', '');
