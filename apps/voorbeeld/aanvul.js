@@ -70,7 +70,7 @@
     // Meer appartementen: staat iets alleen in de tekst van een appartement, dan noemen we erbij in welk appartement.
     var eenheden = (Array.isArray(o.units) ? o.units : []).filter(function (u) { return u && u.name; }), meer = eenheden.length > 1;
     var inEenheid = function (re) {
-      return !meer ? '' : eenheden.filter(function (u) { return re.test([u.beds, u.bath, u.extra, u.intro].concat([].concat.apply([], u.rooms || [])).filter(Boolean).join(' ').toLowerCase().replace(/\b(geen|zonder)\s+[\wëéèö-]+/g, ' ')); })
+      return !meer ? '' : eenheden.filter(function (u) { return re.test([u.beds, u.bath, u.extra, u.intro, u.tekst].concat([].concat.apply([], u.rooms || [])).filter(Boolean).join(' ').toLowerCase().replace(/\b(geen|zonder)\s+[\wëéèö-]+/g, ' ')); })
         .map(function (u) { return u.name; }).join(', ');
     };
     // Hele woorden, zodat "bergruimte" of "uitzicht op de bergen" een strandhuis niet in een skihuis verandert.
@@ -175,8 +175,27 @@
         });
       });
     } else site.roomPhotos = { main: ruimtes() };
+    // Meer appartementen: elk zijn eigen indeling en foto's. Wat niet bij één appartement hoort, staat daarna onder "Algemeen".
+    if (meer && !o.roomPhotos) {
+      var RM0 = site.rooms, namen = eenheden.map(function (u) { return u.name; }), RP = {}, RM = {};
+      (o.units || []).filter(function (u) { return u && u.name; }).forEach(function (u) {
+        var x = data.units[u.name] || {}, vert = window.vhEenheidIn(o, u, L);
+        RP[u.name] = (vert.roomPhotos || []).length ? vert.roomPhotos.map(function (r) { return [r[0], (r[1] || []).map(fotoPad).filter(Boolean), r[2] || '']; })
+          : (x.photos || []).reduce(function (R, f) { // zonder onderschrift, of met hetzelfde: samen in één groep
+            var n = f[1] || t('Foto’s', 'Photos', 'Fotos'), g = R.filter(function (r) { return r[0] === n; })[0];
+            if (g) g[1].push(f[0]); else R.push([n, [f[0]], '']);
+            return R;
+          }, []);
+        RM[u.name] = (vert.rooms || []).length ? vert.rooms : [[t('Slapen', 'Sleeping', 'Schlafen'), x.beds], [t('Badkamer', 'Bathroom', 'Bad'), x.bath], [t('Verder', 'Also', 'Außerdem'), x.extra]].filter(function (r) { return r[1]; });
+      });
+      var rest = site.roomPhotos.main.filter(function (r) { return namen.indexOf(r[0]) < 0; }), alg = (RM0.main || []).filter(function (r) { return namen.indexOf(r[0]) < 0; });
+      if (alg.length || rest.some(function (r) { return r[1].length; })) { RP.main = rest; RM.main = alg; }
+      site.roomPhotos = RP; site.rooms = RM;
+      site.roomsTitle = t('Indeling per ', 'Layout per ', 'Aufteilung je ') + { appartement: t('appartement', 'apartment', 'Apartment'), kamer: t('kamer', 'room', 'Zimmer'), huis: t('huis', 'house', 'Haus'), verblijf: t('verblijf', 'place', 'Unterkunft') }[site.unitSoort || 'verblijf'];
+    }
     function ruimtes() {
-      var soortVan = window.vhSoort || function () { return ''; };
+      var soortVan = window.vhSoort || function () { return ''; }, bezet = {};
+      if (meer) eenheden.forEach(function (u) { (u.photos || []).concat(u.photo || []).forEach(function (k) { bezet[k] = 1; }); }); // die staan al bij het appartement
       var R = rooms.filter(function (r) { return r && r[0] && !/^extra$/i.test(r[0]); }).map(function (r, i) {
         var n = rooms.length === kamers0.length ? kamers0[rooms.indexOf(r)] : r;
         return { naam: r[0], tekst: r[1] || '', soort: soortVan(n[0]), bron: (n[0] + ' ' + (n[1] || '')).toLowerCase(), fotos: [] };
@@ -185,7 +204,7 @@
         slaap: t('Slaapkamer', 'Bedroom', 'Schlafzimmer'), bad: t('Badkamer', 'Bathroom', 'Badezimmer'), sauna: 'Sauna', buiten: t('Buiten', 'Outside', 'Draußen') };
       var VAST = { living: 'woon', kitchen: 'keuken', bedroom: 'slaap', terrace: 'buiten' }, EIGEN = { woon: /woon/i, keuken: /keuken/i, slaap: /slaap/i };
       ['living', 'kitchen', 'bedroom', 'terrace', 'hero', 'extra', 'detail', 'sfeer1', 'sfeer2', 'sfeer3'].forEach(function (k) {
-        if (!have[k]) return;
+        if (!have[k] || bezet[k]) return;
         var bij = String(have[k].caption || ''), sr = soortVan(bij), vast = VAST[k];
         // Het bijschrift wint van de plek waar de foto staat ("Loungehoek" op de slaapkamerplek is geen slaapkamer), tenzij het die ruimte zelf ook noemt.
         if (vast && (!sr || (EIGEN[vast] && EIGEN[vast].test(bij)))) sr = vast;
@@ -232,10 +251,18 @@
       // content.floorplanExample = 'klein' kiest de variant met een los gastenverblijf in de tuin.
       var maat = o.floorplanExample === 'klein' ? 'klein' : 'huis' + Math.min(5, Math.max(2, slaap || Math.ceil((guests || 6) / 2)));
       var tekening = function (m) { return location.origin + '/voorbeeld/plattegronden/' + m + '-' + L + '.svg'; };
-      site.floorplanExample = { main: tekening(maat) };
+      site.floorplanExample = meer ? {} : { main: tekening(maat) }; // geen tekening van alle appartementen als één huis
       // Meerdere appartementen: per appartement de tekening die past bij het aantal slaapkamers.
-      (o.units || []).forEach(function (u) { var n = /(\d+) slaapkamer/i.exec((u || {}).beds || ''); if (u && u.name) site.floorplanExample[u.name] = tekening('huis' + Math.min(5, Math.max(2, n ? Number(n[1]) : 2))); });
-      site.floorplanNote = t('Dit is een voorbeeldtekening, niet de indeling van dit huis. Voor jouw huis maken we de echte, van een schets, de maten of een filmpje met je telefoon.',
+      // Een losse kamer, tent of woonwagen krijgt er geen.
+      (o.units || []).forEach(function (u) {
+        if (!u || !u.name || /kamers?\b|chambre|b&b|\btent|tenten?\b|roulotte|caravan/i.test(u.name)) return;
+        var n = /(\d+) slaapkamer/i.exec(u.beds || ''), plat = site.unitSoort === 'appartement' || /appartement|apartment|studio/i.test(u.name);
+        var k = n ? Number(n[1]) : /studio/i.test(u.name + ' ' + (u.beds || '')) ? 1 : 2;
+        site.floorplanExample[u.name] = tekening(k === 1 || (plat && k < 4) ? 'app' + k : 'huis' + Math.min(5, k));
+      });
+      site.floorplanNote = meer ? t('Dit is een voorbeeldtekening, niet de echte indeling. De echte maken we van een schets, de maten of een filmpje met je telefoon.',
+        'This is an example drawing, not the real layout. We make the real one from a sketch, the measurements or a short video on your phone.',
+        'Dies ist eine Beispielzeichnung, nicht die echte Aufteilung. Die echte erstellen wir aus einer Skizze, den Maßen oder einem kurzen Handyvideo.') : t('Dit is een voorbeeldtekening, niet de indeling van dit huis. Voor jouw huis maken we de echte, van een schets, de maten of een filmpje met je telefoon.',
         'This is an example drawing, not the layout of this house. For your house we make the real one, from a sketch, the measurements or a short video on your phone.',
         'Dies ist eine Beispielzeichnung, nicht die Aufteilung dieses Hauses. Für Ihr Haus erstellen wir die echte, aus einer Skizze, den Maßen oder einem kurzen Handyvideo.');
     }
@@ -246,15 +273,17 @@
     var nGast = function (n) { return n + t(' gasten', ' guests', ' Gäste'); };
     var voorN = guests && !meer ? t('Voor ', 'For ', 'Für ') + guests + t(' personen', ' people', ' Personen') : '';
     if (leeg(site.amen)) {
-      var j = function (re) { return heeft(re) ? 'ja' : '?'; };
-      var jE = function (re) { return heeft(re) || inEenheid(re) ? 'ja' : '?'; }, nE = function (re) { return heeft(re) ? '' : inEenheid(re); };
+      // Staat het alleen bij één of meer appartementen, dan komt hun naam erbij ("ja:<namen>", hieronder uit elkaar gehaald).
+      var j = function (re) { var e; return heeft(re) ? 'ja' : (e = inEenheid(re)) ? 'ja:' + e : '?'; };
+      var jE = j, nE = function () { return ''; };
+      var perStuk = function (veld) { return data.units && eenheden.every(function (u) { return (data.units[u.name] || {})[veld]; }) ? eenheden.map(function (u) { return u.name + ': ' + data.units[u.name][veld]; }).join(' · ') : ''; };
       // Toelichting bij iets wat er is: alleen wat uit de eigen tekst blijkt, nooit een open vraag of een keuzelijst.
       var als = function (re, tekst) { return heeft(re) ? tekst : ''; };
       site.amen = [
-        [t('Slapen', 'Sleeping', 'Schlafen'), have.bedroom ? ['bedroom'] : [], [['bed-double', t('Bedden', 'Beds', 'Betten'), guests || slaap ? 'ja' : '?', (slaap ? nSlaap(slaap) : '') + (slaap && guests ? t(' voor ', ' for ', ' für ') : '') + (guests ? nGast(guests) : ''), ''],
+        [t('Slapen', 'Sleeping', 'Schlafen'), have.bedroom ? ['bedroom'] : [], [['bed-double', t('Bedden', 'Beds', 'Betten'), guests || slaap ? 'ja' : '?', meer && perStuk('beds') || (slaap ? nSlaap(slaap) : '') + (slaap && guests ? t(' voor ', ' for ', ' für ') : '') + (guests ? nGast(guests) : ''), ''],
           ['bed', t('Beddengoed en handdoeken', 'Bed linen and towels', 'Bettwäsche und Handtücher'), j(/(beddengoed|bedlinnen|handdoeken)[^.]{0,30}(inbegrepen|inclusief)|(inclusief|met) (beddengoed|bedlinnen|handdoeken)/), '', ''],
           ['baby', t('Babybedje en kinderstoel', 'Cot and high chair', 'Babybett und Hochstuhl'), j(/babybed|kinderbed|kinderstoel/), '', 'kids']]],
-        [t('Badkamers', 'Bathrooms', 'Badezimmer'), [], [['bath', t('Badkamers', 'Bathrooms', 'Badezimmer'), bad ? 'ja' : '?', bad ? nBad(bad) : '', 'ouderen'], ['wind', t('Föhn', 'Hairdryer', 'Föhn'), j(/f[öo]hn|haardroger/), '', '']]],
+        [t('Badkamers', 'Bathrooms', 'Badezimmer'), [], [['bath', t('Badkamers', 'Bathrooms', 'Badezimmer'), bad ? 'ja' : '?', meer && perStuk('bath') || (bad ? nBad(bad) : ''), 'ouderen'], ['wind', t('Föhn', 'Hairdryer', 'Föhn'), j(/f[öo]hn|haardroger/), '', '']]],
         [t('Keuken', 'Kitchen', 'Küche'), have.kitchen ? ['kitchen'] : [], [['utensils', t('Borden, bestek en pannen', 'Plates, cutlery and pans', 'Geschirr, Besteck und Töpfe'), 'ja', voorN, ''],
           ['refrigerator', t('Vaatwasser', 'Dishwasher', 'Geschirrspüler'), jE(/vaatwas|afwasmachine/), nE(/vaatwas|afwasmachine/), ''], ['coffee', t('Koffiezetapparaat', 'Coffee maker', 'Kaffeemaschine'), j(/koffie|nespresso|senseo/), als(/nespresso/, 'Nespresso') || als(/senseo/, 'Senseo') || als(/dolce gusto/, 'Dolce Gusto'), ''],
           ['microwave', t('Oven', 'Oven', 'Backofen'), j(/(^|[^a-z])(combi-?)?oven\b/), '', ''], ['microwave', t('Magnetron', 'Microwave', 'Mikrowelle'), j(/magnetron|microgolf/), '', ''], ['users', t('Eettafel', 'Dining table', 'Esstisch'), 'ja', voorN, '']]],
@@ -270,7 +299,18 @@
         [t('Veiligheid', 'Safety', 'Sicherheit'), [], [['bell-ring', t('Rookmelders', 'Smoke alarms', 'Rauchmelder'), j(/rookmelder/), '', 'kids'], ['fire-extinguisher', t('Brandblusser', 'Fire extinguisher', 'Feuerlöscher'), j(/brandblus/), '', ''], ['cross', t('EHBO-doos', 'First aid kit', 'Erste-Hilfe-Kasten'), '?', '', 'kids'], ['shield-check', t('Traphekje', 'Stair gate', 'Treppenschutzgitter'), j(/traphek/), '', 'kids']]],
       ];
     }
-    if (!site.facts || site.facts.length < 3) {
+    // Voorziening die maar bij een deel van de appartementen hoort: de namen als toelichting en als vijfde veld (kit/Unit.jsx laat per appartement alleen het zijne zien).
+    site.amen.forEach(function (g) { g[2].forEach(function (x) {
+      if (String(x[2]).indexOf('ja:') !== 0) return;
+      var wie = x[2].slice(3); x[2] = 'ja';
+      if (wie.split(', ').length < eenheden.length) { x[3] = x[3] || wie; x[5] = wie.split(', '); }
+    }); });
+    if (meer && !(c.facts || []).length) {
+      var SRT = { appartement: t('appartementen', 'apartments', 'Apartments'), kamer: t('kamers', 'rooms', 'Zimmer'), huis: t('huizen', 'houses', 'Häuser') }[site.unitSoort] || t('verblijven', 'places to stay', 'Unterkünfte');
+      site.facts = [['house', eenheden.length + ' ' + SRT]].concat(eenheden.length < 4 ? eenheden.filter(function (u) { return Number(u.max) > 0; }).map(function (u) { return ['users', u.name + ': ' + nGast(Number(u.max))]; }) : []);
+      slaap = bad = 0; // het totaal van alle appartementen samen zegt een gast niets
+    }
+    if (!site.facts || site.facts.length < (meer ? 6 : 3)) {
       var F = (site.facts || []).slice();
       if (slaap) F.push(['bed-double', nSlaap(slaap)]);
       if (bad) F.push(['bath', nBad(bad)]);

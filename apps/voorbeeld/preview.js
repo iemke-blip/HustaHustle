@@ -51,6 +51,14 @@
     return c;
   }
 
+  // Een appartement met zijn teksten in taal L: content.i18n.<taal>.units = { <naam>: {intro, beds, bath, extra, size, rooms, roomPhotos} }.
+  // Net als bij teksten(): past de eigenaar de appartementen aan (anders dan i18n.src.units), dan geldt zijn eigen tekst.
+  function eenheidIn(c0, u, L) {
+    var I = c0.i18n || {}, V = (I[L] || {}).units;
+    return Object.assign({}, u, V && (!(I.src || {}).units || JSON.stringify(I.src.units) === JSON.stringify(c0.units)) && V[u.name]);
+  }
+  window.vhEenheidIn = eenheidIn; // ook voor aanvul.js
+
   // De oorspronkelijke indeling (kit/Home.jsx, zoals de voorbeeldhuizen op huusta.com) is de standaard voor elk huis en elke stijl
   // (Iemke, 27 dec 2026: in de andere indeling raakten onderdelen kwijt). "Huis eerst" (opzet.js, kit/HuisCompleet.jsx) komt alleen nog
   // met ?opzet=huis (alleen om terug te kijken) of met content.opzet.aan; ?opzet=oud zet hem altijd uit. De links met ?opzet=nieuw&maak
@@ -158,9 +166,10 @@
     };
     data.units.main = { max: guests, beds: '', bath: '', extra: '', from: pick(price.from, 0), top: pick(price.top, pick(price.from, 0)), clean: pick(price.clean, 0) };
     // Meerdere verhuurbare eenheden (appartementen/kamers) in één huis, zoals Trattenbach 21:
-    //   content.units [{name, max, beds, bath, extra, intro, from, top, clean, rooms:[[ruimte, tekst]], photo:'<foto-key>', photos:['<key>']}]
+    //   content.units [{name, max, beds, bath, extra, size, intro, from, top, clean, rooms:[[ruimte, tekst]], photo:'<foto-key>', photos:['<key>'],
+    //                   roomPhotos:[[ruimte, ['<key>' of 'https://…'], tekst]]}]   (roomPhotos: elke foto van dit appartement bij zijn ruimte)
     // Vanaf 2 eenheden: kaarten op de home, een keuze in zoekbalk/kalender en een pagina per eenheid.
-    var UN = (c.units || []).filter(function (u) { return u && u.name; });
+    var UN = (c.units || []).filter(function (u) { return u && u.name; }).map(function (u) { return eenheidIn(h.content || {}, u, L); });
     if (UN.length > 1) {
       var cap = function (k) { return (have[k] && have[k].caption) || ''; };
       data.units = {};
@@ -168,16 +177,23 @@
       UN.forEach(function (u) {
         var ks = (u.photos || []).filter(function (k) { return have[k]; });
         if (u.photo && have[u.photo] && ks.indexOf(u.photo) < 0) ks.unshift(u.photo);
-        data.units[u.name] = { max: Number(u.max) || 0, beds: u.beds || '', bath: u.bath || '', extra: u.extra || '', intro: u.intro || '', where: u.where || '',
+        // Alle foto's van dit appartement: eerst de hoofdfoto's, dan die per ruimte. Elke foto één keer.
+        var FO = ks.map(function (k) { return ['img/' + k + '.jpg', cap(k)]; });
+        (u.roomPhotos || []).forEach(function (r) { (r[1] || []).forEach(function (p) {
+          var f = /^https:\/\//.test(p) ? p : have[p] ? 'img/' + p + '.jpg' : '', al = FO.filter(function (x) { return x[0] === f; })[0];
+          if (al) al[1] = r[0]; else if (f) FO.push([f, r[0]]);
+        }); });
+        data.units[u.name] = { max: Number(u.max) || 0, beds: u.beds || '', bath: u.bath || '', extra: u.extra || '', intro: u.intro || '', size: u.size || '', where: u.where || '',
           from: Number(pick(u.from, pick(price.from, 0))) || 0, top: Number(pick(u.top, pick(u.from, pick(price.top, pick(price.from, 0))))) || 0, clean: Number(pick(u.clean, pick(price.clean, 0))) || 0,
-          photos: ks.map(function (k) { return ['img/' + k + '.jpg', cap(k)]; }) };
-        site.unitPhotos[u.name] = ks.length ? 'img/' + ks[0] + '.jpg' : 'img/hero.jpg';
+          photos: FO };
+        site.unitPhotos[u.name] = FO.length ? FO[0][0] : ''; // geen eigen foto: dat staat er dan, nooit de foto van een ander appartement
         if (u.rooms && u.rooms.length) site.rooms[u.name] = u.rooms;
       });
       data.houses.main.units = UN.map(function (u) { return u.name; });
       site.unitCards = data.houses.main.units;
       site.unit = UN[0].name;
-      site.unitMoreText = pick(c.unitsMore, '');
+      site.unitMoreText = pick(((c.i18n || {})[L] || {}).unitsMore, pick(c.unitsMore, ''));
+      site.unitSoort = soortEenheid(h, UN);
     }
     // Prijs per periode per eenheid: de prijsregels gelden voor het huis; een eenheid met een eigen vanaf-prijs
     // rekent naar verhouding (pf = eenheid.from / huis.from).
@@ -236,6 +252,12 @@
     if (window.VH_AANVUL) window.VH_AANVUL(h, c, out, LIVE);
     if (nieuweOpzet(h)) window.VH_OPZET(h, h.content || {}, c, out, LIVE);
     return out;
+  }
+
+  // Hoe we de eenheden noemen: appartement, kamer, huis, of (gemengd) verblijf. content.unitsSoort gaat voor. Woorden: vhMeer in kit/Chrome.jsx.
+  function soortEenheid(h, U) {
+    var c = h.content || {}, elk = function (re) { return U.every(function (u) { return re.test(u.name); }); };
+    return c.unitsSoort || (elk(/appartement|apartment|studio/i) || /^appartementen\b/i.test(h.name || '') || /^(twee|drie|vier|vijf|zes) appartementen\b(?! en )/i.test(c.unitsMore || '') ? 'appartement' : elk(/\bkamers?\b/i) ? 'kamer' : elk(/huis|\bcas(a|etta|ita)\b|villa|chalet|g[iî]te/i) ? 'huis' : 'verblijf');
   }
 
   // Direct boeken (Iemke 16 dec): extra's die de eigenaar op mijn.huusta.com (Promotie) aanzet, plus de terugkeercode

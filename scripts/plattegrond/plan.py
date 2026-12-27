@@ -13,7 +13,7 @@ T = {
  'Pergola':('Pergola','Pergola'),'Werkkamer':('Arbeitszimmer','Study'),'Buitendouche':('Außendusche','Outdoor shower'),'Wasruimte':('Waschraum','Laundry'),
  'Begane grond':('Erdgeschoss','Ground floor'),'In de tuin':('Im Garten','In the garden'),'Gastenverblijf':('Gästehaus','Guest house'),'Verdieping':('Obergeschoss','First floor'),
  'Schematisch, ter indicatie. Niet op schaal.':('Schematisch, zur Orientierung. Nicht maßstabsgetreu.','Schematic, for guidance only. Not to scale.'),
- 'Plattegrond':('Grundriss','Floor plan'),
+'Plattegrond':('Grundriss','Floor plan'),
 }
 import json
 TRJ=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ruimtes.json'),encoding='utf8'))
@@ -59,6 +59,10 @@ H = {
            ('Verdieping',12,[(4.2,[('Slaapkamer 2',4.4),('Slaapkamer 3',3.8),('Slaapkamer 4',3.8)]),(2.8,[('Overloop',8.6),('Badkamer 2',3.4)])],None)],
  'huis5': [('Begane grond',14,[(5,[('Woonkamer',6.4),('Eetkamer',4),('Keuken',3.6)]),(3.8,[('Slaapkamer 1',5),('Badkamer 1',3),('Entree',2.6),('Bijkeuken',3.4)])],('Terras',2.4)),
            ('Verdieping',14,[(4.2,[('Slaapkamer 2',3.5),('Slaapkamer 3',3.5),('Slaapkamer 4',3.5),('Slaapkamer 5',3.5)]),(2.8,[('Badkamer 2',3.4),('Overloop',7.2),('Badkamer 3',3.4)])],None)],
+ # Appartementen: alles op één verdieping.
+ 'app1': [('Plattegrond',9,[(4.4,[('Woonkamer',5.4),('Keuken',3.6)]),(3.6,[('Slaapkamer',4.4),('Badkamer',2.6),('Entree',2)])],('Balkon',1.6))],
+ 'app2': [('Plattegrond',11,[(4.6,[('Woonkamer',4.6),('Eetkamer',3.2),('Keuken',3.2)]),(3.6,[('Slaapkamer 1',4.2),('Badkamer',2.6),('Slaapkamer 2',4.2)])],('Terras',2.2))],
+ 'app3': [('Plattegrond',13,[(4.6,[('Woonkamer',5),('Eetkamer',3.2),('Keuken',2.8),('Badkamer 1',2)]),(3.8,[('Slaapkamer 1',4.2),('Badkamer 2',2.2),('Slaapkamer 2',3.8),('Slaapkamer 3',2.8)])],('Balkon',1.6))],
  # Algemeen voorbeeld voor kleine huizen: 2 slaapkamers en een los gastenverblijf in de tuin (geen voorbeeldhuis van ons).
  'klein': [('Begane grond',11,[(4.6,[('Woonkamer + keuken',6.6),('Slaapkamer 1',4.4)]),(3.2,[('Slaapkamer 2',4.6),('Badkamer',3.2),('Entree',2.4)])],('Zwembad',3)),
            ('In de tuin',6,[(3.4,[('Gastenverblijf',3.7),('Badkamer',2.3)])],('Terras',1.8))],
@@ -66,8 +70,8 @@ H = {
 # Bedden per slaapkamer: d = tweepersoons, e = twee losse bedden, s = stapelbed (gelijk aan de indeling op de site).
 BED={'almenruh':{'Slaapkamer 3':'e','Slaapkamer 4':'s'},'bura':{'Slaapkamer 3':'e'},'duna':{'Slaapkamer 3':'s'},
  'ginestre':{'Slaapkamer 4':'e','Slaapkamer 5':'e'},'fjellro':{'Slaapkamer 3':'s'},'amandiers':{'Suite Olivier':'e'},'raster':{'Slaapkamer 3':'e'},'klein':{'Slaapkamer 2':'e'},
- 'huis2':{'Slaapkamer 2':'e'},'huis3':{'Slaapkamer 2':'e','Slaapkamer 3':'s'},'huis4':{'Slaapkamer 3':'e','Slaapkamer 4':'s'},'huis5':{'Slaapkamer 4':'e','Slaapkamer 5':'e'}}
-ALG=('klein','huis2','huis3','huis4','huis5')
+ 'app2':{'Slaapkamer 2':'e'},'app3':{'Slaapkamer 2':'e'},'app1':{},'huis2':{'Slaapkamer 2':'e'},'huis3':{'Slaapkamer 2':'e','Slaapkamer 3':'s'},'huis4':{'Slaapkamer 3':'e','Slaapkamer 4':'s'},'huis5':{'Slaapkamer 4':'e','Slaapkamer 5':'e'}}
+ALG=('app1','app2','app3','klein','huis2','huis3','huis4','huis5')
 INK='#2b2a27'; MUR='#3a3833'; LIJN='#8d857a'; MUTE='#6f695f'
 VLOER={'hout':'#ead9be','tegel':'#e6ebe8','steen':'#e3dccf','dek':'#dcc7a3','gras':'#dfe8d3','water':'#bfe0ec'}
 def n(v): return f'{v:.1f}'.rstrip('0').rstrip('.')

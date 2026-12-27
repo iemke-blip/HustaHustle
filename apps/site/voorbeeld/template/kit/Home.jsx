@@ -9,7 +9,7 @@ const multi = house => !!(house.units && house.units.length > 1);
 // Bovenkant per template (Iemke 23 dec 2026: templates minder eenvormig). De naam staat naast of onder de foto, nooit in een
 // donker verloop erop: zo blijft hij leesbaar bij elke foto van een eigenaar en heeft elke template een eigen gezicht.
 // HK: [soort indeling, grootste letter op desktop, breedte van een letter ten opzichte van de lettergrootte].
-const HK = { alpenlicht: ['breed', 84, .68], hutte: ['links', 88, .66], raster: ['groot', 190, .6], zomerdal: ['kaart', 76, .66], boutique: ['midden', 104, .56], spinnaker: ['paneel', 104, .44], longboard: ['strepen', 116, .62] };
+const HK = { alpenlicht: ['breed', 84, .68], hutte: ['links', 88, .66], raster: ['groot', 190, .6], zomerdal: ['kaart', 76, .66], boutique: ['midden', 104, .56], spinnaker: ['paneel', 104, .44], longboard: ['strepen', 116, .74] };
 function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit, tpl }) {
   const X = I.T(lang), [soort, max, k] = HK[tpl] || HK.alpenlicht;
   const lang1 = Math.max(...house.name.split(/\s+/).map(w => w.length), 4);
@@ -22,7 +22,11 @@ function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit, tpl }) 
   const naam = breed => <h1 style={{ fontSize: maat(breed), lineHeight: 1.04, color: 'var(--text-1)', overflowWrap: 'anywhere' }}>{house.name}</h1>;
   const intro = <p style={{ fontSize: m ? 18 : 21, lineHeight: 1.5, color: 'var(--text-1)', maxWidth: 600 }}>{X.intro}</p>;
   const score = <ReviewScoreBadge variant="inline" count={vhS('reviewCount', 0)} score={vhS('score', undefined)} source={vhS('scoreSource', undefined)} emptyLabel={X.badge} />;
-  const acties = <div style={{ display: 'flex', gap: m ? 14 : 24, flexWrap: 'wrap', alignItems: 'center', justifyContent: midden ? 'center' : 'flex-start', textAlign: 'left' }}>{score}{window.VHShareBar && <window.VHShareBar house={house} />}</div>;
+  // Twee of drie appartementen: de gast kiest al in de kop. Alles met foto staat meteen daaronder (Verblijven).
+  const C = window.vhMeer(lang) ? vhS('unitCards', []) : [];
+  const keuze = C.length > 1 && C.length < 4 && <div className="vh-keuze" role="group" aria-label={window.vhMeer(lang).kop} style={{ display: 'grid', gridTemplateColumns: 'repeat(' + (soort === 'groot' && !m || m && C.length === 3 ? 1 : C.length) + ',minmax(0,1fr))', gap: 10, width: '100%', maxWidth: 560, textAlign: 'left' }}>{C.map(x => <button key={x} onClick={() => { setUnit(x); onNav('appartement'); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 60, padding: '10px 16px', border: '1.5px solid var(--text-1)', borderRadius: 'min(var(--radius-btn), 18px)', background: 'transparent', color: 'var(--text-1)', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}><span style={{ display: 'grid', gap: 2, minWidth: 0 }}><strong style={{ fontSize: 18, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{I.unit(lang, x)}</strong>{window.VH_DATA.units[x].max > 0 && <span style={{ fontSize: 15 }}>{X.upTo(window.VH_DATA.units[x].max)}</span>}</span><Icon name="arrow-right" size={18} /></button>)}</div>;
+  const acties0 = <div style={{ display: 'flex', gap: m ? 14 : 24, flexWrap: 'wrap', alignItems: 'center', justifyContent: midden ? 'center' : 'flex-start', textAlign: 'left' }}>{score}{window.VHShareBar && <window.VHShareBar house={house} />}</div>;
+  const acties = keuze ? <>{keuze}{acties0}</> : acties0;
   const foto = (ratio, st) => <Photo eager src={vhS('hero', 'img/hero.jpg')} ratio={ratio} radius="0" alt={house.name + ': ' + X.heroAlt} style={st} />;
   const kop = <VHHeader m={m} n={n} house={house} lang={lang} setLang={setLang} onNav={onNav} />;
   const KIES = { nl: 'Kies datum', de: 'Datum wählen', en: 'Pick a date' };
@@ -30,7 +34,7 @@ function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit, tpl }) 
   const K = window.VHKal.use();
   const dag = d => d.toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : 'nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
   const zoek = <Container m={m} style={{ marginTop: m ? 24 : 36 }}>
-    <SearchBar layout={m ? 'stacked' : 'bar'} checkIn={K.leeg ? KIES[lang] || KIES.nl : dag(K.start)} checkOut={K.klaar ? dag(K.end) : KIES[lang] || KIES.nl} guests={X.guests} units={multi(house) ? house.units.map(u => I.unit(lang, u)) : undefined} unit={multi(house) ? I.unit(lang, unit) : undefined} onField={f => { if (f === 'unit') { if (house.units) setUnit(house.units[(house.units.indexOf(unit) + 1) % house.units.length]); } else onNav(f === 'guests' ? 'boeken' : 'home#beschikbaarheid'); }} ctaLabel={t(lang, 'price')} onSubmit={() => onNav('boeken')} style={{ boxShadow: 'none', border: '1px solid var(--border-strong)' }} />
+    <SearchBar layout={m ? 'stacked' : 'bar'} checkIn={K.leeg ? KIES[lang] || KIES.nl : dag(K.start)} checkOut={K.klaar ? dag(K.end) : KIES[lang] || KIES.nl} guests={multi(house) && window.vhMeer(lang) && window.VH_DATA.units[unit] && window.VH_DATA.units[unit].max > 0 ? X.upTo(window.VH_DATA.units[unit].max) : X.guests} units={multi(house) ? house.units.map(u => I.unit(lang, u)) : undefined} unit={multi(house) ? I.unit(lang, unit) : undefined} onField={f => { if (f === 'unit') { if (house.units) setUnit(house.units[(house.units.indexOf(unit) + 1) % house.units.length]); } else onNav(f === 'guests' ? 'boeken' : 'home#beschikbaarheid'); }} ctaLabel={t(lang, 'price')} onSubmit={() => onNav('boeken')} style={{ boxShadow: 'none', border: '1px solid var(--border-strong)' }} />
   </Container>;
   const kolom = { display: 'flex', flexDirection: 'column', gap: m ? 14 : 20 };
   const vulFoto = { height: '100%', aspectRatio: 'auto' };
@@ -95,6 +99,30 @@ const FOTOS = {
   schuin: ['repeat(12,1fr)', '300px 240px', ['1/1/2/8', '1/8/2/13', '2/1/3/5', '2/5/3/9', '2/9/3/13']]
 };
 const FOTOBLOK = { hutte: 'spiegel', boutique: 'strook', raster: 'schuin', longboard: 'schuin', zomerdal: 'spiegel', spinnaker: 'strook' };
+// Meer appartementen, huizen of kamers op één site (Iemke, 27 dec 2026): meteen onder de kop kiest de gast, elk met een eigen pagina.
+function Verblijven({ m, n, lang, setUnit, onNav }) {
+  const M = window.vhMeer(lang), X = I.T(lang), C = vhS('unitCards', []), F = vhS('unitPhotos', {}) || {};
+  if (!M) return null;
+  const kol = m ? 1 : n ? 2 : C.length % 3 === 0 || C.length > 4 ? 3 : 2;
+  const lees = { nl: 'Bekijk ', de: 'Ansehen: ', en: 'View ' }[lang] || 'Bekijk ';
+  return <Container m={m} style={{ paddingTop: m ? 48 : 80 }}><section id="verblijven" style={{ scrollMarginTop: 24 }}>
+    <SectionHead m={m} title={M.kop}>{vhS('unitMoreText', '')}</SectionHead>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(' + kol + ',minmax(0,1fr))', gap: m ? 20 : 28 }}>
+      {C.map(k => { const u = window.VH_DATA.units[k], d = I.unitD(lang, k, u), naam = I.unit(lang, k), eerste = (/^.{20,170}?[.!?](?=\s|$)/.exec(u.intro || '') || [''])[0];
+        const go = e => { e.preventDefault(); setUnit(k); onNav('appartement'); };
+        return <a key={k} className="vh-verblijf" href={'#' + naam} onClick={go} aria-label={lees + naam} style={{ display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'var(--text-1)', overflow: 'hidden', background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)' }}>
+          <Photo src={F[k] || undefined} alt={naam} label={I.ui('Foto volgt')} ratio={kol === 3 ? '4/3' : '3/2'} radius="0" />
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: m ? 20 : 28, flex: 1 }}>
+            {u.max > 0 && <span style={vhLabel}>{X.upTo(u.max)}</span>}
+            <h3 style={{ fontSize: m ? 28 : kol === 3 ? 28 : 36, lineHeight: 1.1 }}>{naam}</h3>
+            <span style={{ fontSize: 17, lineHeight: 1.5, fontWeight: 600 }}>{[d.beds, d.bath, u.size, d.extra].filter(Boolean).join(' · ')}</span>
+            {eerste && <span style={{ fontSize: 17, lineHeight: 1.5, color: 'var(--text-2)' }}>{eerste}</span>}
+            {u.from > 0 && <strong style={{ fontSize: 18 }}>{X.fromN(u.from)}</strong>}
+            <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, alignSelf: m ? 'stretch' : 'flex-start', marginTop: 'auto', minHeight: 48, padding: '0 22px', borderRadius: 'var(--radius-btn)', background: 'var(--accent)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 17 }}>{lees + naam}<Icon name="arrow-right" size={18} /></span>
+          </span></a>; })}
+    </div>
+  </section></Container>;
+}
 function House({ m, house, lang, few, setUnit, onNav, tpl }) {
   const n = few ? 8 : house.photos;
   const X = I.T(lang);
@@ -117,7 +145,7 @@ function House({ m, house, lang, few, setUnit, onNav, tpl }) {
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: m ? '4px 20px' : '8px 32px', marginTop: 24 }}>
       {vhS('pillIcons', ['users', 'bed-double', 'bath', 'flame', 'heater', 'snowflake', 'car']).map((ic, i) => X.pills[i] && <FeaturePill key={ic + i} icon={ic}>{X.pills[i]}</FeaturePill>)}
     </div>
-    {CARDS.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: 16, marginTop: 32 }}>
+    {!vhS('unitSoort', '') && CARDS.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: 16, marginTop: 32 }}>
       {CARDS.map(k => { const u = I.unitD(lang, k, window.VH_DATA.units[k]); const u0 = window.VH_DATA.units[k]; const go = () => { setUnit(k); onNav('appartement'); }; return <div key={k} role="link" tabIndex={0} onClick={go} onKeyDown={e => { if (e.key === 'Enter') go(); }} aria-label={I.unit(lang, k)} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 24, paddingTop: 0, overflow: 'hidden', background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)', cursor: 'pointer' }}><Photo src={(vhS('unitPhotos', {}) || {})[k] || 'img/unit-' + ({ 'Boven groot': 'groot', 'Beneden': 'beneden', 'Boven klein': 'klein' })[k] + '.jpg'} alt={I.unit(lang, k)} ratio="3/2" radius="0" style={{ margin: '0 -24px 8px' }} />{u0.max > 0 && <span style={vhLabel}>{X.upTo(u0.max)}</span>}<h3 style={{ fontSize: 22 }}>{I.unit(lang, k)}</h3><p style={{ fontSize: 16, color: 'var(--text-2)' }}>{[u.beds, u.bath, u.extra].filter(Boolean).map((x, i) => <React.Fragment key={i}>{i > 0 && <br />}{x}</React.Fragment>)}</p>{u0.from > 0 && <strong style={{ fontSize: 17 }}>{X.fromN(u0.from)}</strong>}<span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 4, color: 'var(--accent-text)', fontWeight: 700, fontSize: 16 }}>{({ nl: 'Bekijk foto’s en indeling', de: 'Fotos und Aufteilung ansehen', en: 'See photos and layout' })[lang] || 'Bekijk foto’s en indeling'}<Icon name="arrow-right" size={18} /></span></div>; })}
     </div>}
   </Section>;
@@ -330,6 +358,7 @@ function HomeScreen(p) {
   return <div style={{ paddingBottom: 0 }}>
     <Hero {...p} />
     <main>
+    {vhS('unitSoort', '') && <Verblijven {...p} />}
     <Benefits m={m} lang={p.lang} tpl={p.tpl} />
     <House {...p} />
     <window.VHSfeer m={m} />
