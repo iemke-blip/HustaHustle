@@ -51,13 +51,16 @@
     return c;
   }
 
-  // Nieuwe opzet "huis eerst" (opzet.js, kit/HuisCompleet.jsx): standaard voor voorbeeldsites van na 27 dec 2026
-  // (houses.opzet_nieuw, akkoord Iemke); oudere alleen met ?opzet=nieuw in de link of content.opzet.aan.
-  // Zelfgemaakte proefsites (content.proef) houden voorlopig de stijl die de eigenaar daar zelf koos.
-  function standaardNieuw(h) { return h.opzet_nieuw === true && !(h.content || {}).proef && (window.VH_KLAAR || []).indexOf(h.template) >= 0; }
+  // De oorspronkelijke indeling (kit/Home.jsx, zoals de voorbeeldhuizen op huusta.com) is de standaard voor elk huis en elke stijl
+  // (Iemke, 27 dec 2026: in de andere indeling raakten onderdelen kwijt). "Huis eerst" (opzet.js, kit/HuisCompleet.jsx) komt alleen nog
+  // met ?opzet=nieuw in de link of content.opzet.aan; ?opzet=oud zet hem altijd uit.
   function nieuweOpzet(h) {
-    return !!window.VH_OPZET && !!window.VH_KLEUREN[h.template] && (standaardNieuw(h) || /[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
+    var q = (/[?&]opzet=(nieuw|oud)\b/.exec(location.search) || [])[1];
+    return !!window.VH_OPZET && !!window.VH_KLEUREN[h.template] && q !== 'oud' && (q === 'nieuw' || ((h.content || {}).opzet || {}).aan === true);
   }
+  // "Maak hem van jou" hoort bij nieuwe voorbeeldsites (houses.opzet_nieuw, gaat vanzelf aan) of komt met ?maak in de link.
+  // Niet op klantsites en niet op zelfgemaakte proefsites: daar koos de eigenaar de stijl al.
+  function metMaak(h) { return !LIVE && (/[?&]maak\b/.test(location.search) || (h.opzet_nieuw === true && !(h.content || {}).proef)); }
 
   // Zet de gegevens uit de database om naar de instellingen die de template leest.
   // Alles wat we (nog) niet weten wordt leeg gemaakt, zodat er nooit inhoud van een ander huis verschijnt.
@@ -83,11 +86,13 @@
     site.storageKey = (LIVE ? 'vh-site-' : 'vh-preview-') + h.id;
     site.adminHref = 'https://mijn.huusta.com'; // beheeromgeving voor eigenaren
     if (!LIVE) site.huustaPrivacy = 'https://huusta.com/privacy/'; // wat Huusta met de gegevens van de eigenaar doet; niet op live sites
-    site.hero = 'img/hero.jpg';
+    // Hoofdfoto gekozen in "Maak hem van jou": die komt bovenaan, de oorspronkelijke schuift naar zijn plek in het fotoblok.
+    var top = (h.keuze || {}).foto && have[h.keuze.foto] ? h.keuze.foto : 'hero', ruil = function (k) { return k === top && have.hero ? 'hero' : k; };
+    site.hero = 'img/' + top + '.jpg';
     var rv = reviews(c, L);
     site.reviewCount = rv.badge ? rv.badge.count : 0; site.score = rv.badge && rv.badge.score; site.scoreSource = rv.badge && rv.badge.source;
     site.reviewScores = rv.scores; site.reviewNote = rv.note;
-    site.grid = ['living', 'kitchen', 'bedroom', 'terrace', 'extra'].filter(function (k) { return have[k]; })
+    site.grid = ['living', 'kitchen', 'bedroom', 'terrace', 'extra'].filter(function (k) { return have[k]; }).map(ruil)
       .map(function (k) { return [k, have[k].caption || '']; });
     if (!site.grid.length) site.grid = [['hero', (have.hero && have.hero.caption) || '']]; // de template heeft minstens één foto nodig
     site.facts = pick(c.facts, guests ? [['users', 'Max. ' + guests + t(' gasten', ' guests', ' Gäste')]] : []);
@@ -208,7 +213,7 @@
 
     var ov = B.ov;
     ov.intro = pick(c.intro, '');
-    ov.heroAlt = pick(have.hero && have.hero.caption, h.name || '');
+    ov.heroAlt = pick(have[top] && have[top].caption, h.name || '');
     ov.ben = pick(c.ben, []);
     ov.houseT = pick(c.houseT, h.name || '');
     ov.houseP = pick(c.houseP, '');
@@ -381,13 +386,16 @@
   }
 
   // "Maak hem van jou" (kit/MaakEigen.jsx): de eigenaar wisselt sfeer, kleur en hoofdfoto en de site bouwt zich meteen opnieuw op.
-  // Standaard bij huizen met houses.opzet_nieuw, anders alleen met ?maak in de link. Met ?intern wordt er niets verstuurd.
+  // Wanneer: zie metMaak. Met ?intern wordt er niets verstuurd.
   function maakEigen(h, bouw, cfgs) {
-    var token = location.hash.replace(/^#/, '').trim(), sleutel = 'vh-keuze-' + h.id, O = (h.content || {}).opzet || {}, eerst = { sfeer: h.template, kleur: 'eigen', foto: O.gevel || 'hero' };
+    var token = location.hash.replace(/^#/, '').trim(), sleutel = 'vh-keuze-' + h.id, O = (h.content || {}).opzet || {}, eerst = { sfeer: h.template, kleur: 'eigen', foto: nieuweOpzet(h) && O.gevel || 'hero' };
+    // In de oorspronkelijke indeling zijn alle zeven stijlen te kiezen.
+    if (!nieuweOpzet(h)) window.VH_KLAAR = Object.keys(window.VH_SFEREN);
     var goed = function (k) { return k && (k.sfeer === h.template || window.VH_KLAAR.indexOf(k.sfeer) >= 0) && window.VH_KLEUREN[k.sfeer] && window.VH_PALET[k.kleur] !== undefined && (h.photos || []).some(function (p) { return p.key === k.foto; }) ? k : null; };
     var bewaard = null; try { bewaard = JSON.parse(localStorage.getItem(sleutel) || 'null'); } catch (e) { /* geen opslag */ }
     var antw = {}; try { antw = JSON.parse(localStorage.getItem(sleutel + '-a') || '{}') || {}; } catch (e) { /* geen opslag */ }
-    var M = window.VH_MAAK = { eerst: eerst, huis: window.VHOpbrengst.huis(h), keuze: goed(bewaard) || goed(h.ontwerp) || eerst, intern: INTERN,
+    var M = window.VH_MAAK = { eerst: eerst, vergelijk: (h.content || {}).vergelijker ? location.origin + '/p/vergelijk.html' + (INTERN ? '?intern' : '') + location.hash : '',
+      fotos: (h.photos || []).filter(function (p) { return p.key !== 'owner'; }).map(function (p) { return { key: p.key, src: 'img/' + p.key + '.jpg', bij: p.caption || '' }; }), huis: window.VHOpbrengst.huis(h), keuze: goed(bewaard) || goed(h.ontwerp) || eerst, intern: INTERN,
       kies: function (deel) {
         M.keuze = Object.assign({}, M.keuze, deel);
         try { localStorage.setItem(sleutel, JSON.stringify(M.keuze)); } catch (e) { /* geen opslag */ }
@@ -474,7 +482,7 @@
 
     await loadScript(KIT + 'kit/data.js');
     await loadScript(KIT + 'kit/i18n.js');
-    var eigen = !LIVE && nieuweOpzet(h) && (standaardNieuw(h) || /[?&]maak\b/.test(location.search)), cfgs = {};
+    var eigen = metMaak(h), cfgs = {};
     var bouw = function (k) {
       var x = k ? Object.assign({}, h, { template: k.sfeer, keuze: k }) : h;
       ['nl', 'en', 'de'].forEach(function (l) { cfgs[l] = build(x, l); });
@@ -494,7 +502,7 @@
       });
       window.Babel.transformScriptTags();
     }
-    if (!LIVE && (h.content || {}).vergelijker && !nieuweOpzet(h)) vergelijkKnop(); // nieuwe opzet: staat in de balk bovenaan
+    if (!LIVE && (h.content || {}).vergelijker && !eigen && !nieuweOpzet(h)) vergelijkKnop(); // anders staat hij in de balk bovenaan
     if (!LIVE && (h.content || {}).proef) proefBalk();
   }
 

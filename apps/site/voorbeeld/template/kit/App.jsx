@@ -54,7 +54,8 @@ function App() {
   const Locked = () => <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--surface-page)' }}><div style={{ maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 16, padding: 32, background: 'var(--surface-card)', border: 'var(--border-card)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)', color: 'var(--text-1)' }}><h2 style={{ fontSize: 28 }}>Dit is een voorbeeld</h2><p style={{ fontSize: 17, color: 'var(--text-2)' }}>Op deze demo kun je nog niet boeken. De echte site gaat pas open als de vergunning en het registratienummer rond zijn.</p><div><button onClick={() => onNav('home')} style={{ minHeight: 44, padding: '0 20px', borderRadius: 'var(--radius-btn)', border: 0, background: 'var(--accent)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>Terug naar het huis</button></div></div></div>;
   const he = window.vhS('he', null); // nieuwe opzet "huis eerst" (kit/HuisCompleet.jsx)
   const Screen = { home: he ? window.VHHuisCompleet : VHHome, appartement: VHUnit, boeken: VHBooking, omgeving: VHOmgeving, gastenmap: VHGastenmap, gastomgeving: VHGastomgeving, privacy: VHPrivacy, boekstatus: VHBoekstatus }[s.screen] || VHHome;
-  const page = <div data-template={theme} style={{ minHeight: '100%', ...(he ? window.vhS('heStijl', {}) : null) }}><Screen {...props} /></div>;
+  const MK = window.VH_MAAK; // "Maak hem van jou": in "huis eerst" zet kit/HuisCompleet.jsx het paneel zelf neer
+  const page = <div data-template={theme} style={{ minHeight: '100%', ...(he ? window.vhS('heStijl', {}) : MK ? window.VH_KLEURSTIJL(MK.keuze.kleur, theme) : null) }}><Screen {...props} /></div>;
   const narrowPhone = vw < 430 || !BAR;
   return <div style={{ minHeight: '100vh', background: m && !narrowPhone ? '#d9d9d6' : 'transparent' }}>
     {BAR && <div style={{ position: 'sticky', top: 0, zIndex: 100, background: '#161616', color: '#fff', font: '500 13px system-ui' }}>
@@ -66,6 +67,7 @@ function App() {
         {s.tpl === 'zomerdal' && <Seg label="Seizoen" opts={[['zomer', 'Zomer'], ['winter', 'Winter']]} v={s.season} set={set('season')} />}
       </div>
     </div>}
+    {MK && !he && <window.VHMaakEigen naam={house.name.replace(/\s*\([^)]*\)/g, '').trim()} fotos={MK.fotos} vergelijk={MK.vergelijk} oud hoog={m && house.from > 0 && s.screen === 'home'} naarHuis={() => s.screen !== 'home' && set('screen')('home')} />}
     {m && !narrowPhone ? <div style={{ display: 'flex', justifyContent: 'center', padding: '24px 0 40px' }}>
       <div ref={scroller} style={{ width: 390, height: 844, overflow: 'auto', borderRadius: 36, boxShadow: '0 0 0 10px #111, 0 30px 60px rgba(0,0,0,.3)', background: '#fff' }}>{page}</div>
     </div> : page}

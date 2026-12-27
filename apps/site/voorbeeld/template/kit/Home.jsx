@@ -9,7 +9,7 @@ const multi = house => !!(house.units && house.units.length > 1);
 // Bovenkant per template (Iemke 23 dec 2026: templates minder eenvormig). De naam staat naast of onder de foto, nooit in een
 // donker verloop erop: zo blijft hij leesbaar bij elke foto van een eigenaar en heeft elke template een eigen gezicht.
 // HK: [soort indeling, grootste letter op desktop, breedte van een letter ten opzichte van de lettergrootte].
-const HK = { alpenlicht: ['breed', 84, .6], hutte: ['links', 88, .56], raster: ['groot', 190, .6], zomerdal: ['kaart', 76, .58], boutique: ['midden', 104, .56], spinnaker: ['paneel', 104, .44], longboard: ['strepen', 116, .62] };
+const HK = { alpenlicht: ['breed', 84, .68], hutte: ['links', 88, .66], raster: ['groot', 190, .6], zomerdal: ['kaart', 76, .66], boutique: ['midden', 104, .56], spinnaker: ['paneel', 104, .44], longboard: ['strepen', 116, .62] };
 function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit, tpl }) {
   const X = I.T(lang), [soort, max, k] = HK[tpl] || HK.alpenlicht;
   const lang1 = Math.max(...house.name.split(/\s+/).map(w => w.length), 4);
@@ -17,7 +17,8 @@ function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit, tpl }) 
   const vol = m ? 340 : n ? 660 : 1130, half = m ? 340 : n ? 330 : 500;
   const maat = breed => Math.max(22, Math.min(m ? Math.min(max, soort === 'groot' ? 90 : 60) : n ? max * .8 : max, Math.floor(breed / (lang1 * k))));
   const midden = soort === 'midden' || (soort === 'strepen' && !m);
-  const plek = <p style={{ fontSize: m ? 16 : 18, fontWeight: 600, color: 'var(--text-2)' }}>{[house.place, house.region, house.alt].filter(Boolean).join(', ')}</p>;
+  const kaart = (house.coords || []).some(Boolean) || vhS('adres', ''); // blok met kaart, route, vliegvelden en station (kit/Live.jsx)
+  const plek = <p style={{ fontSize: m ? 16 : 18, fontWeight: 600, color: 'var(--text-2)' }}>{[house.place, house.region, house.alt].filter(Boolean).join(', ')}{kaart && <>{' '}<a href="#ligging" onClick={e => { e.preventDefault(); onNav('home#ligging'); }} style={{ color: 'inherit', whiteSpace: 'nowrap', display: 'inline-block', padding: '8px 0' }}>{{ nl: 'Bekijk op de kaart', de: 'Auf der Karte ansehen', en: 'View on the map' }[lang] || 'Bekijk op de kaart'}</a></>}</p>;
   const naam = breed => <h1 style={{ fontSize: maat(breed), lineHeight: 1.04, color: 'var(--text-1)', overflowWrap: 'anywhere' }}>{house.name}</h1>;
   const intro = <p style={{ fontSize: m ? 18 : 21, lineHeight: 1.5, color: 'var(--text-1)', maxWidth: 600 }}>{X.intro}</p>;
   const score = <ReviewScoreBadge variant="inline" count={vhS('reviewCount', 0)} score={vhS('score', undefined)} source={vhS('scoreSource', undefined)} emptyLabel={X.badge} />;

@@ -231,7 +231,10 @@
       // Algemene voorbeeldplattegrond met gewone kamernamen, naar het aantal slaapkamers (scripts/plattegrond/plan.py).
       // content.floorplanExample = 'klein' kiest de variant met een los gastenverblijf in de tuin.
       var maat = o.floorplanExample === 'klein' ? 'klein' : 'huis' + Math.min(5, Math.max(2, slaap || Math.ceil((guests || 6) / 2)));
-      site.floorplanExample = location.origin + '/voorbeeld/plattegronden/' + maat + '-' + L + '.svg';
+      var tekening = function (m) { return location.origin + '/voorbeeld/plattegronden/' + m + '-' + L + '.svg'; };
+      site.floorplanExample = { main: tekening(maat) };
+      // Meerdere appartementen: per appartement de tekening die past bij het aantal slaapkamers.
+      (o.units || []).forEach(function (u) { var n = /(\d+) slaapkamer/i.exec((u || {}).beds || ''); if (u && u.name) site.floorplanExample[u.name] = tekening('huis' + Math.min(5, Math.max(2, n ? Number(n[1]) : 2))); });
       site.floorplanNote = t('Dit is een voorbeeldtekening, niet de indeling van dit huis. Voor jouw huis maken we de echte, van een schets, de maten of een filmpje met je telefoon.',
         'This is an example drawing, not the layout of this house. For your house we make the real one, from a sketch, the measurements or a short video on your phone.',
         'Dies ist eine Beispielzeichnung, nicht die Aufteilung dieses Hauses. Für Ihr Haus erstellen wir die echte, aus einer Skizze, den Maßen oder einem kurzen Handyvideo.');
