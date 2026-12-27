@@ -3,11 +3,13 @@
 // Alleen in het Nederlands: dit paneel is voor de eigenaar, niet voor gasten.
 // Gegevens en opslaan: window.VH_MAAK (apps/voorbeeld/preview.js, maakEigen). Kleuren: window.VH_PALET (opzet.js).
 (() => {
-const SFEER = ['boutique', 'zomerdal', 'raster'];
+const SFEER = ['boutique', 'zomerdal', 'raster', 'alpenlicht', 'hutte', 'spinnaker', 'longboard'];
+// Achtergrond van elke tegel: donker, vol van kleur, licht of wit.
+const TEGEL = { boutique: 'nacht', zomerdal: 'vlak', alpenlicht: 'zacht', hutte: 'nacht', spinnaker: 'nacht', longboard: 'vlak' };
 const PLATFORMS = 'Airbnb, Booking.com en Expedia';
 const T = {
   balk: n => 'Dit hadden wij in gedachten voor ' + n + '.', open: 'Maak hem van jou', dicht: 'Sluiten', vergelijk: 'Vergelijk met jullie huidige site', stap: ['Sfeer', 'Kleur', 'Foto', 'Verhuren', 'Advies'], vraag: ['Welke sfeer past bij jullie huis?', 'Welke kleuren vinden jullie mooi?', 'Welke foto komt bovenaan?'],
-  sfeer: { boutique: ['Landgoed', 'Klassiek en rustig'], zomerdal: ['Zonnig', 'Warm en speels'], raster: ['Strak', 'Modern en helder'] }, kleur: { eigen: 'Bij jullie foto’s', olijf: 'Olijf', terracotta: 'Terracotta', zee: 'Zee', lavendel: 'Lavendel', zon: 'Zon' },
+  sfeer: { boutique: ['Landgoed', 'Klassiek en rustig'], zomerdal: ['Zonnig', 'Warm en speels'], raster: ['Strak', 'Modern en helder'], alpenlicht: ['Alpen', 'Fris en ruim'], hutte: ['Hut', 'Knus en warm'], spinnaker: ['Zeilen', 'Maritiem en stoer'], longboard: ['Surf', 'Vrolijk en zacht'] }, kleur: { eigen: 'Bij jullie foto’s', olijf: 'Olijf', terracotta: 'Terracotta', zee: 'Zee', lavendel: 'Lavendel', zon: 'Zon' },
   ons: 'Ons idee', verder: 'Verder', terug: 'Vorige vraag', advies: 'Bekijk ons advies', foto: 'Foto',
 };
 // Vijf vragen over verhuren; samen bepalen ze het advies. 'als' = alleen vragen als dat past bij een eerder antwoord.
@@ -51,7 +53,8 @@ const CSS = `
 .me-terug{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 14px 0 0}
 .me.breed{max-height:84svh}.me-advies{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1fr);gap:22px clamp(24px,4vw,56px);padding:20px clamp(18px,3vw,40px) 24px}.me-advies h2{font:700 27px/1.2 system-ui,sans-serif;margin:0 0 12px}.me-advies h3{font:700 16px/1.4 system-ui,sans-serif;margin:0 0 6px}.me-advies .prijs{font-size:19px;font-weight:600}.me-advies .prijs b{font-size:40px;line-height:1.1}.me-advies p+p{margin-top:8px}.me-advies .klein{font-size:15px;color:#33545a}
 .me-advies ul{list-style:none;margin:0 0 16px;padding:0}.me-advies li{padding:8px 0;border-top:1px solid #01292f2e}.me-advies label{display:block;font-weight:600;margin-bottom:10px}.me-advies input{display:block;width:100%;box-sizing:border-box;min-height:46px;font:inherit;padding:0 12px;border:1.5px solid #01292f;border-radius:6px;margin-top:4px;color:inherit;background:#fff}.me-advies label textarea{display:block;margin-top:4px;min-height:70px}.me-top button:disabled{opacity:.6;cursor:default}
-@media(max-width:820px){.me-advies{grid-template-columns:minmax(0,1fr)}.me-keus button{flex:1 1 100%}.me-in{grid-template-columns:minmax(0,1fr)}.me-in>.me-knop{justify-content:center}.me-top{gap:0;padding:0 8px}.me-top button{padding:0 7px;font-size:15px}.me-top .x{padding-right:4px}.me-sfeer .v{width:150px;height:78px;font-size:20px}.me-foto .v{width:112px;height:78px}.me-kleur .v{width:92px;height:62px}.me-acties .me-knop{flex:1 1 100%;justify-content:center}.me-balk .me-knop{width:100%;justify-content:center}}
+@media(min-width:1101px){.me-sfeer{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:start}.me-sfeer .v{width:auto}}
+@media(max-width:820px){.me-advies{grid-template-columns:minmax(0,1fr)}.me-keus button{flex:1 1 100%}.me-in{grid-template-columns:minmax(0,1fr)}.me-in>.me-knop{justify-content:center}.me-top{gap:0;padding:0 8px}.me-top button{padding:0 7px;font-size:15px}.me-top .x{padding-right:4px}.me-sfeer .v{width:150px;height:78px}.me-foto .v{width:112px;height:78px}.me-kleur .v{width:92px;height:62px}.me-acties .me-knop{flex:1 1 100%;justify-content:center}.me-balk .me-knop{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.me{animation:none}}
 `;
 function Vragen({ M, a, zet, n, setN, klaar }) {
@@ -92,11 +95,13 @@ function MaakEigen({ naam, fotos, vergelijk }) {
   const naar = i => { if (i && i !== stap) M.stap(['', 'zie_kleur', 'zie_foto', 'zie_vragen', 'advies'][i]); if (i === 3) setN(0); setStap(i); if (paneel.current) paneel.current.scrollTop = 0; };
   const Tegel = ({ aan, doe, naam, sub, ons, children }) => <button aria-pressed={aan} onClick={doe}>{children}<b>{naam}</b>{(ons || sub) && <small>{ons ? X.ons : sub}</small>}</button>;
   const pal = id => window.VH_PALET[id] || eigen, nu = pal(k.kleur);
+  // Ons idee vooraan; de naam past in de tegel, ook met een lang woord.
+  const rij = [M.eerst.sfeer].concat(SFEER.filter(s => s !== M.eerst.sfeer)), maat = Math.min(24, 190 / Math.max(...naam.split(/\s+/).map(w => w.length))) + 'px';
   return <><style>{CSS}</style><div className="me-balk"><span>{X.balk(naam)}{vergelijk && <> <a href={vergelijk} style={{ color: 'inherit' }}>{X.vergelijk}</a></>}</span>{!open && <button className="me-knop" onClick={start}>{X.open}</button>}</div>
     {open && <section ref={paneel} lang="nl" className={'me' + (stap === 4 ? ' breed' : '')} aria-label={X.open}>
       <div className="me-top">{X.stap.map((s, i) => <button key={s} aria-current={stap === i ? 'step' : undefined} disabled={i === 4 && !compleet} onClick={() => naar(i)}>{s}</button>)}<button className="x" onClick={() => setOpen(false)}>{X.dicht}</button></div>
       {stap === 3 ? <Vragen M={M} a={a} zet={zet} n={n} setN={setN} klaar={() => naar(4)} /> : stap === 4 ? <Advies M={M} a={a} /> : <div className="me-in"><h2>{X.vraag[stap]}</h2>
-        {stap === 0 && <div className="me-rij me-sfeer">{SFEER.map(s => Tegel({ aan: k.sfeer === s, doe: () => kies({ sfeer: s }), naam: X.sfeer[s][0], sub: X.sfeer[s][1], ons: M.eerst.sfeer === s, children: <span className="v" data-template={s} style={{ background: s === 'boutique' ? nu.nacht : s === 'zomerdal' ? nu.vlak : '#fff', color: s === 'boutique' ? '#fff' : nu.inkt }}>{naam}</span> })).map((e, i) => React.cloneElement(e, { key: SFEER[i] }))}</div>}
+        {stap === 0 && <div className="me-rij me-sfeer">{rij.map(s => Tegel({ aan: k.sfeer === s, doe: () => kies({ sfeer: s }), naam: X.sfeer[s][0], sub: X.sfeer[s][1], ons: M.eerst.sfeer === s, children: <span className="v" data-template={s} style={{ background: nu[TEGEL[s]] || '#fff', color: TEGEL[s] === 'nacht' ? '#fff' : nu.inkt, fontSize: maat }}>{naam}</span> })).map((e, i) => React.cloneElement(e, { key: rij[i] }))}</div>}
         {stap === 1 && <div className="me-rij me-kleur">{Object.keys(window.VH_PALET).map(id => React.cloneElement(Tegel({ aan: k.kleur === id, doe: () => kies({ kleur: id }), naam: X.kleur[id], ons: id === 'eigen', children: <span className="v">{[pal(id).vlak, pal(id).nacht, pal(id).zacht].map(c => <i key={c} style={{ background: c }} />)}</span> }), { key: id }))}</div>}
         {stap === 2 && <div className="me-rij me-foto">{fotos.map((f, i) => React.cloneElement(Tegel({ aan: k.foto === f.key, doe: () => kies({ foto: f.key }), naam: '', ons: M.eerst.foto === f.key, children: <span className="v"><img src={f.src} alt={f.bij || X.foto + ' ' + (i + 1)} loading="lazy" /></span> }), { key: f.key }))}</div>}
         <button className="me-knop" onClick={() => naar(stap + 1)}>{X.verder}</button>

@@ -15,7 +15,7 @@
   var SUPA = 'https://vnkqiorzrawvhysrbkmj.supabase.co';
   var KEY = 'sb_publishable_G8lA_ooKhC1iCPU9C-BXkA_48HnR1X0';
   var KIT = location.origin + '/voorbeeld/template/'; // absoluut: de <base> wijst naar de fotomap
-  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Huis3D', 'ZomerDag', 'HuisEerst', 'MaakEigen', 'HuisCompleet', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
+  var BABEL = ['Chrome', 'Live', 'Share', 'Extra', 'Home', 'Huis3D', 'ZomerDag', 'HuisEerst', 'MaakEigen', 'Koppen', 'HuisCompleet', 'Unit', 'Booking', 'BoekLive', 'Omgeving', 'Guest', 'Privacy', 'App'];
 
   function message(title, text) {
     document.getElementById('root').innerHTML =
@@ -56,7 +56,7 @@
   // Zelfgemaakte proefsites (content.proef) houden voorlopig de stijl die de eigenaar daar zelf koos.
   function standaardNieuw(h) { return h.opzet_nieuw === true && !(h.content || {}).proef; }
   function nieuweOpzet(h) {
-    return !!window.VH_OPZET && /^(boutique|zomerdal|raster)$/.test(h.template) && (standaardNieuw(h) || /[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
+    return !!window.VH_OPZET && !!window.VH_KLEUREN[h.template] && (standaardNieuw(h) || /[?&]opzet=nieuw\b/.test(location.search) || ((h.content || {}).opzet || {}).aan === true);
   }
 
   // Zet de gegevens uit de database om naar de instellingen die de template leest.
@@ -384,7 +384,7 @@
   // Standaard bij huizen met houses.opzet_nieuw, anders alleen met ?maak in de link. Met ?intern wordt er niets verstuurd.
   function maakEigen(h, bouw, cfgs) {
     var token = location.hash.replace(/^#/, '').trim(), sleutel = 'vh-keuze-' + h.id, O = (h.content || {}).opzet || {}, eerst = { sfeer: h.template, kleur: 'eigen', foto: O.gevel || 'hero' };
-    var goed = function (k) { return k && /^(boutique|zomerdal|raster)$/.test(k.sfeer) && window.VH_PALET[k.kleur] !== undefined && (h.photos || []).some(function (p) { return p.key === k.foto; }) ? k : null; };
+    var goed = function (k) { return k && window.VH_KLEUREN[k.sfeer] && window.VH_PALET[k.kleur] !== undefined && (h.photos || []).some(function (p) { return p.key === k.foto; }) ? k : null; };
     var bewaard = null; try { bewaard = JSON.parse(localStorage.getItem(sleutel) || 'null'); } catch (e) { /* geen opslag */ }
     var antw = {}; try { antw = JSON.parse(localStorage.getItem(sleutel + '-a') || '{}') || {}; } catch (e) { /* geen opslag */ }
     var M = window.VH_MAAK = { eerst: eerst, keuze: goed(bewaard) || goed(h.ontwerp) || eerst, intern: INTERN,
