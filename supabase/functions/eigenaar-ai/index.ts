@@ -25,8 +25,8 @@ Verzin geen voorzieningen, afstanden, prijzen of feiten die niet in de gegevens 
 Geen beloftes als "altijd beschikbaar" of "goedkoopste prijs".`;
 
 const PLACE = z.object({
-  name: z.string(), category: z.string().describe("bijv. Restaurant, Skischool, Wandelroute, Zwemmeer"),
-  cat: z.enum(["Eten en drinken", "Skiën", "Wandelen en fietsen", "Met kinderen", "Cultuur", "Boodschappen", "Water"]),
+  name: z.string(), category: z.string().describe("bijv. Restaurant, Skischool, Wandelroute, Zwemmeer, Wildpark"),
+  cat: z.enum(["Eten en drinken", "Skiën", "Wandelen en fietsen", "Met kinderen", "Cultuur", "Boodschappen", "Water", "Safari en natuur"]),
   distance: z.string().describe("geschatte afstand, bijv. '5 km'; leeg als onbekend"),
   why: z.string().describe("één zin waarom gasten hier heen willen"),
 });
@@ -65,7 +65,7 @@ ${JSON.stringify(i.velden ?? {}, null, 1)}`,
   omgeving: {
     schema: z.object({ places: z.array(PLACE), let_op: z.string() }),
     max: 3000,
-    prompt: (i, ctx) => `Stel 6 tot 10 plekken in de buurt voor die gasten van dit huis leuk vinden: ${i.soort || "restaurants, activiteiten, skischolen of wandelroutes, uitstapjes met kinderen"}.
+    prompt: (i, ctx) => `Stel 6 tot 10 plekken in de buurt voor die gasten van dit huis leuk vinden: ${i.soort || "restaurants, activiteiten, skischolen of wandelroutes, uitstapjes met kinderen, of safari's en wildparken als het huis daar ligt"}.
 Noem alleen plekken die je met redelijke zekerheid kent en die echt bestaan. In let_op: één zin dat de eigenaar namen en afstanden moet nalopen.
 ${ctx}`,
   },

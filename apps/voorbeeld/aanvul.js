@@ -15,7 +15,7 @@
     'Boodschappen en markt': ['Groceries and market', 'Einkaufen und Markt'], 'Boodschappen': ['Groceries', 'Einkaufen'],
     'Eten en drinken': ['Food and drink', 'Essen und Trinken'], 'Cultuur': ['Culture', 'Kultur'], 'Natuur en uitzicht': ['Nature and views', 'Natur und Aussicht'],
     'Water': ['Water', 'Wasser'], 'Met kinderen': ['With kids', 'Mit Kindern'], 'Sport': ['Sport', 'Sport'], 'Bezienswaardig': ['Sights', 'Sehenswertes'],
-    'Skiën': ['Skiing', 'Skifahren'], 'Wandelen en fietsen': ['Hiking and cycling', 'Wandern und Radfahren'],
+    'Skiën': ['Skiing', 'Skifahren'], 'Safari en natuur': ['Safari and nature', 'Safari und Natur'], 'Wandelen en fietsen': ['Hiking and cycling', 'Wandern und Radfahren'],
     'Restaurant': ['Restaurant', 'Restaurant'], 'Café': ['Café', 'Café'], 'Bar': ['Bar', 'Bar'], 'Biergarten': ['Beer garden', 'Biergarten'],
     'Supermarkt': ['Supermarket', 'Supermarkt'], 'Bakker': ['Bakery', 'Bäckerei'], 'Markt': ['Market', 'Markt'], 'Slager': ['Butcher', 'Metzgerei'],
     'Wijnwinkel': ['Wine shop', 'Weinhandlung'], 'Wijngoed': ['Winery', 'Weingut'], 'Boerderijwinkel': ['Farm shop', 'Hofladen'],

@@ -7,6 +7,10 @@ import DATA from './reisdata.json'
 
 const BEWAAR = 60 * 60 * 24 * 30
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS' }
+// Verre bestemmingen: verder dan ~3.800 km van Utrecht (de Canarische Eilanden, Turkije en Cyprus vallen er dus buiten).
+// Dan noemen we ook het vliegveld waar je vanuit Nederland rechtstreeks op vliegt. Alleen landen die we nagekeken hebben;
+// voor andere verre landen blijft dat weg en staan er gewoon de vliegvelden in de buurt.
+const UTRECHT = [52.09, 5.12], VER = 3800, AANKOMST = ['JNB', 'CPT']
 const OSRM = 'https://routing.openstreetmap.de/routed-car/route/v1/driving/'
 
 export async function reis(request, env, ctx) {
@@ -14,14 +18,14 @@ export async function reis(request, env, ctx) {
   const q = new URL(request.url).searchParams, lat = Number(q.get('lat')), lon = Number(q.get('lon'))
   if (!q.get('lat') || !q.get('lon') || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return json({ error: 'lat en lon zijn verplicht (graden)' }, 400, 'no-store')
   // Afronden op ~1 km: huizen op dezelfde plek delen één antwoord, en de precieze ligging gaat niet naar buiten.
-  const r = n => Math.round(n * 100) / 100, sleutel = 'https://huusta.com/api/reis?v=1&lat=' + r(lat) + '&lon=' + r(lon)
+  const r = n => Math.round(n * 100) / 100, ver = isVer(lat, lon), sleutel = 'https://huusta.com/api/reis?v=' + (ver ? 2 : 1) + '&lat=' + r(lat) + '&lon=' + r(lon)
   const hit = await caches.default.match(sleutel)
   if (hit) return hit
-  const K = kandidaten(r(lat), r(lon))
+  const K = ver ? kandidatenVer(r(lat), r(lon)) : kandidaten(r(lat), r(lon))
   let wegen = null, geenWeg = false
   try { wegen = await rijden(r(lat), r(lon), K) } catch (e) { geenWeg = e.message === 'geen weg' }
   const bewaar = wegen ? BEWAAR : geenWeg ? 60 * 60 * 24 : 0
-  const antwoord = json({ ...kies(K, wegen), vogel: !wegen }, 200, bewaar ? 'public, max-age=' + bewaar : 'no-store')
+  const antwoord = json({ ...kies(K, wegen), ...(ver && { ver, aankomst: aankomst(K, wegen) }), vogel: !wegen }, 200, bewaar ? 'public, max-age=' + bewaar : 'no-store')
   if (bewaar) ctx.waitUntil(caches.default.put(sleutel, antwoord.clone()))
   return antwoord
 }
@@ -38,6 +42,19 @@ export function kandidaten(lat, lon) {
   const S = dichtbij(DATA.stations, lat, lon, 4, 80), GS = dichtbij(DATA.stations.filter(x => x[3]), lat, lon, 3, 100), uniek = L => L.filter((k, i) => L.findIndex(o => o.x === k.x) === i)
   return [...uniek([...V, ...G]).map(k => ({ soort: 'v', naam: k.x[2], code: k.x[3], groot: !!k.x[4], land: k.x[5], km: k.km, lat: k.x[0], lon: k.x[1] })),
     ...uniek([...S, ...GS]).map(k => ({ soort: 's', naam: k.x[2], groot: !!k.x[3], km: k.km, lat: k.x[0], lon: k.x[1] }))]
+}
+
+export const isVer = (lat, lon) => hemelsbreed(UTRECHT[0], UTRECHT[1], lat, lon) > VER
+
+// Ver weg: vliegvelden over de grens vallen af (Maputo voor een huis bij het Krugerpark), de aankomsthaven komt erbij.
+export function kandidatenVer(lat, lon) {
+  const K = kandidaten(lat, lon), h = dichtbij(DATA.vliegvelden.filter(x => AANKOMST.includes(x[3])), lat, lon, 1, 1500)[0]
+  if (!h) return K
+  return [...K.filter(k => k.soort !== 'v' || k.land === h.x[5]), { soort: 'a', naam: h.x[2], code: h.x[3], land: h.x[5], km: h.km, lat: h.x[0], lon: h.x[1] }]
+}
+export function aankomst(K, wegen) {
+  const i = K.findIndex(k => k.soort === 'a')
+  return i < 0 ? null : { naam: K[i].naam, code: K[i].code, km: Math.max(1, Math.round(wegen ? wegen[i].km : K[i].km)) }
 }
 
 // Eén rit huis, plek, huis, plek enzovoort: elke even etappe is de weg van de plek naar het huis of terug.
