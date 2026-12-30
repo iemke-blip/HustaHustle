@@ -41,8 +41,7 @@ const STIJL = `
 .hc-fotos.n4>:nth-child(1){grid-row:span 2}.hc-fotos.n4>:nth-child(2){grid-row:span 2}.hc-fotos.n3>*{grid-column:span 4!important;grid-row:span 2!important}.hc-fotos.n2>*{grid-column:span 6!important;grid-row:span 2!important}.hc-fotos.n1>*{grid-column:1/-1!important}
 .hc-kopje{display:flex;flex-wrap:wrap;gap:16px 48px;align-items:end;justify-content:space-between;margin-bottom:clamp(24px,3vw,44px)}
 .hc-wat{padding-block:clamp(64px,8vw,120px)}.hc-groepen{columns:4 230px;column-gap:clamp(28px,3.4vw,52px)}.hc-groepen section{break-inside:avoid;padding-bottom:36px}.hc h3{font:400 27px/1.15 var(--font-display);margin-bottom:12px}
-.hc-groepen li{display:grid;grid-template-columns:24px 1fr;gap:14px;padding:11px 0;border-top:1px solid var(--border);line-height:1.35;transition:background .2s,box-shadow .2s}.hc-groepen li small{display:block;font-size:15.5px;color:var(--text-2)}.hc-groepen li.licht{background:#ffe28a;box-shadow:-10px 0 #ffe28a,10px 0 #ffe28a}
-.hc-wie{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;font-size:16px}.hc-wie button{min-height:44px;padding:0;background:none;border:0;border-bottom:3px solid transparent;font:inherit;font-weight:600;color:inherit;cursor:pointer}.hc-wie button[aria-pressed=true]{border-color:#e9b93a}
+.hc-groepen li{display:grid;grid-template-columns:24px 1fr;gap:14px;padding:11px 0;border-top:1px solid var(--border);line-height:1.35}.hc-groepen li small{display:block;font-size:15.5px;color:var(--text-2)}
 .hc .hc-afspraak{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 52px;border-top:1px solid var(--border-strong);padding-top:22px}.hc-afspraak dt{font-weight:700}
 .hc-kamers{background:var(--he-zacht);padding-block:clamp(64px,8vw,120px)}.hc-kamers h2{margin-bottom:clamp(24px,3vw,44px)}.hc-kamers .met{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:36px 24px}.hc-kamers button{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;margin-bottom:14px}.hc-kamers img{aspect-ratio:4/3;object-fit:cover}.hc .hc-kamers h3{margin-bottom:4px}.hc-kamers .met+dl{margin-top:44px!important}
 .hc-duo{padding-block:clamp(64px,8vw,120px)}.hc-duo img{aspect-ratio:3/2;object-fit:cover}
@@ -78,7 +77,6 @@ const STIJL = `
 `;
 const uniek = l => l.filter((x, i) => x && l.indexOf(x) === i);
 const schoon = n => n.replace(/\s*\([^)]*\)/g, '').trim();
-const WHO = [['kids', 'Kleine kinderen'], ['tieners', 'Tieners'], ['ouderen', 'Opa en oma'], ['sport', 'Sporters'], ['werk', 'Thuiswerkers']];
 
 function Kop({ HE, T, X, Y, house, lang, setLang, naar }) {
   const naam = schoon(house.name), lang1 = Math.max(...naam.split(/\s+/).map(w => w.length), 7), K = window.VHKal.use();
@@ -116,12 +114,12 @@ function Fotos({ F, Y, open }) {
   const L = F.length > 5 ? F.slice(0, 5) : F; if (!L.length) return null;
   return <section id="fotos" className={'hc-fotos n' + L.length} style={{ paddingInline: 'clamp(6px,.8vw,12px)' }}>{L.map((f, i) => <button key={f.key} onClick={open} aria-label={Y.alle + (f.bij ? ': ' + f.bij : '')}><img src={f.src} alt={f.bij} loading="lazy" decoding="async" />{f.bij && <span>{f.bij}</span>}{i === L.length - 1 && <span className="alle" style={{ bottom: 'auto', top: 0 }}>{Y.alle}</span>}</button>)}</section>;
 }
-function Wat({ T, X, Y }) {
-  const [wie, setWie] = React.useState(null), G = (vhS('amen', []) || []).map(([k, , it]) => [k, it.filter(x => x[2] === 'ja')]).filter(g => g[1].length), tag = x => String(x[4] || '').split(',');
-  const kan = WHO.filter(([k]) => G.some(g => g[1].some(x => tag(x).includes(k)))), rest = (T.afspraken || []).length ? T.afspraken : (vhS('rulesVoorbeeld', false) ? [] : (vhS('rules', []) || []).slice(0, 4).map(r => ['', r]));
+function Wat({ T, X, m }) {
+  const [wie, setWie] = React.useState(null), G = (vhS('amen', []) || []).map(([k, , it]) => [k, it.filter(x => x[2] === 'ja')]).filter(g => g[1].length), { Knoppen, Paneel, Vink, hoortBij } = window.VHWie;
+  const rest = (T.afspraken || []).length ? T.afspraken : (vhS('rulesVoorbeeld', false) ? [] : (vhS('rules', []) || []).slice(0, 4).map(r => ['', r]));
   if (!G.length) return null;
-  return <section className="he-w hc-wat" id="voorzieningen"><div className="hc-kopje"><h2>{X.is}</h2>{kan.length > 1 && <div className="hc-wie" role="group" aria-label={Y.wie}><span>{Y.wie}</span>{kan.map(([k, l]) => <button key={k} aria-pressed={wie === k} onClick={() => setWie(wie === k ? null : k)}>{I.ui(l)}</button>)}</div>}</div>
-    <div className="hc-groepen">{G.map(([k, it]) => <section key={k}><h3>{k}</h3><ul>{it.map(x => <li key={x[1]} className={wie && tag(x).includes(wie) ? 'licht' : undefined}><Icon name={x[0]} size={22} /><span>{x[1]}{x[3] && <small>{x[3]}</small>}</span></li>)}</ul></section>)}</div>
+  return <section className="he-w hc-wat" id="voorzieningen"><div className="hc-kopje"><h2>{X.is}</h2><Knoppen who={wie} setWho={setWie} /></div><Paneel who={wie} m={m} />
+    <div className="hc-groepen">{G.map(([k, it]) => <section key={k}><h3>{k}</h3><ul>{it.map(x => <li key={x[1]}><Icon name={x[0]} size={22} /><span>{wie && hoortBij(x, wie) && <Vink />}{x[1]}{x[3] && <small>{x[3]}</small>}</span></li>)}</ul></section>)}</div>
     {rest.length > 0 && <dl className="hc-afspraak">{rest.map(([a, b]) => <div key={a + b}>{a && <dt>{a}</dt>}<dd>{b}</dd></div>)}</dl>}</section>;
 }
 // Kleur van een temperatuur: van koel blauw via licht geel naar warm oranje.
@@ -185,7 +183,7 @@ function HuisCompleet(p) {
       <window.VHLigging m={m} house={house} lang={lang} />
       {HE.agenda && <window.VHAgenda m={m} lang={lang} />}{HE.blog && <window.VHBlog m={m} />}
       {D && !D.voorbeeld && window.VHDirect && <window.VHDirect m={m} lang={lang} onNav={onNav} />}
-  </>, B = { wat: <Wat T={T} X={X} Y={Y} />, vragen, rond: sfeer ? <>{rond}{vragen}</> : rond, reviews: HE.reviews && <window.VHReviews {...p} />,
+  </>, B = { wat: <Wat T={T} X={X} m={m} />, vragen, rond: sfeer ? <>{rond}{vragen}</> : rond, reviews: HE.reviews && <window.VHReviews {...p} />,
     huis: al => <>{plan && <Plan plan={HE.plan} h={plan} X={X} lang={lang} />}{!plan && !multi && <Kamers X={X} Y={Y} al={al} open={() => setAlle(true)} />}{multi && <Eenheden {...p} X={X} />}</>,
     boeken: <><Kalender {...p} X={X} /><Prijs HE={HE} T={T} X={X} lang={lang} house={house} /></> };
   return <div ref={ref} className={'he hc ' + window.VH_TPL + (sfeer ? ' foto' : '')}><style>{CSS + STIJL + window.VHSurf.css + window.VHSferen.css}</style>
