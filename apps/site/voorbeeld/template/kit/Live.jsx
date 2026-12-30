@@ -217,31 +217,51 @@ const RT = {
   en: { t: 'By plane or train', v: 'Airports nearby', v1: 'Airport nearby', s: 'Train stations nearby', s1: 'Train station nearby', ca: 'approx. ', min: 'less than 10 km', boot: 'by ferry', weg: 'Distance by road', vogel: 'Distance as the crow flies', mid: ', measured from the centre of this area', bron: 'Data: OpenStreetMap, OurAirports, Trainline.' },
   de: { t: 'Mit Flugzeug oder Bahn', v: 'Flughäfen in der Nähe', v1: 'Flughafen in der Nähe', s: 'Bahnhöfe in der Nähe', s1: 'Bahnhof in der Nähe', ca: 'ca. ', min: 'weniger als 10 km', boot: 'mit der Fähre', weg: 'Entfernung auf der Straße', vogel: 'Entfernung Luftlinie', mid: ', gerechnet ab der Mitte dieses Gebiets', bron: 'Daten: OpenStreetMap, OurAirports, Trainline.' }
 };
-const PLAATS = { en: { Lissabon: 'Lisbon', Parijs: 'Paris', Milaan: 'Milan', Napels: 'Naples', Genua: 'Genoa', Turijn: 'Turin', 'Venetië': 'Venice', 'Triëst': 'Trieste', Wenen: 'Vienna', 'München': 'Munich', 'Genève': 'Geneva', Straatsburg: 'Strasbourg', Sevilla: 'Seville', Athene: 'Athens', Kopenhagen: 'Copenhagen', Brussel: 'Brussels', Keulen: 'Cologne', Luik: 'Liège', Zuid: 'South', Noord: 'North', Rhodos: 'Rhodes', Tirana: 'Tirana' },
-  de: { Lissabon: 'Lissabon', Parijs: 'Paris', Milaan: 'Mailand', Napels: 'Neapel', Turijn: 'Turin', 'Venetië': 'Venedig', 'Triëst': 'Triest', Wenen: 'Wien', 'Genève': 'Genf', Nice: 'Nizza', Florence: 'Florenz', Rome: 'Rom', Straatsburg: 'Straßburg', Athene: 'Athen', Kopenhagen: 'Kopenhagen', Brussel: 'Brüssel', Keulen: 'Köln', Luik: 'Lüttich', Zuid: 'Süd', Noord: 'Nord', Corfu: 'Korfu' } };
-function Reis({ m, c, precies, lang }) {
-  const T = RT[lang] || RT.nl, [d, setD] = React.useState(null);
+const PLAATS = { en: { Lissabon: 'Lisbon', Parijs: 'Paris', Milaan: 'Milan', Napels: 'Naples', Genua: 'Genoa', Turijn: 'Turin', 'Venetië': 'Venice', 'Triëst': 'Trieste', Wenen: 'Vienna', 'München': 'Munich', 'Genève': 'Geneva', Straatsburg: 'Strasbourg', Sevilla: 'Seville', Athene: 'Athens', Kopenhagen: 'Copenhagen', Brussel: 'Brussels', Keulen: 'Cologne', Luik: 'Liège', Kaapstad: 'Cape Town', Zuid: 'South', Noord: 'North', Rhodos: 'Rhodes', Tirana: 'Tirana' },
+  de: { Lissabon: 'Lissabon', Parijs: 'Paris', Milaan: 'Mailand', Napels: 'Neapel', Turijn: 'Turin', 'Venetië': 'Venedig', 'Triëst': 'Triest', Wenen: 'Wien', 'Genève': 'Genf', Nice: 'Nizza', Florence: 'Florenz', Rome: 'Rom', Straatsburg: 'Straßburg', Athene: 'Athen', Kopenhagen: 'Kopenhagen', Brussel: 'Brüssel', Keulen: 'Köln', Luik: 'Lüttich', Kaapstad: 'Kapstadt', Zuid: 'Süd', Noord: 'Nord', Corfu: 'Korfu' } };
+// Verre bestemmingen (worker/reis.js zegt ver: true): eerst de vlucht vanuit Nederland, dan pas de weg naar het huis.
+const VT = {
+  nl: { t: 'Zo reis je naar ons huis', vlieg: 'Vlieg naar ', daarna: (n, a) => 'Reis verder met een binnenlandse vlucht naar ' + n + ' of met een huurauto' + (a && ' (' + a + ' rijden)') + '.', auto: a => a ? 'Vandaar is het ' + a + ' rijden met een huurauto of transfer.' : 'Reis verder met een huurauto of transfer.', tip: 'Kijk vooraf of en op welke dagen de binnenlandse vlucht gaat.', van: 'Met de huurauto: waar begin je?', ph: 'Bijvoorbeeld het vliegveld' },
+  en: { t: 'How to get to our house', vlieg: 'Fly to ', daarna: (n, a) => 'Continue with a domestic flight to ' + n + ' or by rental car' + (a && ' (' + a + ' drive)') + '.', auto: a => a ? 'From there it is a ' + a + ' drive by rental car or transfer.' : 'Continue by rental car or transfer.', tip: 'Check in advance whether and on which days the domestic flight operates.', van: 'By rental car: where do you start?', ph: 'For example the airport' },
+  de: { t: 'So reisen Sie zu unserem Haus', vlieg: 'Fliegen Sie nach ', daarna: (n, a) => 'Weiter geht es mit einem Inlandsflug nach ' + n + ' oder mit dem Mietwagen' + (a && ' (' + a + ' Fahrt)') + '.', auto: a => a ? 'Von dort sind es ' + a + ' mit dem Mietwagen oder Transfer.' : 'Weiter geht es mit Mietwagen oder Transfer.', tip: 'Prüfen Sie vorab, ob und an welchen Tagen der Inlandsflug geht.', van: 'Mit dem Mietwagen: Wo starten Sie?', ph: 'Zum Beispiel am Flughafen' }
+};
+const plaatsNaam = (s, lang) => PLAATS[lang] ? s.split(' ').map(w => PLAATS[lang][w] || w).join(' ') : s;
+function useReis(c) {
+  const [d, setD] = React.useState(null);
   React.useEffect(() => {
+    if (!c) return;
     let on = true; const kort = n => Math.round(n * 100) / 100;
     fetch(KL_API().replace('/api/klimaat', '/api/reis') + '?lat=' + kort(c[0]) + '&lon=' + kort(c[1])).then(r => r.ok ? r.json() : null).then(x => on && setD(x)).catch(() => {});
     return () => { on = false; };
-  }, [c[0], c[1]]);
+  }, [c && c[0], c && c[1]]);
+  return d;
+}
+function Reis({ m, d, precies, lang }) {
+  const T = RT[lang] || RT.nl;
   if (!d || !(d.vliegvelden || []).length && !(d.stations || []).length) return null;
-  const naam = s => PLAATS[lang] ? s.split(' ').map(w => PLAATS[lang][w] || w).join(' ') : s;
+  const naam = s => plaatsNaam(s, lang), V = VT[lang] || VT.nl, A = d.ver && d.aankomst, afstand = k => d.vogel ? '' : precies ? k + ' km' : k < 10 ? T.min : T.ca + k + ' km';
+  // Is het aankomstvliegveld zelf al vlakbij (Kaapstad), dan is er geen binnenlandse vlucht nodig.
+  const door = A && A.km > 150 && d.vliegvelden.find(x => x.code !== A.code && x.km < A.km / 2);
+  const stappen = A && [V.vlieg + naam(A.naam) + ' (' + A.code + ').', door ? V.daarna(naam(door.naam), afstand(A.km)) : V.auto(afstand(A.km))];
   const lijst = (kop, L, icoon) => L.length > 0 && <div><h4 style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 18, fontFamily: 'inherit', fontWeight: 600, margin: '0 0 4px' }}><Icon name={icoon} size={22} />{kop}</h4>
     <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>{L.map(x => <li key={x.naam} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '11px 0', borderBottom: '1px solid var(--border)', fontSize: 18, lineHeight: 1.35 }}>
       <span>{naam(x.naam)}{x.boot && <span style={{ color: 'var(--text-2)' }}>{' (' + T.boot + ')'}</span>}</span><b style={{ whiteSpace: 'nowrap', fontWeight: 600 }}>{precies ? x.km + ' km' : x.km < 10 ? T.min : T.ca + x.km + ' km'}</b></li>)}</ul></div>;
   return <div id="reis" style={{ marginTop: m ? 40 : 56 }}>
-    <h3 style={{ fontSize: m ? 24 : 'var(--fs-h3)', margin: '0 0 20px' }}>{T.t}</h3>
+    <h3 style={{ fontSize: m ? 24 : 'var(--fs-h3)', margin: '0 0 20px' }}>{A ? V.t : T.t}</h3>
+    {A && <ol style={{ margin: '0 0 28px', paddingLeft: 24, maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 18, lineHeight: 1.5 }}>{stappen.map(s => <li key={s}>{s}</li>)}</ol>}
     <div style={{ display: 'grid', gridTemplateColumns: m || !d.stations.length || !d.vliegvelden.length ? 'minmax(0,640px)' : 'minmax(0,1fr) minmax(0,1fr)', gap: m ? 28 : 56 }}>
       {lijst(d.vliegvelden.length > 1 ? T.v : T.v1, d.vliegvelden, 'plane')}{lijst(d.stations.length > 1 ? T.s : T.s1, d.stations, 'train-front')}</div>
-    <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--text-2)', margin: '14px 0 0' }}>{(d.vogel ? T.vogel : T.weg) + (precies ? '' : T.mid)}. {T.bron}</p>
+    <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--text-2)', margin: '14px 0 0' }}>{door && V.tip + ' '}{(d.vogel ? T.vogel : T.weg) + (precies ? '' : T.mid)}. {T.bron}</p>
   </div>;
 }
 function Ligging({ m, house, lang }) {
   const { Button } = NS, T = LT[lang] || LT.nl;
   const [google, setGoogle] = React.useState(false), [van, setVan] = React.useState(''), [route, setRoute] = React.useState(''), [fout, setFout] = React.useState(false);
   const c = house.coords, heeft = Array.isArray(c) && isFinite(c[0]) && isFinite(c[1]) && (c[0] || c[1]), adres = window.vhS('adres', '');
+  const reis = useReis(heeft ? c : null), ver = !!(reis && reis.ver), V = VT[lang] || VT.nl;
+  const start = ver && (reis.aankomst || reis.vliegvelden[0]), begin = start ? plaatsNaam(start.naam, lang) + ' Airport (' + start.code + ')' : '';
+  // Ver weg begint de route bij het vliegveld; de gast kan het veranderen.
+  React.useEffect(() => { if (begin) setVan(v => v || begin); }, [begin]);
   if (!heeft && !adres) return null;
   const doel = adres || c.join(','), e = encodeURIComponent, hl = '&hl=' + lang + '&output=embed';
   const src = route ? 'https://www.google.com/maps?saddr=' + e(route) + '&daddr=' + e(doel) + hl : 'https://www.google.com/maps?q=' + e(doel) + '&z=' + (adres ? 15 : 12) + hl;
@@ -261,9 +281,9 @@ function Ligging({ m, house, lang }) {
         <p style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>{adres || plek}</p>
         {!adres && <p style={{ fontSize: 16, lineHeight: 1.5, color: 'var(--text-2)', margin: 0 }}>{T.ben}{google && route && ' ' + T.midden}</p>}
         <form onSubmit={ga} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
-          <label htmlFor="vh-van" style={{ fontSize: 16, fontWeight: 600 }}>{T.van}</label>
+          <label htmlFor="vh-van" style={{ fontSize: 16, fontWeight: 600 }}>{ver ? V.van : T.van}</label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <input id="vh-van" value={van} onChange={ev => setVan(ev.target.value)} placeholder={T.ph} autoComplete="address-level2" aria-invalid={fout} aria-describedby={fout ? 'vh-van-fout' : undefined} style={{ flex: '1 1 180px', minWidth: 0, minHeight: 48, boxSizing: 'border-box', padding: '0 14px', border: '1.5px solid ' + (fout ? 'var(--error, #b3261e)' : 'var(--border-strong)'), borderRadius: 'var(--radius-btn)', background: 'var(--surface-card)', color: 'var(--text-1)', font: 'inherit', fontSize: 17 }} />
+            <input id="vh-van" value={van} onChange={ev => setVan(ev.target.value)} placeholder={ver ? V.ph : T.ph} autoComplete="address-level2" aria-invalid={fout} aria-describedby={fout ? 'vh-van-fout' : undefined} style={{ flex: '1 1 180px', minWidth: 0, minHeight: 48, boxSizing: 'border-box', padding: '0 14px', border: '1.5px solid ' + (fout ? 'var(--error, #b3261e)' : 'var(--border-strong)'), borderRadius: 'var(--radius-btn)', background: 'var(--surface-card)', color: 'var(--text-1)', font: 'inherit', fontSize: 17 }} />
             <Button type="submit">{T.knop}</Button>
           </div>
           {fout && <span id="vh-van-fout" role="alert" style={{ fontSize: 15 }}>{T.leeg}</span>}
@@ -271,7 +291,7 @@ function Ligging({ m, house, lang }) {
         {google ? <a href={link} target="_blank" rel="noopener noreferrer" style={{ fontSize: 16, color: 'var(--accent-text)' }}>{route ? T.open : T.groot}</a> : <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--text-2)', margin: 0 }}>{T.uit}</p>}
       </div>
     </div>
-    {heeft && <Reis m={m} c={c} precies={!!adres} lang={lang} />}
+    {heeft && <Reis m={m} d={reis} precies={!!adres} lang={lang} />}
   </window.VHSection>;
 }
 Object.assign(window, { vhWeer: loadWeather, vhKlimaat: loadClimate, vhKlimaatTekst: KL, VHLigging: Ligging, VHLiveWeather: LiveWeather, VHLiveMap: LiveMap, VHClimate: Climate });

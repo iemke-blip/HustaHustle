@@ -27,6 +27,7 @@ NAAM = {
     'SPU': 'Split', 'ZAD': 'Zadar', 'DBV': 'Dubrovnik', 'PUY': 'Pula', 'RJK': 'Rijeka', 'ZAG': 'Zagreb', 'BWK': 'Brač', 'OMO': 'Mostar', 'TIA': 'Tirana', 'CFU': 'Corfu', 'ATH': 'Athene', 'SKG': 'Thessaloniki', 'HER': 'Heraklion', 'CHQ': 'Chania', 'RHO': 'Rhodos', 'KGS': 'Kos', 'ZTH': 'Zakynthos', 'EFL': 'Kefalonia', 'PVK': 'Preveza',
     'OSL': 'Oslo', 'TRF': 'Oslo Torp', 'KRS': 'Kristiansand', 'SVG': 'Stavanger', 'BGO': 'Bergen', 'GOT': 'Göteborg', 'ARN': 'Stockholm Arlanda', 'CPH': 'Kopenhagen', 'BLL': 'Billund',
     'AMS': 'Amsterdam Schiphol', 'EIN': 'Eindhoven', 'RTM': 'Rotterdam', 'MST': 'Maastricht', 'GRQ': 'Groningen', 'BRU': 'Brussel', 'CRL': 'Charleroi', 'DUS': 'Düsseldorf', 'NRN': 'Weeze', 'CGN': 'Keulen-Bonn', 'LGG': 'Luik',
+    'JNB': 'Johannesburg', 'CPT': 'Kaapstad', 'DUR': 'Durban', 'HDS': 'Hoedspruit Eastgate', 'PHW': 'Phalaborwa', 'MQP': 'Kruger Mpumalanga (Nelspruit)',
     'CUR': 'Curaçao', 'AUA': 'Aruba', 'BON': 'Bonaire', 'DPS': 'Bali Denpasar', 'SID': 'Sal', 'BVC': 'Boa Vista', 'RAI': 'Praia', 'PBM': 'Paramaribo',
 }
 # Alleen zakelijke vluchten, binnenlandse postvluchten of een los vliegtuigje: daar heeft een vakantiegast niets aan.

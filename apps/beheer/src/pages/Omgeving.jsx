@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AiKnop, Card, Rijen, SaveBar, useConcept } from '../lib.jsx'
 
-const CATS = ['Eten en drinken', 'Skiën', 'Wandelen en fietsen', 'Met kinderen', 'Cultuur', 'Boodschappen', 'Water']
+const CATS = ['Eten en drinken', 'Skiën', 'Wandelen en fietsen', 'Met kinderen', 'Cultuur', 'Boodschappen', 'Water', 'Safari en natuur']
 
 // Weer van Open-Meteo (gratis, zonder sleutel); dezelfde bron als de site.
 function WeerNu({ coords, tz }) {
