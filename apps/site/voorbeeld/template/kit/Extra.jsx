@@ -51,19 +51,60 @@ const AMEN = [
   ['Buiten en vervoer', ['sfeer-terras', 'sfeer-ski'], [['car', 'Parkeren', 'ja', 'Eigen parkeerplaats', ''], ['plug-zap', 'Laadpunt elektrische auto', '?', '', ''], ['snowflake', 'Ski- en schoenenruimte', 'ja', 'In de Stube', 'sport'], ['sun', 'Terras en balkons', 'ja', 'Rondom het huis', ''], ['footprints', 'Trappen', '?', 'Welke appartementen zijn zonder trap bereikbaar', 'ouderen']]],
   ['Veiligheid', [], [['bell-ring', 'Rookmelders', '?', 'In elke slaapkamer en op de gang', 'kids'], ['fire-extinguisher', 'Brandblusser', '?', 'Waar hij hangt staat in de gastenmap', ''], ['alarm-smoke', 'CO-melder', '?', 'Bij houtkachels en sauna', ''], ['cross', 'EHBO-doos', '?', '', 'kids'], ['door-open', 'Vluchtroute en noodnummers', '?', 'Ook in de digitale gastenmap', ''], ['shield-check', 'Traphekje en stopcontactbeveiliging', '?', '', 'kids']]]
 ];
-const WHO = [['kids', 'Kleine kinderen', 'baby'], ['tieners', 'Tieners', 'headphones'], ['ouderen', 'Opa en oma', 'armchair'], ['sport', 'Sporters', 'mountain-snow'], ['werk', 'Thuiswerkers', 'laptop']];
+const WHO = [['kids', 'Kleine kinderen', 'baby'], ['tieners', 'Tieners', 'headphones'], ['ouderen', 'Opa en oma', 'armchair'], ['sport', 'Sporters', 'bike'], ['werk', 'Thuiswerkers', 'laptop']];
 const ROOMS = {
   'Boven groot': [['Slaapkamer 1', '2-persoonsbed + stapelbed'], ['Slaapkamer 2', '2-persoonsbed + stapelbed'], ['Slaapkamer 3', '2-persoonsbed'], ['Badkamers', '2, plus 2 aparte wc’s'], ['Extra', 'Sauna, vide met open dak, houtkachel']],
   'Beneden': [['Slaapkamer 1', '2-persoonsbed'], ['Slaapkamer 2', '2-persoonsbed'], ['Slaapkamer 3', '2 stapelbedden'], ['Badkamers', '3'], ['Extra', 'Terras, ski- en schoenenruimte']],
   'Boven klein': [['Slaapkamer', '2-persoonsbed + stapelbed'], ['Woonkamer', '2-persoons slaapbank'], ['Badkamer', '1, met inloopdouche'], ['Extra', 'Houtkachel, tussendeur naar de Heuboden']]
 };
+/* Wie komt er mee? Een keuze zet er meteen een lijst onder met wat dit huis voor die groep heeft; in het overzicht krijgen die regels een vinkje. */
+const WT = {
+  nl: { kids: 'Handig met kleine kinderen', tieners: 'Fijn voor tieners', ouderen: 'Voor opa en oma', sport: 'Handig voor sporters', werk: 'Handig voor thuiswerkers', buurt: 'In de omgeving', open: 'Nog niet bekend', vraag: 'Vraag het gerust na.' },
+  en: { kids: 'Handy with young children', tieners: 'Good for teenagers', ouderen: 'For grandparents', sport: 'Handy for active guests', werk: 'Handy for working remotely', buurt: 'In the area', open: 'Not known yet', vraag: 'Feel free to ask.' },
+  de: { kids: 'Praktisch mit kleinen Kindern', tieners: 'Gut für Teenager', ouderen: 'Für Oma und Opa', sport: 'Praktisch für Sportler', werk: 'Praktisch fürs Homeoffice', buurt: 'In der Umgebung', open: 'Noch nicht bekannt', vraag: 'Fragen Sie gern nach.' }
+};
+// Een voorziening hoort bij een groep door haar eigen doelgroepen (x[4]) of, voor iconen met maar één betekenis, door deze lijst.
+const VAST = { 'washing-machine': 'kids,sport', car: 'ouderen', sun: 'kids,ouderen', coffee: 'werk' };
+// Ontbreekt dit, dan is het geen melding waard bij de groep (het staat al onderaan het overzicht).
+const BIJZAAK = ['microwave', 'wind', 'washing-machine', 'sun', 'coffee'];
+const hoortBij = (x, k) => (String(x[4] || '') + ',' + (VAST[x[0]] || '')).split(',').includes(k);
+const BUURT = { sport: /^sport/i, kids: /kinder|children|kids/i };
+function voorWie(k) {
+  const alle = [].concat(...(vhS('amen', AMEN) || []).map(c => c[2])).filter(x => hoortBij(x, k));
+  const buurt = BUURT[k] ? ((window.VH_DATA || {}).places || []).filter(p => p.name && BUURT[k].test(p.cat || '')).map(p => p.name).filter((x, i, L) => L.indexOf(x) === i).slice(0, 3) : [];
+  return { ja: alle.filter(x => x[2] === 'ja'), open: alle.filter(x => x[2] !== 'ja' && !BIJZAAK.includes(x[0])), buurt };
+}
+// Alleen groepen waar echt iets over te melden is: minstens twee punten, en minstens één over het huis zelf.
+const groepen = () => WHO.filter(([k]) => { const v = voorWie(k); return v.ja.length && v.ja.length + (v.buurt.length ? 1 : 0) > 1; });
+function WieKnoppen({ who, setWho }) {
+  const L = groepen();
+  if (!L.length) return null;
+  return <div role="group" aria-label={u('Wie komt er mee?')} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+    <span style={{ fontSize: 16, color: 'var(--text-2)', marginRight: 6 }}>{u('Wie komt er mee?')}</span>
+    {L.map(([k, w, ic]) => { const aan = who === k; return <button key={k} type="button" onClick={() => { setWho(aan ? null : k); if (!aan && window.vhTrack) window.vhTrack('wie_mee', { groep: k }); }} aria-pressed={aan} aria-controls="vh-wie" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 16px', borderRadius: 'var(--radius-btn)', border: '1.5px solid ' + (aan ? 'var(--accent)' : 'var(--border-strong)'), background: aan ? 'var(--accent)' : 'var(--surface-card)', color: aan ? 'var(--on-accent)' : 'var(--text-1)', font: 'inherit', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}><Icon name={ic} size={18} />{u(w)}</button>; })}
+  </div>;
+}
+function WiePaneel({ who, m }) {
+  const T = WT[document.documentElement.lang] || WT.nl, v = who && voorWie(who);
+  const punt = (ic, n, d) => <li key={n + d} style={{ display: 'grid', gridTemplateColumns: '24px minmax(0,1fr)', gap: 12, alignItems: 'start' }}>
+    <span style={{ color: 'var(--accent-text)', paddingTop: 1 }}><Icon name={ic} size={22} /></span><span><span style={{ display: 'block', fontSize: 17, fontWeight: 600, lineHeight: 1.35 }}>{n}</span>{d && <span style={{ display: 'block', fontSize: 16, lineHeight: 1.45, color: 'var(--text-2)' }}>{d}</span>}</span></li>;
+  return <div id="vh-wie" aria-live="polite">{v && <div style={{ background: 'var(--surface-card)', color: 'var(--text-1)', border: '1.5px solid var(--accent)', borderRadius: 'var(--radius-md)', padding: m ? 18 : '24px 28px', marginBottom: m ? 24 : 36 }}>
+    <h4 style={{ fontFamily: 'var(--font-sub)', fontWeight: 'var(--sub-weight)', fontSize: m ? 21 : 23, margin: '0 0 16px' }}>{T[who]}</h4>
+    <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,230px),1fr))', gap: m ? 14 : '18px 28px' }}>
+      {v.ja.map(x => /^\d/.test(x[3] || '') && x[3].toLowerCase().includes(x[1].toLowerCase()) ? punt(x[0], x[3], '') : punt(x[0], x[1], x[3]))}
+      {v.buurt.length > 0 && punt('map-pin', T.buurt, v.buurt.join(', '))}
+    </ul>
+    {v.open.length > 0 && <p style={{ fontSize: 16, lineHeight: 1.5, color: 'var(--text-2)', margin: '18px 0 0' }}>{T.open}: {v.open.map((x, i) => i && document.documentElement.lang !== 'de' && !/^[A-Z]{2}/.test(x[1]) ? x[1].charAt(0).toLowerCase() + x[1].slice(1) : x[1]).join(', ')}. {T.vraag}</p>}
+  </div>}</div>;
+}
+const Vink = () => <span aria-hidden="true" style={{ display: 'inline-grid', placeItems: 'center', width: 22, height: 22, marginRight: 8, borderRadius: 11, background: 'var(--accent)', color: 'var(--on-accent)', verticalAlign: '-4px' }}><Icon name="check" size={14} /></span>;
+window.VHWie = { Knoppen: WieKnoppen, Paneel: WiePaneel, Vink, hoortBij };
 // Regels van een groep voorzieningen: naam met de toelichting eronder, dunne lijn ertussen.
 function AmenLijst({ items, who }) {
-  return <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>{items.map(([, n, , d, tags], i) => { const hi = who && String(tags || '').split(',').includes(who);
-    return <li key={n} style={{ padding: '10px 0', borderTop: i ? '1px solid var(--border)' : 0 }}>
-      <span style={{ fontSize: 17, fontWeight: 600, background: hi ? 'var(--accent-soft)' : 'none', boxShadow: hi ? '0 0 0 5px var(--accent-soft)' : 'none' }}>{n}</span>
-      {d && <span style={{ display: 'block', fontSize: 15, lineHeight: 1.45, color: 'var(--text-2)', marginTop: 2 }}>{d}</span>}
-    </li>; })}</ul>;
+  return <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>{items.map((x, i) => <li key={x[1]} style={{ padding: '10px 0', borderTop: i ? '1px solid var(--border)' : 0 }}>
+      <span style={{ fontSize: 17, fontWeight: 600 }}>{who && hoortBij(x, who) && <Vink />}{x[1]}</span>
+      {x[3] && <span style={{ display: 'block', fontSize: 15, lineHeight: 1.45, color: 'var(--text-2)', marginTop: 2 }}>{x[3]}</span>}
+    </li>)}</ul>;
 }
 // Wat er allemaal is: groepen met een foto van die ruimte naast elkaar, de rest als kolommen eronder.
 // Wat de eigenaar nog niet heeft ingevuld staat samen in één regel, niet als lege rijen tussen de rest.
@@ -80,11 +121,9 @@ function Voorzieningen({ m, n }) {
   return <div id="voorzieningen">
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px 40px', marginBottom: m ? 20 : 32 }}>
       <h3 style={{ fontSize: m ? 24 : 32 }}>{u('Wat er allemaal is')}</h3>
-      <div role="group" aria-label={u('Wie komt er mee?')} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 20px' }}>
-        <span style={{ fontSize: 16, color: 'var(--text-2)' }}>{u('Wie komt er mee?')}</span>
-        {WHO.map(([k, w]) => <button key={k} onClick={() => setWho(who === k ? null : k)} aria-pressed={who === k} style={{ minHeight: 44, padding: 0, border: 0, borderBottom: '2px solid ' + (who === k ? 'var(--accent)' : 'transparent'), background: 'none', color: 'var(--text-1)', font: 'inherit', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}>{u(w)}</button>)}
-      </div>
+      <WieKnoppen who={who} setWho={setWho} />
     </div>
+    <WiePaneel who={who} m={m} />
     {m ? <div style={{ borderBottom: '1px solid var(--border-strong)' }}>{G.map(g => { const is = open === g.cat; return <div key={g.cat} style={{ borderTop: '1px solid var(--border-strong)' }}>
         <button onClick={() => setOpen(is ? null : g.cat)} aria-expanded={is} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: 56, background: 'none', border: 0, padding: 0, color: 'var(--text-1)', font: 'inherit', fontSize: 18, fontWeight: 700, cursor: 'pointer' }}>{g.cat}<Icon name={is ? 'chevron-up' : 'chevron-down'} size={20} /></button>
         {is && <div style={{ paddingBottom: 16 }}>{g.pics.length > 0 && <div style={{ marginBottom: 6 }}><Photo src={src(g.pics[0])} alt={g.cat} ratio="3/2" /></div>}<AmenLijst items={g.ja} who={who} /></div>}
@@ -102,8 +141,8 @@ function Voorzieningen({ m, n }) {
     </>}
     {open0.length > 0 && <p style={{ fontSize: 16, lineHeight: 1.6, color: 'var(--text-2)', maxWidth: 820, margin: (m ? 20 : 40) + 'px 0 0' }}>
       <strong style={{ color: 'var(--text-1)' }}>{u('Nog niet ingevuld door de eigenaar:')}</strong>{' '}
-      {open0.map((x, i) => { const hi = who && String(x[4] || '').split(',').includes(who), w = i ? x[1].charAt(0).toLowerCase() + x[1].slice(1) : x[1]; const naam = /^[A-Z]{2}/.test(x[1]) || document.documentElement.lang === 'de' ? x[1] : w;
-        return <React.Fragment key={x[1] + i}>{i ? ', ' : ''}<span style={hi ? { background: 'var(--accent-soft)', color: 'var(--text-1)', fontWeight: 600 } : null}>{naam}</span></React.Fragment>; })}. {u('Vraag gerust na als iets voor jullie belangrijk is.')}</p>}
+      {open0.map((x, i) => { const w = i ? x[1].charAt(0).toLowerCase() + x[1].slice(1) : x[1]; const naam = /^[A-Z]{2}/.test(x[1]) || document.documentElement.lang === 'de' ? x[1] : w;
+        return <React.Fragment key={x[1] + i}>{i ? ', ' : ''}{naam}</React.Fragment>; })}. {u('Vraag gerust na als iets voor jullie belangrijk is.')}</p>}
   </div>;
 }
 function Practical({ m, n }) {
