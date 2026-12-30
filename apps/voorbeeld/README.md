@@ -37,3 +37,4 @@ Uitrollen: kopieer deze map naar `p/` op de site waar `/voorbeeld/template/` sta
   edge function `supabase/functions/proefsite`). Eigen foto's en eigen tekst; een Airbnb/Booking-link wordt alleen als link bewaard
   (geen scraping), een eigen site wordt op verzoek van de eigenaar opgehaald. `content.proef = { datum, link, platform, eigen_site, bron }`
   laat op de voorbeeldsite de balk "Je gratis proefsite · Zet hem live" zien. Lead: bron `proefsite`, event `proefsite_gemaakt`, taak "Proefsite opvolgen".
+- Verhuurbureau (30 dec): `content.direct = { uit: true, via: '<naam bureau>' }` haalt het blok en de teksten over direct boeken weg en zet "Boeken via <naam>" bij de prijs.

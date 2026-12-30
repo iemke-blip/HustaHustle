@@ -247,6 +247,7 @@
     if (guests) ov.guests = Math.min(6, guests) + t(' gasten', ' guests', ' Gäste');
     var note = PI ? PI.note : pick(price.note, '');
     directBoeken(c, site, L);
+    if (site.bureau) ov.trust = t('Boeken via ', 'Book through ', 'Buchung über ') + site.bureau;
     var out ={ site: site, data: data, ov: ov, note: note, lang: L };
     // Lege blokken aanvullen met feiten en (op voorbeeldsites) uitleg hoe we ze vullen; zie aanvul.js.
     if (window.VH_AANVUL) window.VH_AANVUL(h, c, out, LIVE);
@@ -267,6 +268,8 @@
   // site.codes = geldige kortingscodes voor het boekingsformulier (aanbiedingen met code + terugkeercode).
   function directBoeken(c, site, L) {
     var dx = c.direct || {}, ex = dx.extras || {};
+    // Verhuurbureau (content.direct = { uit: true, via: '<naam>' }): boekingen via Booking en Belvilla zijn daar ook omzet, dus geen pleidooi voor direct boeken.
+    if (dx.uit) { site.bureau = String(dx.via || '').trim(); site.direct = null; site.terugkeer = null; site.codes = []; return; }
     var items = Object.keys(ex).filter(function (k) { return ex[k] && ex[k].aan; })
       .map(function (k) { return { key: k, tekst: String(ex[k].tekst || '').trim() }; });
     var eigen = (dx.eigen || []).filter(function (e) { return e && String(e.titel || '').trim(); })
