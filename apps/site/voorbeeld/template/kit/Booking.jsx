@@ -120,7 +120,7 @@ function BookingScreen({ m, n, house, onNav, unit }) {
           {err && step === 0 && !K.klaar && <ErrorMessage title={TD.fout}>{wachtTekst}</ErrorMessage>}
           {err && step === 2 && <ErrorMessage title={u('Nog 1 veld')}>{u('Vul je telefoonnummer in, dan kan de eigenaar je bereiken bij aankomst. Klik daarna opnieuw op verder.')}</ErrorMessage>}
         </div>
-        {!m && <div style={{ position: 'sticky', top: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {!m && <div style={{ position: 'sticky', top: 'calc(24px + var(--me-smal, 0px))', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span style={vhLabel}>{house.name}</span><span style={{ fontSize: 16, color: 'var(--text-2)' }}>{stayLine}</span>
           {K.klaar ? <PriceBlock lines={lines} cta={null} totalLabel={u('Totaal')} /> : <Card style={{ gap: 6 }}>{U.from > 0 && <strong style={{ fontSize: 22 }}>{TD.vanaf} {eur(U.from)} <span style={{ fontSize: 16, fontWeight: 400 }}>{TD.nacht}</span></strong>}<span style={{ fontSize: 16, color: 'var(--text-2)' }}>{wachtTekst}</span></Card>}
           {window.VHDirectKort && <window.VHDirectKort lang={lg} />}
