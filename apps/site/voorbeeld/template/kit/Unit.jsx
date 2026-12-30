@@ -89,7 +89,7 @@ function UnitScreen(p) {
             <div style={{ marginTop: 12 }}><Button variant="secondary" iconRight="arrow-right" onClick={() => { onNav('home'); setTimeout(() => { const el = document.getElementById('praktisch'); if (el) el.scrollIntoView(); }, 100); }}>{w.voorz}</Button></div>
           </div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, position: m ? 'static' : 'sticky', top: 24 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, position: m ? 'static' : 'sticky', top: 'calc(24px + var(--me-smal, 0px))' }}>
           {window.VHPrijsKaart ? <window.VHPrijsKaart U={U} lang={lang} cta={w.boek + name} onCta={book} /> : U.from > 0 ? <PriceBlock from={U.from} unit={X.night} note={X.note(U.max, U.top)} trust={X.trust} cta={w.boek + name} onCta={book} /> : <Button full iconRight="arrow-right" onClick={book}>{w.boek + name}</Button>}
           <CalendarMonth weekdays={X.wd} {...K.maand(0, lang)} />
         </div>

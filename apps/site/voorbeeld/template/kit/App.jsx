@@ -67,7 +67,7 @@ function App() {
         {s.tpl === 'zomerdal' && <Seg label="Seizoen" opts={[['zomer', 'Zomer'], ['winter', 'Winter']]} v={s.season} set={set('season')} />}
       </div>
     </div>}
-    {MK && !he && <window.VHMaakEigen naam={house.name.replace(/\s*\([^)]*\)/g, '').trim()} fotos={MK.fotos} vergelijk={MK.vergelijk} oud hoog={m && house.from > 0 && s.screen === 'home'} naarHuis={() => s.screen !== 'home' && set('screen')('home')} />}
+    {MK && !he && <window.VHMaakEigen naam={house.name.replace(/\s*\([^)]*\)/g, '').trim()} fotos={MK.fotos} vergelijk={MK.vergelijk} oud naarHuis={() => s.screen !== 'home' && set('screen')('home')} />}
     {m && !narrowPhone ? <div style={{ display: 'flex', justifyContent: 'center', padding: '24px 0 40px' }}>
       <div ref={scroller} style={{ width: 390, height: 844, overflow: 'auto', borderRadius: 36, boxShadow: '0 0 0 10px #111, 0 30px 60px rgba(0,0,0,.3)', background: '#fff' }}>{page}</div>
     </div> : page}

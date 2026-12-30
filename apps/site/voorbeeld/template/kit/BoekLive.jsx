@@ -186,7 +186,7 @@ function BoekLive({ m, n, house, onNav, unit, setUnit }) {
           {!m && fout && <ErrorMessage title={fout} />}
           {!m && <div><Button size="lg" disabled={bezig || (step === 2 && !o)} onClick={verder} iconRight={step < 2 ? 'arrow-right' : 'lock'}>{cta}</Button></div>}
         </div>
-        <div style={m ? null : { position: 'sticky', top: 24 }}>{prijs}</div>
+        <div style={m ? null : { position: 'sticky', top: 'calc(24px + var(--me-smal, 0px))' }}>{prijs}</div>
       </div>
     </Container>
     {m && <div style={{ position: 'sticky', bottom: 0, zIndex: 5, marginTop: 24, background: 'var(--surface-card)', borderTop: '1px solid var(--border)', padding: '12px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>

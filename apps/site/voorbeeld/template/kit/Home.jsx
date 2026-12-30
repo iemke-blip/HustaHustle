@@ -9,17 +9,19 @@ const multi = house => !!(house.units && house.units.length > 1);
 // Bovenkant per template (Iemke 23 dec 2026: templates minder eenvormig). De naam staat naast of onder de foto, nooit in een
 // donker verloop erop: zo blijft hij leesbaar bij elke foto van een eigenaar en heeft elke template een eigen gezicht.
 // HK: [soort indeling, grootste letter op desktop, breedte van een letter ten opzichte van de lettergrootte].
-const HK = { alpenlicht: ['breed', 84, .68], hutte: ['links', 88, .66], raster: ['groot', 190, .6], zomerdal: ['kaart', 76, .66], boutique: ['midden', 104, .56], spinnaker: ['paneel', 104, .44], longboard: ['strepen', 116, .74] };
+const HK = { alpenlicht: ['breed', 84, .68], hutte: ['links', 88, .66], raster: ['groot', 104, .6], zomerdal: ['kaart', 76, .66], boutique: ['midden', 104, .56], spinnaker: ['paneel', 104, .44], longboard: ['strepen', 116, .74] };
 function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit, tpl }) {
   const X = I.T(lang), [soort, max, k] = HK[tpl] || HK.alpenlicht;
   const lang1 = Math.max(...house.name.split(/\s+/).map(w => w.length), 4);
   // Ruimte voor de naam: het langste woord moet altijd op één regel passen.
   const vol = m ? 340 : n ? 660 : 1130, half = m ? 340 : n ? 330 : 500;
-  const maat = breed => Math.max(22, Math.min(m ? Math.min(max, soort === 'groot' ? 90 : 60) : n ? max * .8 : max, Math.floor(breed / (lang1 * k))));
+  const maat = breed => Math.max(22, Math.min(m ? Math.min(max, 60) : n ? max * .8 : max, Math.floor(breed / (lang1 * k))));
+  // Raster: de naam staat boven de foto, dus liefst op één regel; anders zakt de foto uit beeld. Een heel lange naam mag twee regels.
+  const opEenRegel = Math.max(m ? 40 : 60, Math.floor(vol / (house.name.length * .57)));
   const midden = soort === 'midden' || (soort === 'strepen' && !m);
   const kaart = (house.coords || []).some(Boolean) || vhS('adres', ''); // blok met kaart, route, vliegvelden en station (kit/Live.jsx)
   const plek = <p style={{ fontSize: m ? 16 : 18, fontWeight: 600, color: 'var(--text-2)' }}>{[house.place, house.region, house.alt].filter(Boolean).join(', ')}{kaart && <>{' '}<a href="#ligging" onClick={e => { e.preventDefault(); onNav('home#ligging'); }} style={{ color: 'inherit', whiteSpace: 'nowrap', display: 'inline-block', padding: '8px 0' }}>{{ nl: 'Bekijk op de kaart', de: 'Auf der Karte ansehen', en: 'View on the map' }[lang] || 'Bekijk op de kaart'}</a></>}</p>;
-  const naam = breed => <h1 style={{ fontSize: maat(breed), lineHeight: 1.04, color: 'var(--text-1)', overflowWrap: 'anywhere' }}>{house.name}</h1>;
+  const naam = (breed, hoogstens = 999) => <h1 style={{ fontSize: Math.min(maat(breed), hoogstens), lineHeight: 1.04, color: 'var(--text-1)', overflowWrap: 'anywhere' }}>{house.name}</h1>;
   const intro = <p style={{ fontSize: m ? 18 : 21, lineHeight: 1.5, color: 'var(--text-1)', maxWidth: 600 }}>{X.intro}</p>;
   const score = <ReviewScoreBadge variant="inline" count={vhS('reviewCount', 0)} score={vhS('score', undefined)} source={vhS('scoreSource', undefined)} emptyLabel={X.badge} />;
   // Twee of drie appartementen: de gast kiest al in de kop. Alles met foto staat meteen daaronder (Verblijven).
@@ -48,9 +50,9 @@ function Hero({ m, n, house, lang, setLang, empty, onNav, unit, setUnit, tpl }) 
     <div aria-hidden="true" style={{ height: m ? 12 : 'auto', background: m ? 'var(--deco-band)' : 'repeating-linear-gradient(180deg,var(--surface-inverse) 0 14px,#fff 14px 28px)' }}></div>
     <div style={{ ...kolom, justifyContent: 'center', boxSizing: 'border-box', padding: m ? '32px 20px' : '56px max(24px, calc((100vw - 1200px) / 2 + 24px)) 56px 48px', background: 'var(--surface-inverse)', color: 'var(--on-inverse)', '--text-1': 'var(--on-inverse)', '--text-2': 'color-mix(in srgb, var(--on-inverse) 82%, transparent)', '--surface-card': 'transparent', '--menu-bg': '#fff', '--menu-fg': '#16181c', '--border': 'color-mix(in srgb, var(--on-inverse) 45%, transparent)' }}>{plek}{naam(m ? 340 : n ? 260 : 400)}{intro}{acties}</div>
   </div>;
-  else if (soort === 'groot') blok = <Container m={m} style={{ paddingTop: m ? 28 : 40 }}>
-    {naam(vol)}
-    <div style={{ display: 'grid', gridTemplateColumns: m || n ? '1fr' : 'minmax(0,2.2fr) minmax(0,1fr)', marginTop: m ? 20 : 28, border: '1px solid var(--border-strong)' }}>
+  else if (soort === 'groot') blok = <Container m={m} style={{ paddingTop: m ? 24 : 32 }}>
+    {naam(vol, opEenRegel)}
+    <div style={{ display: 'grid', gridTemplateColumns: m || n ? '1fr' : 'minmax(0,2.2fr) minmax(0,1fr)', marginTop: m ? 16 : 24, border: '1px solid var(--border-strong)' }}>
       {foto(m ? '4/3' : n ? '16/9' : undefined, m || n ? null : { ...vulFoto, minHeight: 480 })}
       <div style={{ ...kolom, justifyContent: 'space-between', padding: m ? 20 : 28, background: 'var(--accent)', color: 'var(--on-accent)', '--text-1': 'var(--on-accent)', '--text-2': 'var(--on-accent)', '--surface-card': 'transparent', '--menu-bg': '#fff', '--menu-fg': '#16181c', '--border': 'var(--on-accent)' }}>{plek}{intro}<div style={{ '--accent': '#fff', '--on-accent': '#000' }}>{acties}</div></div>
     </div>
