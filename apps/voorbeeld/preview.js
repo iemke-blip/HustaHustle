@@ -214,7 +214,7 @@
     data.reviews = rv.list; data.events = []; data.places = []; data.tips = pick(c.tips, []);
     // Wat de eigenaar in de beheeromgeving (mijn.huusta.com) invult: omgeving, agenda en webcam.
     var ICON = { 'Eten en drinken': 'utensils', 'Skiën': 'mountain-snow', 'Wandelen en fietsen': 'footprints', 'Met kinderen': 'baby',
-      'Cultuur': 'landmark', 'Boodschappen': 'shopping-basket', 'Water': 'waves' };
+      'Cultuur': 'landmark', 'Boodschappen': 'shopping-basket', 'Water': 'waves', 'Safari en natuur': 'paw-print' };
     data.places = (c.places || []).filter(function (p) { return p && p.name; }).map(function (p) {
       return { icon: p.icon || ICON[p.cat] || 'map-pin', name: p.name, category: p.category || p.cat || '', distance: p.distance || '',
         time: p.time || '', mode: p.mode || 'car', cat: p.cat || '', tip: p.why || '', coords: p.coords || undefined };
