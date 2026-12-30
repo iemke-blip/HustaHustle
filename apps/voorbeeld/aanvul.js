@@ -37,7 +37,7 @@
     'kebab': ['kebab', 'Kebab'], 'Beierse keuken': ['Bavarian', 'bayerisch'],
     'Frankrijk': ['France', 'Frankreich'], 'Italië': ['Italy', 'Italien'], 'Spanje': ['Spain', 'Spanien'], 'Oostenrijk': ['Austria', 'Österreich'],
     'Zweden': ['Sweden', 'Schweden'], 'Portugal': ['Portugal', 'Portugal'], 'Kroatië': ['Croatia', 'Kroatien'], 'Duitsland': ['Germany', 'Deutschland'],
-    'Zwitserland': ['Switzerland', 'Schweiz'], 'Griekenland': ['Greece', 'Griechenland'], 'Noorwegen': ['Norway', 'Norwegen'],
+    'Zuid-Afrika': ['South Africa', 'Südafrika'], 'Zwitserland': ['Switzerland', 'Schweiz'], 'Griekenland': ['Greece', 'Griechenland'], 'Noorwegen': ['Norway', 'Norwegen'],
   };
   // Vertaalt een regel als "Bakker, streekkeuken · Saint-Cyprien · 1,2 km" deel voor deel; plaatsnamen blijven staan.
   function woord(L, v) {
@@ -363,7 +363,7 @@
             'Menschen suchen bei Google und in KI-Assistenten nach „Ferienhaus ' + P + '“ oder „was tun in ' + R + '“. Eine Website mit echten, aktuellen Beiträgen über den Ort steht dort weiter oben.'),
             t('Wie via je eigen site boekt, betaalt geen platformkosten. Dat scheelt jou al snel 15 procent per boeking.',
               'Guests who book through your own site pay no platform fees. That quickly saves you 15 percent per booking.',
-              'Wer über Ihre eigene Website bucht, zahlt keine Plattformgebühren. Das spart Ihnen schnell 15 Prozent pro Buchung.')] },
+              'Wer über Ihre eigene Website bucht, zahlt keine Plattformgebühren. Das spart Ihnen schnell 15 Prozent pro Buchung.')].slice(0, (o.direct || {}).uit ? 1 : 2) },
       ];
       site.blogTitle = t('Blog: zo werkt het', 'Blog: how it works', 'Blog: so funktioniert es');
       site.blogIntro = t('Zo komen er verhalen en tips over ' + P + ' op jouw site.', 'This is how stories and tips about ' + P + ' get onto your site.', 'So kommen Geschichten und Tipps über ' + P + ' auf Ihre Website.');
